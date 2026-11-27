@@ -6137,6 +6137,21 @@
           "skillIdHint": "BetrayalCatarinaCircleX",
           "timing": "unknown",
           "uberTiming": "unknown"
+        },
+        {
+          "key": "skulls",
+          "name": "Volatile Object Explode (skulls on the floor)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SKULLS - WALK INTO THEM (10s)",
+          "instruction": "Break the skulls by walking into them within 10s, otherwise they become crawling Volatile Skeletons that explode on contact.",
+          "cooldownSec": null,
+          "castSec": 10.0,
+          "measured": false,
+          "skillIdHint": "BetrayalCatarinaVolatileObjectExplode",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "measuredRun": {
@@ -6276,7 +6291,11 @@
           }
         }
       ],
-      "wikiNote": "Wiki (Nightmare of Catarina): at every 25% life lost she summons a mini-boss based on Kurgal (AbyssLichBoss3Map, 75%), Ulaman (AbyssLichBoss1Map, 50%) and Amanamu (AbyssLichBoss2Map, 25%) - the order matches our recording. She is invincible until the lich is dead. After Kurgal appears he draws green beams around the arena edge (Lich's Beam debuff, physical DoT) for the rest of the fight. Unearth Slam throws her staff at where you stand after each mini-boss dies: a damaging pool that stays until the next mini-boss arrives. Volatile Object Explode: many skulls on the floor - walk into them within 10 s or they turn into crawling skeletons that explode on contact. Scythe swing has long range and cannot be evaded; Rollout's AoE grows if you run - wait for the particles to fade before dodging."
+      "wikiNote": "Wiki (Nightmare of Catarina): at every 25% life lost she summons a mini-boss based on Kurgal (AbyssLichBoss3Map, 75%), Ulaman (AbyssLichBoss1Map, 50%) and Amanamu (AbyssLichBoss2Map, 25%) - the order matches our recording. She is invincible until the lich is dead. After Kurgal appears he draws green beams around the arena edge (Lich's Beam debuff, physical DoT) for the rest of the fight. Unearth Slam throws her staff at where you stand after each mini-boss dies: a damaging pool that stays until the next mini-boss arrives. Volatile Object Explode: many skulls on the floor - walk into them within 10 s or they turn into crawling skeletons that explode on contact. Scythe swing has long range and cannot be evaded; Rollout's AoE grows if you run - wait for the particles to fade before dodging.",
+      "dangerPaths": [
+        "LeagueBetrayal/BetrayalCatarinaHalfSkeleton"
+      ],
+      "skullNote": "Skulls (BetrayalCatarinaVolatileObjectExplode, ~8s after a lich dies) are NOT identified yet: no entity/effect with a skull name was recorded. What is known: unbroken skulls turn into 5 'Volatile Skeleton' (BetrayalCatarinaHalfSkeleton) ~10s later (67.7s in the recording, skull cast ~57.7s) and these explode on contact -> they are marked as danger circles. 8 invisible DoNothingDaemon spawned at 59.6s (candidates, positions do not match the skeletons)."
     },
     {
       "id": "nm_abomination",
