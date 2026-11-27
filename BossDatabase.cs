@@ -74,6 +74,12 @@ public class StageDef
     [JsonProperty("start")] public StageStart Start { get; set; }
 }
 
+public class SoakStyle
+{
+    [JsonProperty("color")] public string Color { get; set; }
+    [JsonProperty("label")] public string Label { get; set; }
+}
+
 public class ImmuneWindow
 {
     [JsonProperty("hp")] public float Hp { get; set; }
@@ -96,6 +102,8 @@ public class EncounterDef
     [JsonProperty("hpTriggers")] public List<HpTrigger> HpTriggers { get; set; } = new();
     /// <summary>true = never auto-activated by area id (Delve_Main covers every Delve node). Attached when a manual scan sees one of its boss paths.</summary>
     [JsonProperty("soakAllowDead")] public bool SoakAllowDead { get; set; }
+    /// <summary>Per soak path fragment: line colour (#RRGGBB) and on-screen label, e.g. the red / blue Dread roses.</summary>
+    [JsonProperty("soakStyles")] public Dictionary<string, SoakStyle> SoakStyles { get; set; } = new();
     [JsonProperty("pickupHeuristic")] public bool PickupHeuristic { get; set; }
     [JsonProperty("manualOnly")] public bool ManualOnly { get; set; }
     [JsonProperty("id")] public string Id { get; set; }

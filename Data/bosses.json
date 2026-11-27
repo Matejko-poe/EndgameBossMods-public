@@ -1943,20 +1943,20 @@
         {
           "hp": 75,
           "sec": 26.0,
-          "uberSec": 36.0,
-          "what": "Storm 1 (uber median 36s, range 26-67)"
+          "uberSec": 33.3,
+          "what": "Storm 1 (uber median 33s, n=9, 25-67)"
         },
         {
           "hp": 50,
           "sec": 80.0,
-          "uberSec": 30.0,
-          "what": "Storm 2 (uber median 30s, range 22-34)"
+          "uberSec": 27.4,
+          "what": "Storm 2 (uber median 27s, n=8, 10-56)"
         },
         {
           "hp": 25,
           "sec": 26.0,
-          "uberSec": 35.0,
-          "what": "Storm 3 (uber median 35s, range 27-57)"
+          "uberSec": 34.2,
+          "what": "Storm 3 (uber median 34s, n=9, 27-57)"
         }
       ]
     },
@@ -4829,7 +4829,17 @@
       ],
       "soakNote": "UNCONFIRMED rose candidates: Red/Blue unique monsters (BenevolenceBossRed/Blue) that appear in pairs at the start of each rose phase (uber: 35.0s, 65.2s, 95.5s). Player buffs benevolenceboss_collectable1/2 follow 0.6-3s before the boss becomes attackable again. Evidence: collectable2 pickups happened within 3-5 grid units of a Red spawn (3 of 3 rose phases).",
       "soakAllowDead": true,
-      "introUberSec": 19.3
+      "introUberSec": 19.3,
+      "soakStyles": {
+        "BenevolenceBossRed": {
+          "color": "#FF3030",
+          "label": "RED ROSE"
+        },
+        "BenevolenceBossBlue": {
+          "color": "#3C8CFF",
+          "label": "BLUE ROSE"
+        }
+      }
     },
     {
       "id": "apex_atziri",
@@ -5523,6 +5533,242 @@
             "entity": "ProtoVaalCityBoss",
             "event": "attackable",
             "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "faridun_saresh",
+      "name": "Saresh, of the Weeping Black (Faridun league boss)",
+      "arena": "Faridun boss arena (area id FaridunLeagueBoss)",
+      "areaIds": [
+        "FaridunLeagueBoss"
+      ],
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "FaridunLeague/FaridunSareshBoss/Saresh_@"
+      ],
+      "source": "3 recordings 2026-11-27 (manual_FaridunLeagueBoss_212155/212255/212355) + poewiki metadata (Saresh_ / SareshFleshPillar 'Gangrenous Mass')",
+      "introSec": 13.5,
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Phase 1 (100-30%)",
+          "enter": "boss attackable",
+          "exit": "30%: phase change"
+        },
+        {
+          "id": "emerge",
+          "name": "Phase change (untargetable ~12s: centre dash, phase slam, emerge, pillars)",
+          "enter": "30%",
+          "exit": "boss returns with 55% life"
+        },
+        {
+          "id": "p2",
+          "name": "Final phase (55-0%)",
+          "enter": "boss attackable",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 30,
+          "what": "Phase change: boss untargetable ~12s (centre dash -> phase slam -> emerge), returns with 55% life",
+          "callout": "PHASE CHANGE - 12s",
+          "measured": true
+        }
+      ],
+      "immuneWindows": [
+        {
+          "hp": 30,
+          "sec": 12.2,
+          "what": "phase change (11.1-12.8s, 3 runs)"
+        }
+      ],
+      "skills": [
+        {
+          "key": "mortar",
+          "name": "Mortar Projectile",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "MORTAR",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MMSSareshMortarProjectile",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "ground_beam",
+          "name": "Ground Beam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "GROUND BEAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "TBSareshGroundBeam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "basic_slam",
+          "name": "Basic Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "GASareshBasicSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "melee_knockback",
+          "name": "Melee (knockback)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "KNOCKBACK",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MeleeWithDirectionalKnockback",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "centre_dash",
+          "name": "Centre Dash",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CENTRE DASH",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EASSareshCentreDash",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "phase_slam",
+          "name": "Phase Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "PHASE SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EASSareshPhaseSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "phase_emerge",
+          "name": "Phase Emerge",
+          "voice": null,
+          "kind": "phase",
+          "phases": [],
+          "callout": "EMERGES - BOSS BACK SOON",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EASSareshPhaseEmerge",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "summon_pillars",
+          "name": "Summon Pillars (Gangrenous Mass)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "PILLARS - EXPLODE IN ~9s",
+          "instruction": "8 Gangrenous Mass pillars spawn ~2s after the cast and explode (EASFaridunFleshPillarExplode) 7-8s after spawning. Cast time varies: at the start of the phase change in one run, at its end in two.",
+          "cooldownSec": null,
+          "castSec": 9.0,
+          "measured": true,
+          "skillIdHint": "EASSareshSummonPillars",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "pillar_explode",
+          "name": "Pillar explosion",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "PILLARS EXPLODE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EASFaridunFleshPillarExplode",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "mortar_p2",
+          "name": "Mortar Projectile (phase 2)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "MORTAR (P2)",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MMSSareshMortarProjectilePhase2",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        }
+      ],
+      "dangerPaths": [],
+      "measuredRun": {
+        "date": "2026-11-27",
+        "recordings": 3,
+        "notes": [
+          "Boss attackable 13.4-13.7s after entering; hp 100->30% in ~4s at the user's DPS.",
+          "Phase change 11.1-12.8s untargetable, boss returns with 55% life and is killed within ~2.5s.",
+          "Skill order after attackable: Mortar +0, Ground Beam +1.5 (or Melee +1), Basic Slam +3; in the phase change: Centre Dash +7, Phase Slam +9, Phase Emerge +14; Mortar Phase 2 + Slam on return.",
+          "Fights were very short: cooldowns/long-fight skills are not measured yet."
+        ]
+      },
+      "stages": [
+        {
+          "name": "Phase 1 (100-30%)",
+          "start": null
+        },
+        {
+          "name": "Phase change (~12s)",
+          "hint": "untargetable: centre dash, phase slam, emerge; pillars may spawn",
+          "start": {
+            "entity": "Saresh_",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "FINAL (55-0%)",
+          "hint": "boss returns with 55% life: mortar + slam",
+          "start": {
+            "entity": "Saresh_",
+            "event": "attackable",
+            "count": 2
           }
         }
       ]

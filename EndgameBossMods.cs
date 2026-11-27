@@ -128,7 +128,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         _rec.Close();
         _enc = null; _uber = false; _scanMode = false; _manualScan = false; _active.Clear();
         _bosses.Clear(); _lastSkill.Clear(); _lastHpStep.Clear(); _spawned.Clear();
-        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
+        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _soakMem.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
         _currentCallout = "";
 
         _areaId = area?.Area?.Id ?? "";
@@ -302,6 +302,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     public override void EntityRemoved(Entity entity)
     {
         if (_enc == null || entity == null) return;
+        _soakMem.Remove(entity.Id);
         if (_bosses.Remove(entity.Id))
             _rec.Write("despawn", new { id = entity.Id, path = entity.Path, kind = "boss" });
         else if (_spawned.Remove(entity.Id, out var s))
@@ -424,9 +425,16 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
                             if (kind == EntityType.Monster && !e.IsAlive && !_enc.SoakAllowDead) break;
                             if (_soakLogged.Add(e.Id))
                                 LogMessage($"[EndgameBossMods] soak object {ShortName(p)} id={e.Id} alive={e.IsAlive} targetable={e.IsTargetable} hidden={e.IsHidden} dist={DistanceToPlayer(e):F0}");
-                            _targets.Add((e.PosNum, ShortName(p), true, false)); break;
+                            if (_enc.SoakAllowDead) _soakMem[e.Id] = (e.PosNum, ShortName(p), Now);
+                            else _targets.Add((e.PosNum, ShortName(p), true, false));
+                            break;
                         }
                 }
+            }
+            if (_enc.SoakAllowDead)
+            {
+                foreach (var id in _soakMem.Where(kv => Now - kv.Value.LastSeen > 45).Select(kv => kv.Key).ToList()) _soakMem.Remove(id);
+                foreach (var m in _soakMem.Values) _targets.Add((m.Pos, m.Label, true, false));
             }
         }
 
@@ -674,6 +682,24 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     }
 
     private readonly HashSet<uint> _pickupSeen = new();
+    /// <summary>Soak objects of encounters that list them as always valid (Dread roses): once seen they keep their line until they really despawn.</summary>
+    private readonly Dictionary<uint, (Vector3N Pos, string Label, double LastSeen)> _soakMem = new();
+
+    private (uint Color, string Label)? SoakStyleFor(string label)
+    {
+        if (_enc == null) return null;
+        foreach (var kv in _enc.SoakStyles)
+            if (label.Contains(kv.Key, StringComparison.Ordinal))
+            {
+                var hex = (kv.Value.Color ?? "").TrimStart('#');
+                uint col = 0xFF00FF00;
+                if (hex.Length == 6 && uint.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out var rgb))
+                    col = 0xFF000000u | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
+                return (col, kv.Value.Label ?? label);
+            }
+        return null;
+    }
+
     private readonly HashSet<uint> _soakLogged = new();
     private static readonly EntityType[] PickupTypes = { EntityType.MiscellaneousObjects, EntityType.Chest, EntityType.Npc, EntityType.Shrine };
     private static readonly string[] PickupExclude =
@@ -1245,7 +1271,12 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         {
             var soaks = _targets.Where(t => t.Soak).OrderBy(t => Vector3N.Distance(t.Pos, _playerPos)).ToList();
             for (int i = 0; i < soaks.Count; i++)
-                DrawLine(dl, camera, _playerPos, soaks[i].Pos, Settings.SoakLineColor.Value.ToImgui(), i == 0 ? thick : 1.5f, i == 0 ? "SOAK " + soaks[i].Label : null);
+            {
+                var style = SoakStyleFor(soaks[i].Label);
+                var col = style?.Color ?? Settings.SoakLineColor.Value.ToImgui();
+                var lbl = style?.Label ?? ("SOAK " + soaks[i].Label);
+                DrawLine(dl, camera, _playerPos, soaks[i].Pos, col, i == 0 ? thick : MathF.Max(2f, thick * 0.7f), lbl);
+            }
         }
     }
 
