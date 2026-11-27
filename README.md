@@ -58,3 +58,10 @@ Not done yet: other ubers, Atziri, Conquerors, league bosses. See "Open items" b
 - Dread: roses and rose-phase portals not identified (generic paths?).
 - Exarch: Searing Runes not identified; Neglect: statue activation not measured; Fear/Neglect: long fights needed.
 - Rolling meteor walls are `Effects/SleepableServerBeamEffect` (no line rendering yet).
+
+## Help wanted: more fights, more data
+
+This plugin is only as good as the measured data behind it, and every number in `Data/bosses.json` comes from recorded fights. I need **as many test runs as possible** - especially:
+Dread / Neglect / Fear (uber), Eater, Exarch, Shaper, Sirus clone phase, the Nightmare maps (Abomination, Citadel, Fortress, Sanctuary), the Faridun boss and Delve bosses.
+
+If you feel like it, run the plugin during your boss fights (recording is on by default) and, in the plugin settings -> **4. RECORDING**, press **"ZIP: summaries only (small)"** and send me the ZIP (Discord). Summaries contain only casts, timings, hp thresholds and spawns - no character or account names. Totally optional :)
