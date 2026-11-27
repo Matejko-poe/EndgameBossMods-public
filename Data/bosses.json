@@ -5776,6 +5776,389 @@
           }
         }
       ]
+    },
+    {
+      "id": "ziggurat_catarina",
+      "name": "Catarina, Master of Undeath (Ziggurat map boss)",
+      "arena": "Ziggurat (map, area id MapWorldsZiggurat)",
+      "areaIds": [
+        "MapWorldsZiggurat"
+      ],
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "LeagueBetrayal/BetrayalCatarinaMapBoss@",
+        "ReligiousTemplar/AbyssLichBoss1Map@",
+        "ReligiousTemplar/AbyssLichBoss2Map@",
+        "ReligiousTemplar/AbyssLichBoss3Map@"
+      ],
+      "source": "2 recordings 2026-11-27 (manual_MapWorldsZiggurat_220348 / 220424), boss killed in the second; first half of the fight (100-75%) not recorded yet",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Catarina 100-75%",
+          "enter": "boss attackable",
+          "exit": "75%: untargetable, a lich arrives"
+        },
+        {
+          "id": "lich1",
+          "name": "Lich phase at 75% (AbyssLichBoss3Map)",
+          "enter": "Catarina 75%",
+          "exit": "lich dies, Catarina returns 2.5-3.4s later"
+        },
+        {
+          "id": "lich2",
+          "name": "Lich phase at 50% (AbyssLichBoss1Map)",
+          "enter": "Catarina 50%",
+          "exit": "lich dies"
+        },
+        {
+          "id": "lich3",
+          "name": "Lich phase at 25% (AbyssLichBoss2Map)",
+          "enter": "Catarina 25%",
+          "exit": "lich dies"
+        },
+        {
+          "id": "final",
+          "name": "Catarina 25-0%",
+          "enter": "Catarina returns",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 75,
+          "what": "Catarina untargetable; Lich of the Map 3 arrives and must be killed (~10s later, attackable +1.5s)",
+          "callout": "LICH PHASE (75%)",
+          "measured": true
+        },
+        {
+          "hp": 50,
+          "what": "Catarina untargetable; Lich 1 arrives (~10-13s)",
+          "callout": "LICH PHASE (50%)",
+          "measured": true
+        },
+        {
+          "hp": 25,
+          "what": "Catarina untargetable; Lich 2 arrives (~10s)",
+          "callout": "LICH PHASE (25%)",
+          "measured": true
+        }
+      ],
+      "immuneWindows": [
+        {
+          "hp": 75,
+          "sec": 17.0,
+          "what": "lich phase (estimate from one full window: 17.3s at 25%)"
+        },
+        {
+          "hp": 50,
+          "sec": 17.0,
+          "what": "lich phase (estimate)"
+        },
+        {
+          "hp": 25,
+          "sec": 17.3,
+          "what": "lich phase (measured once)"
+        }
+      ],
+      "skills": [
+        {
+          "key": "tele_slam",
+          "name": "Catarina: Teleport Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "TELEPORT SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "TeleportBetrayalCatarinaSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "tele_p2",
+          "name": "Catarina: Teleport (phase)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "TeleportBetrayalCatarinaP2",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "carpet_bomb",
+          "name": "Catarina: Sideways Carpet Bomb",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CARPET BOMB - MOVE SIDEWAYS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "CatarinaSidewaysCarpetBomb",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "scythe",
+          "name": "Catarina: Scythe",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SCYTHE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "CatarinaScythe",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "stance1",
+          "name": "Catarina: Stance",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "STANCE CHANGE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionCatarinaStance1",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "carpet_mortar",
+          "name": "Catarina: Carpet Mortar",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "MORTAR CARPET",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "CatarinaCarpetMortar",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "donut",
+          "name": "Catarina: Donut of Destiny",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "DONUT - GET INSIDE / OUTSIDE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "BetrayalCatarinaDonutOfDestiny",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "rollout",
+          "name": "Catarina: Rollout",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "ROLLOUT",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "CatarinaRollout",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "xcircle",
+          "name": "Catarina: X Circle",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "X CIRCLE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "BetrayalCatarinaXCircle",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "lich1_cleave",
+          "name": "Lich 1: Cleave",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LICH CLEAVE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "AbyssLichCleave",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "lich1_proj",
+          "name": "Lich 1: Projectile",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LICH PROJECTILE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "AbyssLichBossProjectileWithCooldown",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "lich1_spell",
+          "name": "Lich 1: Spell",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LICH SPELL",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionSpellAbyssLichBoss1",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "lich2_cannon",
+          "name": "Lich 2: Cannon Projectile",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LICH CANNON",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MMSAbyssLichCannonProjectileMap",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "lich2_eas",
+          "name": "Lich 2: Area Spell",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LICH AOE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EASAbyssLichBoss2Map",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "lich3_reflect",
+          "name": "Lich 3: Reflecting Beam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "REFLECTING BEAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveAbyssReflectionMap",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        }
+      ],
+      "measuredRun": {
+        "date": "2026-11-27",
+        "recordings": 2,
+        "timeline": [
+          "Phase boundaries at 75 / 50 / 25%: Catarina becomes untargetable and a lich appears: 75% -> AbyssLichBoss3Map, 50% -> AbyssLichBoss1Map, 25% -> AbyssLichBoss2Map.",
+          "Lich appears 10.0-12.7s after Catarina goes immune and is attackable 1.2-1.5s later; killed within 2.5-3.3s at the user's DPS.",
+          "Catarina returns 2.4-3.4s after the lich dies (2.5s three times).",
+          "Final phase: Catarina 25% -> 0 in 2.1s."
+        ],
+        "notes": [
+          "The first half (100% -> 75%) was not recorded; both recordings start in a later phase (user died / re-entered).",
+          "Skill gaps could not be measured (fights too short): all skills have timing 'unknown' and their next-cast bars stay hidden."
+        ]
+      },
+      "stages": [
+        {
+          "name": "Phase 1 (100-75%)",
+          "start": null
+        },
+        {
+          "name": "Lich phase 1/3 (75%)",
+          "hint": "Catarina untargetable: kill the lich that arrives (~10s)",
+          "start": {
+            "entity": "BetrayalCatarinaMapBoss",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Phase 2 (75-50%)",
+          "start": {
+            "entity": "BetrayalCatarinaMapBoss",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Lich phase 2/3 (50%)",
+          "hint": "kill the lich again",
+          "start": {
+            "entity": "BetrayalCatarinaMapBoss",
+            "event": "immune",
+            "count": 2
+          }
+        },
+        {
+          "name": "Phase 3 (50-25%)",
+          "start": {
+            "entity": "BetrayalCatarinaMapBoss",
+            "event": "attackable",
+            "count": 3
+          }
+        },
+        {
+          "name": "Lich phase 3/3 (25%)",
+          "hint": "last lich - Catarina returns 2.5s after it dies",
+          "start": {
+            "entity": "BetrayalCatarinaMapBoss",
+            "event": "immune",
+            "count": 3
+          }
+        },
+        {
+          "name": "FINAL (25-0%)",
+          "start": {
+            "entity": "BetrayalCatarinaMapBoss",
+            "event": "attackable",
+            "count": 4
+          }
+        }
+      ]
     }
   ],
   "phase2_candidates": [
