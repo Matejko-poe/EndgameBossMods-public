@@ -5914,7 +5914,7 @@
           "kind": "telegraph",
           "phases": [],
           "callout": "SCYTHE",
-          "instruction": null,
+          "instruction": "Long-range scythe swing, cannot be evaded.",
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
@@ -5974,7 +5974,7 @@
           "kind": "telegraph",
           "phases": [],
           "callout": "ROLLOUT",
-          "instruction": null,
+          "instruction": "Teleports to you and charges an AoE that grows if you run; wait for the particle effect to fade before dodging.",
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
@@ -5989,7 +5989,7 @@
           "kind": "telegraph",
           "phases": [],
           "callout": "X CIRCLE",
-          "instruction": null,
+          "instruction": "Scythe falls from the sky and expands in an X shape.",
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
@@ -6086,6 +6086,51 @@
           "skillIdHint": "DelveAbyssReflectionMap",
           "timing": "unknown",
           "uberTiming": "unknown"
+        },
+        {
+          "key": "unearth_slam",
+          "name": "Unearth Slam (staff pool under you)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "UNEARTH SLAM - POOL UNDER YOU",
+          "instruction": "Aimed at you after each lich dies; the pool stays until the next lich appears - do not stand in it.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "BetrayalCatarinaStaff*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "soul_mortar",
+          "name": "Soul Mortar",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SOUL MORTAR",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "BetrayalCatarinaSoulMortar*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "circle_x",
+          "name": "Circle X (skull bite)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CIRCLE X - X-SHAPED BITE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "BetrayalCatarinaCircleX",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "measuredRun": {
@@ -6109,7 +6154,7 @@
         },
         {
           "name": "Lich phase 1/3 (75%)",
-          "hint": "Catarina untargetable: kill the lich that arrives (~10s)",
+          "hint": "Nightmare of Kurgal arrives: green beams on the arena edge for the rest of the fight",
           "start": {
             "entity": "BetrayalCatarinaMapBoss",
             "event": "immune",
@@ -6126,7 +6171,7 @@
         },
         {
           "name": "Lich phase 2/3 (50%)",
-          "hint": "kill the lich again",
+          "hint": "Nightmare of Ulaman; Unearth Slam pool stays until he appears",
           "start": {
             "entity": "BetrayalCatarinaMapBoss",
             "event": "immune",
@@ -6143,7 +6188,7 @@
         },
         {
           "name": "Lich phase 3/3 (25%)",
-          "hint": "last lich - Catarina returns 2.5s after it dies",
+          "hint": "Nightmare of Amanamu - Catarina returns 2.5s after he dies",
           "start": {
             "entity": "BetrayalCatarinaMapBoss",
             "event": "immune",
@@ -6157,6 +6202,1016 @@
             "event": "attackable",
             "count": 4
           }
+        }
+      ],
+      "wikiNote": "Wiki (Nightmare of Catarina): at every 25% life lost she summons a mini-boss based on Kurgal (AbyssLichBoss3Map, 75%), Ulaman (AbyssLichBoss1Map, 50%) and Amanamu (AbyssLichBoss2Map, 25%) - the order matches our recording. She is invincible until the lich is dead. After Kurgal appears he draws green beams around the arena edge (Lich's Beam debuff, physical DoT) for the rest of the fight. Unearth Slam throws her staff at where you stand after each mini-boss dies: a damaging pool that stays until the next mini-boss arrives. Volatile Object Explode: many skulls on the floor - walk into them within 10 s or they turn into crawling skeletons that explode on contact. Scythe swing has long range and cannot be evaded; Rollout's AoE grows if you run - wait for the particles to fade before dodging."
+    },
+    {
+      "id": "nm_abomination",
+      "name": "Nightmare of the Depraved Trinity (Abomination map)",
+      "arena": "Abomination - triangular arena, three corpse flowers (Godless Three) wake when you reach the centre",
+      "areaIds": [
+        "MapWorldsAbomination"
+      ],
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "Maligaro/MaligaroBoss2MapUber@",
+        "Shavronne/ShavronneTowerMapUber_@",
+        "Doedre/DoedreSewersMapUber@",
+        "UnholyTrio/UnholyTrioMapUber@"
+      ],
+      "source": "poewiki.net Nightmare Map / map pages + monster metadata (skill ids). NOT measured in game yet - names and timers are wiki-based; every skill has timing 'unknown' so no 'Next:' bars are shown until we record the fight.",
+      "note": "Nightmare maps (T17, area level 83): bosses are enhanced league bosses; drops uber fragments. Fight data below comes from the wiki, not from a recording.",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Phase 1: Maligaro + Shavronne + Doedre at once",
+          "enter": "boss arena",
+          "exit": "all three dead (their invulnerable apparitions keep making hazards until the last one dies)"
+        },
+        {
+          "id": "p2",
+          "name": "Phase 2: Nightmare of the Depraved Trinity (amalgam)",
+          "enter": "all three dead",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [],
+      "immuneWindows": [],
+      "introSec": null,
+      "skills": [
+        {
+          "key": "mal_knives",
+          "name": "Maligaro: Ethereal Knives",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "ETHEREAL KNIVES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MaligaroEtherealKnivesMapBossUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "mal_detonate",
+          "name": "Maligaro: Detonate Dead",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "DETONATE DEAD - LEAVE CORPSES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MonsterDetonateDeadAreaMaligaroMapsUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "sha_teleport",
+          "name": "Shavronne: Teleport",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "SHAVRONNE TELEPORT",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "ShavronneTeleportTowerUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "sha_levitating",
+          "name": "Shavronne: Levitating Projectiles",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LEVITATING PROJECTILES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "ShavronneLevitatingProjectileUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "sha_pulse",
+          "name": "Shavronne: Lightning Pulse / Rune Blast",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LIGHTNING PULSE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "ShavronneLightningPulseUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "doe_warp",
+          "name": "Doedre: Warp",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "DOEDRE WARP",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "DoedreWarpMapUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "doe_bubble",
+          "name": "Doedre: Bubble Burst",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BUBBLE BURST",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "DoedreBubbleBurstUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "doe_nova",
+          "name": "Doedre: Blood Mortar Nova",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BLOOD NOVA",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EASDoedreSentinelNovas",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "p2_cascade",
+          "name": "Trinity: Cascade (apparition hazards)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CASCADE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "UnholyTrioTriggerCascade*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "p2_ball",
+          "name": "Trinity: Ball Lightning",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BALL LIGHTNING",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "UnholyTrioBallLightningStandaloneUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "p2_storm",
+          "name": "Trinity: Book Storm Call",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "STORM CALL",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "UnholyTrioShavronneStormCallUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "p2_bladefall",
+          "name": "Trinity: Reverse Bladefall",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BLADEFALL",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MaligaroBladefallFirestorm2Uber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "p2_bubble",
+          "name": "Trinity: Blood Mortar Bubble Burst",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BUBBLE BURST",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "DoedreBubbleBurstUnholyTrioUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "p2_sludge",
+          "name": "Trinity: Effluent Pool (sludge + mortar)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "EFFLUENT POOL - STAY OUT",
+          "instruction": "Pools give Red / Green / Purple Effluent stacks (to 10): +10% damage taken, -7% damage dealt, -7% speed per stack.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "UnholyTrioCurseSludgeWithMortar*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "p2_slam",
+          "name": "Trinity: Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "UnholyTrioSlamUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        }
+      ],
+      "measuredRun": {
+        "date": null,
+        "notes": [
+          "Wiki only. Debuffs phase 1: Doedre's Torment (red, +6% damage taken per stack), Withering (green, -5% damage), Suffering (purple, -5% action speed), up to 5 stacks. Maligaro's Blade Vortex and Doedre's Accursed Monoliths persist into phase 2 (kill the monoliths)."
+        ]
+      },
+      "stages": [
+        {
+          "name": "Phase 1: three bosses at once",
+          "start": null,
+          "hint": "kill all three; avoid the coloured debuff stacks"
+        },
+        {
+          "name": "Phase 2: Nightmare of the Depraved Trinity",
+          "start": {
+            "entity": "UnholyTrioMapUber",
+            "event": "attackable",
+            "count": 1
+          },
+          "hint": "Effluent pools + ball lightning + bladefall"
+        }
+      ]
+    },
+    {
+      "id": "nm_citadel",
+      "name": "Nightmare of Uhtred (Citadel map)",
+      "arena": "Citadel - wide rectangular arena with a large mirror on the north-east wall",
+      "areaIds": [
+        "MapWorldsCitadel"
+      ],
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "LeagueExpedition/ApparitionBoss/ApparitionExpeditionMap@",
+        "LeagueExpedition/ReaperBoss/ReaperBossMap@",
+        "LeagueExpedition/Medved/MedvedBossMap_@"
+      ],
+      "source": "poewiki.net Nightmare Map / map pages + monster metadata (skill ids). NOT measured in game yet - names and timers are wiki-based; every skill has timing 'unknown' so no 'Next:' bars are shown until we record the fight.",
+      "note": "Nightmare maps (T17, area level 83): bosses are enhanced league bosses; drops uber fragments. Fight data below comes from the wiki, not from a recording.",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Uhtred 100-66%",
+          "enter": "boss attackable",
+          "exit": "66%: Uhtred dives into the mirror"
+        },
+        {
+          "id": "i1",
+          "name": "Intermission 1: Nightmare of Vorana + adds from the mirror",
+          "enter": "66%",
+          "exit": "Vorana dead"
+        },
+        {
+          "id": "p2",
+          "name": "Uhtred 66-33% (mirror lasers keep firing)",
+          "enter": "Uhtred returns",
+          "exit": "33%"
+        },
+        {
+          "id": "i2",
+          "name": "Intermission 2: Nightmare of Medved",
+          "enter": "33%",
+          "exit": "Medved dead"
+        },
+        {
+          "id": "p3",
+          "name": "Uhtred 33-0% (wider lasers)",
+          "enter": "Uhtred returns",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 66,
+          "what": "Uhtred hides in the mirror; Nightmare of Vorana + adds. Mirror lasers start",
+          "callout": "MIRROR PHASE (66%) - VORANA",
+          "measured": false
+        },
+        {
+          "hp": 33,
+          "what": "Uhtred hides again; Nightmare of Medved. Lasers get wider",
+          "callout": "MIRROR PHASE (33%) - MEDVED",
+          "measured": false
+        }
+      ],
+      "immuneWindows": [],
+      "introSec": null,
+      "skills": [
+        {
+          "key": "cold_beam",
+          "name": "Rotating Cold Beam (spins ~3.5 times)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "ROTATING BEAM - KEEP MOVING",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "ExpeditionApparitionColdBeam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "orbs",
+          "name": "Seeking Stars (orb follows you ~10s, black hands pool)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SEEKING STAR - DON'T STAND IN THE HANDS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GPSExpeditionApparitionOrbs",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "orb_explosion",
+          "name": "Seeking Stars: explosion",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "ORB EXPLODES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GSExpeditionApparitionOrbExplosion",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "orb_uber",
+          "name": "Seeking Stars (uber orb)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "ORB",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GTExpeditionApparitionOrbUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "ground_hand",
+          "name": "Ground hands pool",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "HANDS ON THE GROUND",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GSExpeditionApparitionGroundHand",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "sweep_left",
+          "name": "Sweep projectiles (left)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SWEEP PROJECTILES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MPSExpeditionAppariationSweepProjectilesLeft",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "sweep_right",
+          "name": "Sweep projectiles (right)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SWEEP PROJECTILES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MPSExpeditionAppariationSweepProjectilesRight",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "sweep_both",
+          "name": "Sweep projectiles (combined)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SWEEP PROJECTILES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MPSExpeditionAppariationSweepProjectilesCombined",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "mirror_beam",
+          "name": "Mirror beam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "MIRROR LASER",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GSExpeditionApparitionBeam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "submerge",
+          "name": "Uhtred dives into the mirror",
+          "voice": null,
+          "kind": "phase",
+          "phases": [],
+          "callout": "INTO THE MIRROR - ADDS INCOMING",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EASExpeditionApparitionSubmergeMirror",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "emerge",
+          "name": "Uhtred leaves the mirror",
+          "voice": null,
+          "kind": "phase",
+          "phases": [],
+          "callout": "UHTRED RETURNS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EASExpeditionApparitionEmergeMirror",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "vorana_cyclone",
+          "name": "Vorana: Cyclone",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "VORANA CYCLONE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EAAExpeditionVoranaCyclone",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "medved_geyser",
+          "name": "Medved: Spider Geyser",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SPIDER GEYSERS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EAAExpeditionMedvedSpiderGeyser",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        }
+      ],
+      "measuredRun": {
+        "date": null,
+        "notes": [
+          "Wiki only. Debuffs: Glimpse of Infinity (-15% action speed per stack, 10s, max 5) from lasers and the cold beam; Indifference of the Cosmos (-max cold res) from fireballs and ball lightning."
+        ]
+      },
+      "stages": [
+        {
+          "name": "Uhtred 100-66%",
+          "start": null
+        },
+        {
+          "name": "Mirror 1/2: Nightmare of Vorana",
+          "start": {
+            "entity": "ApparitionExpeditionMap",
+            "event": "immune",
+            "count": 1
+          },
+          "hint": "kill Vorana and the adds; lasers fire after this"
+        },
+        {
+          "name": "Uhtred 66-33%",
+          "start": {
+            "entity": "ApparitionExpeditionMap",
+            "event": "attackable",
+            "count": 2
+          },
+          "hint": "mirror lasers + cold beam"
+        },
+        {
+          "name": "Mirror 2/2: Nightmare of Medved",
+          "start": {
+            "entity": "ApparitionExpeditionMap",
+            "event": "immune",
+            "count": 2
+          },
+          "hint": "wider lasers"
+        },
+        {
+          "name": "Uhtred 33-0%",
+          "start": {
+            "entity": "ApparitionExpeditionMap",
+            "event": "attackable",
+            "count": 3
+          },
+          "hint": "widest lasers: finish him"
+        }
+      ]
+    },
+    {
+      "id": "nm_fortress",
+      "name": "Nightmare of the Unbreakable (Fortress map)",
+      "arena": "Fortress - Heist tunnel tileset, electrodes around the arena",
+      "areaIds": [
+        "MapWorldsFortress"
+      ],
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "LeagueHeist/Boss/UnbreakableMk1Map@"
+      ],
+      "source": "poewiki.net Nightmare Map / map pages + monster metadata (skill ids). NOT measured in game yet - names and timers are wiki-based; every skill has timing 'unknown' so no 'Next:' bars are shown until we record the fight.",
+      "note": "Nightmare maps (T17, area level 83): bosses are enhanced league bosses; drops uber fragments. Fight data below comes from the wiki, not from a recording.",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Single phase (no hp phases listed on the wiki)",
+          "enter": "boss attackable",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [],
+      "immuneWindows": [],
+      "introSec": null,
+      "skills": [
+        {
+          "key": "slam",
+          "name": "Charged Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CHARGED SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "HeistUnbreakableMk1GASlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "slam_cone",
+          "name": "Swipe / slam cone",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SWIPE COMBO",
+          "instruction": "Wiki: two melee attacks in front.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "HeistUnbreakableMk1GASlamCone",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "flameblast",
+          "name": "Magnetic Burst (large AoE at your position)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "MAGNETIC BURST - MOVE",
+          "instruction": "Charges a big area on your current position, then explodes (3 Magnetic Storm stacks).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "HeistUnbreakableMk1EDSFlameblast",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "spin",
+          "name": "Spin Combo (two laser beams, ccw then cw)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SPIN COMBO - BEAMS",
+          "instruction": "Used on a cooldown; 3 Magnetic Storm stacks.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "HeistUnbreakableMk1MoveDaemonEAS",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "magnetic_beam",
+          "name": "Magnetic Beam (orb line, then beam)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "MAGNETIC BEAM",
+          "instruction": "Orbs give 2 stacks on contact, the zaps between them rapidly add one stack each.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "HeistUnbreakableMk1MagneticStormEAS2",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "melee",
+          "name": "Melee",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "HeistUnbreakableMelee",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        }
+      ],
+      "measuredRun": {
+        "date": null,
+        "notes": [
+          "Wiki only. Magnetic Storm: 10 s debuff, stacks to 10, -6% action speed per stack (each stack has its own timer). The arena electrodes constantly charge for 2 s and fire 7-8 beams converging on the boss (2 stacks each) - stay out of the beam lines."
+        ]
+      },
+      "stages": [
+        {
+          "name": "Fight",
+          "start": null,
+          "hint": "avoid Magnetic Storm stacks (-6% action speed each, max 10)"
+        }
+      ]
+    },
+    {
+      "id": "nm_sanctuary",
+      "name": "Nightmare of Lycia (Sanctuary map)",
+      "arena": "Sanctuary - rounded X-shaped arena (same as The Beyond Lycia arena)",
+      "areaIds": [
+        "MapWorldsSanctuary"
+      ],
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "LeagueSanctum/Boss/Lycia2BossMap@",
+        "LeagueHellscape/PaleFaction/HellscapePaleBossMap@"
+      ],
+      "source": "poewiki.net Nightmare Map / map pages + monster metadata (skill ids). NOT measured in game yet - names and timers are wiki-based; every skill has timing 'unknown' so no 'Next:' bars are shown until we record the fight.",
+      "note": "Nightmare maps (T17, area level 83): bosses are enhanced league bosses; drops uber fragments. Fight data below comes from the wiki, not from a recording.",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Lycia 100-50%",
+          "enter": "boss attackable",
+          "exit": "50%: invulnerable in the centre"
+        },
+        {
+          "id": "maze",
+          "name": "Lightning Maze + Nightmare of Beidat",
+          "enter": "50%",
+          "exit": "Beidat dead"
+        },
+        {
+          "id": "p2",
+          "name": "Lycia 50-0%",
+          "enter": "Lycia attackable again",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 50,
+          "what": "Lycia goes to the centre, invulnerable: Lightning Maze runs until you kill Nightmare of Beidat",
+          "callout": "LIGHTNING MAZE - KILL BEIDAT",
+          "measured": false
+        }
+      ],
+      "immuneWindows": [],
+      "introSec": null,
+      "skills": [
+        {
+          "key": "fireballs",
+          "name": "Returning Fireballs (3)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "RETURNING FIREBALLS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MPSSanctumLycia2BasicProjectile",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "delayed_blast",
+          "name": "Delayed Blast (+4 small blasts)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "DELAYED BLAST - MOVE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EDSSanctumLycia2DelayedBlast",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "delayed_blast_multi",
+          "name": "Delayed Blast (multi)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "DELAYED BLASTS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GTLycia2MultiDelayedBlast",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "staves",
+          "name": "Spinning Staves (4, every ~20 s)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SPINNING STAVES - HAZARD ZONES",
+          "instruction": "Wiki: arena hazards with Heretic's Ire (chaos damage over time) while standing in them.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "SSMSanctumLycia2SummonVortex",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "call_weapon",
+          "name": "Call Weapon (staves rush to you)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "STAVES COME TO YOU - MOVE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EASSanctumLycia2MoveVortexes",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "dash",
+          "name": "Dash",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "DASH",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "DTTSanctumLycia2Dash",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "dash_slam",
+          "name": "Dash Slam (flies up, slams)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "DASH SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "DTTSanctumLycia2DashSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "tornado_beam",
+          "name": "Tornado Beam (tracking beam, wider burst at the end)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "TORNADO BEAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "EASSanctumLyciaWindTunnel",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "lightning_maze",
+          "name": "Lightning Maze (centre, until Beidat dies)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LIGHTNING MAZE - FIND THE GAPS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GTSanctumLycia2TriggeredCircleWavesUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "beidat_leap",
+          "name": "Beidat: Leap Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BEIDAT LEAP",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "DTTHellscapePaleBossLeap",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "beidat_stab",
+          "name": "Beidat: Dash Stab",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BEIDAT STAB",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "DTTHellscapePaleBossDashStab",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "beidat_slam",
+          "name": "Beidat: Ground Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BEIDAT SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GAHellscapePaleBossAxeSlamBig",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "beidat_snipe",
+          "name": "Beidat: Lightning Arrow",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LIGHTNING ARROW",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MPWHellscapePaleBossSnipe",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        },
+        {
+          "key": "beidat_cleave",
+          "name": "Beidat: Scythe Cleave (Eternal Scourge)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SCYTHE CLEAVE",
+          "instruction": "Applies Eternal Scourge 8 s: -33% life/ES recovery, -50% mana recovery.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "GAHellscapePaleBossCleave",
+          "timing": "unknown",
+          "uberTiming": "unknown"
+        }
+      ],
+      "measuredRun": {
+        "date": null,
+        "notes": [
+          "Wiki only. Kill order: Lycia to 50%, then kill the summoned Beidat (that ends the maze), then finish Lycia."
+        ]
+      },
+      "stages": [
+        {
+          "name": "Lycia 100-50%",
+          "start": null
+        },
+        {
+          "name": "Lightning Maze + Nightmare of Beidat",
+          "start": {
+            "entity": "Lycia2BossMap",
+            "event": "immune",
+            "count": 1
+          },
+          "hint": "Lycia is invulnerable in the centre - kill Beidat"
+        },
+        {
+          "name": "Lycia 50-0%",
+          "start": {
+            "entity": "Lycia2BossMap",
+            "event": "attackable",
+            "count": 2
+          },
+          "hint": "finish her"
         }
       ]
     }
