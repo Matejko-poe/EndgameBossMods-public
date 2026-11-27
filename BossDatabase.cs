@@ -18,6 +18,9 @@ public class SkillDef
     [JsonProperty("uber")] public string Uber { get; set; }
     [JsonProperty("cooldownSec")] public float? CooldownSec { get; set; }
     [JsonProperty("uberCooldownSec")] public float? UberCooldownSec { get; set; }
+    /// <summary>Measured regularity of the gap between casts: "fixed" (reliable, bar allowed), "variable" (random-looking) or "unknown" (too few casts).</summary>
+    [JsonProperty("timing")] public string Timing { get; set; }
+    [JsonProperty("uberTiming")] public string UberTiming { get; set; }
     [JsonProperty("castSec")] public float? CastSec { get; set; }
     [JsonProperty("measured")] public bool Measured { get; set; }
     [JsonProperty("skillIdHint")] public string SkillIdHint { get; set; }

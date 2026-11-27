@@ -28,6 +28,8 @@ public class EndgameBossModsSettings : ISettings
     public RangeNode<float> CalloutX { get; set; } = new(0.5f, 0f, 1f);
     public RangeNode<float> CalloutY { get; set; } = new(0.32f, 0f, 1f);
     public ToggleNode ShowTimers { get; set; } = new(true);
+    /// <summary>Hide "next cast" cooldown bars of skills whose timing was measured as random (or not measured yet): only reliable timers are shown.</summary>
+    public ToggleNode HideUncertainTimers { get; set; } = new(true);
     public ToggleNode ShowCallouts { get; set; } = new(true);
     public ToggleNode ShowPhaseInfo { get; set; } = new(true);
     public ToggleNode ShowUpcoming { get; set; } = new(true);

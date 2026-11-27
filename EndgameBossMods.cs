@@ -955,6 +955,13 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
 
     public void MarkPreview() => _previewUntil = Now + 0.5;
 
+    /// <summary>True when the skill's cast interval was measured as regular (see timing.py / "timing" in bosses.json).</summary>
+    private bool TimingReliable(SkillDef d)
+    {
+        var t = _uber && !string.IsNullOrEmpty(d.UberTiming) ? d.UberTiming : d.Timing;
+        return t == "fixed";
+    }
+
     private EncounterDef TestEnc()
     {
         var id = Settings.TestEncounterId?.Value;
@@ -1016,10 +1023,12 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
                     if (r > 0) bars.Add(new Bar { Label = $"Cast: {name}", Remain = r, Total = sk.CastSec.Value, Fill = 0xFF2040FF, Right = F(r) });
                 }
                 var cd = Cd(sk);
+                var rel = (uber && !string.IsNullOrEmpty(sk.UberTiming) ? sk.UberTiming : sk.Timing) == "fixed";
+                if (Settings.HideUncertainTimers.Value && !rel) cd = null;
                 if (cd is > 2f)
                 {
                     var r = cd.Value - t % cd.Value;
-                    bars.Add(new Bar { Label = $"Cooldown: {name}", Remain = r, Total = cd.Value, Fill = 0xFFB07030, Right = F(r) });
+                    bars.Add(new Bar { Label = "Next: " + name + (rel ? "" : "  ?"), Remain = r, Total = cd.Value, Fill = 0xFFB07030, Right = F(r) });
                 }
             }
         bars = bars.OrderBy(b => b.Remain).Take(Settings.MaxBars.Value).ToList();
@@ -1342,11 +1351,13 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
             {
                 if (!_stats.TryGetValue(def.Key, out var st) || st.Count == 0 || !st.Armed) continue;
                 if (_active.Any(a => a.Key == def.Key) || !Opt(_enc.Id, "skill:" + def.Key)) continue;
+                var reliable = TimingReliable(def);
+                if (Settings.HideUncertainTimers.Value && !reliable) continue;   // random / not measured: do not promise a time
                 var cd = st.DbCooldown ?? (st.Count >= 2 ? (float?)(st.IntervalSum / (st.Count - 1)) : null);
                 if (cd == null || cd.Value < 3f) continue;
                 var remain = cd.Value - (now - st.LastCast);
                 if (remain <= -1) continue;   // a finished timer disappears instead of lingering
-                bars.Add(new Bar { Label = def.Name + (st.DbCooldown == null ? " ~" : ""), Remain = remain, Total = cd.Value,
+                bars.Add(new Bar { Label = "Next: " + def.Name + (reliable ? "" : "  ?"), Remain = remain, Total = cd.Value,
                                    Right = remain > 0 ? remain.ToString("F1") : "READY?", Fill = 0xFFB07030 });
             }
         }

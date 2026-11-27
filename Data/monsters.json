@@ -59,7 +59,7 @@
     ],
     "exarch": [
       {
-        "meta": "AtlasInvaders/CleansingMonsters/CleansingBoss",
+        "meta": "AtlasInvaders/CleansingMonsters/CleansingBoss@",
         "role": "boss",
         "dmgMult": 2.6,
         "hpMult": 14.3,
@@ -82,7 +82,7 @@
     ],
     "eater": [
       {
-        "meta": "AtlasInvaders/ConsumeMonsters/ConsumeBoss",
+        "meta": "AtlasInvaders/ConsumeMonsters/ConsumeBoss@",
         "role": "boss",
         "dmgMult": 3.0,
         "hpMult": 14,

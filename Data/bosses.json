@@ -78,7 +78,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "MavenEASLaserBarrage"
+          "skillIdHint": "MavenEASLaserBarrage",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 1,
+            "mean": 29.6,
+            "min": 29.6,
+            "max": 29.6
+          }
         },
         {
           "key": "cascade_of_pain",
@@ -97,7 +105,21 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": false,
-          "skillIdHint": "MavenEASCannon"
+          "skillIdHint": "MavenEASCannon",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 2,
+            "mean": 42.5,
+            "min": 31.8,
+            "max": 53.2
+          },
+          "uberGapStats": {
+            "n": 1,
+            "mean": 87.9,
+            "min": 87.9,
+            "max": 87.9
+          }
         },
         {
           "key": "collapse_volatiles",
@@ -115,7 +137,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": false,
-          "skillIdHint": "MavenCollapseVolatiles"
+          "skillIdHint": "MavenCollapseVolatiles",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "memory_game",
@@ -134,7 +158,9 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "MavenMemoryGame*",
-          "uberNote": "Uber memory game casts: 48.2s, 89.1s, 142.7s (MavenMemoryGame, MavenMemoryGame3)"
+          "uberNote": "Uber memory game casts: 48.2s, 89.1s, 142.7s (MavenMemoryGame, MavenMemoryGame3)",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "memory_game_blast",
@@ -151,7 +177,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "circle_slam",
@@ -167,7 +195,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": false,
-          "skillIdHint": "MavenEASCircleSlam"
+          "skillIdHint": "MavenEASCircleSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "brain_blast",
@@ -182,7 +212,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": false,
-          "skillIdHint": "MavenBrainBeamBlast"
+          "skillIdHint": "MavenBrainBeamBlast",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "brain_beam",
@@ -194,10 +226,24 @@
           ],
           "callout": "ROTATING BEAMS",
           "instruction": "Two beams rotate from the side platforms. Touch = -10% max ele res + no recovery 10s.",
-          "cooldownSec": 39.5,
+          "cooldownSec": 39.4,
           "castSec": null,
           "measured": false,
-          "skillIdHint": "MavenBrainChargeBeam"
+          "skillIdHint": "MavenBrainChargeBeam",
+          "timing": "fixed",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 11,
+            "mean": 39.5,
+            "min": 25.1,
+            "max": 50.3
+          },
+          "uberGapStats": {
+            "n": 2,
+            "mean": 43.5,
+            "min": 41.0,
+            "max": 46.1
+          }
         },
         {
           "key": "summon_bosses",
@@ -212,7 +258,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "brain_beam_2",
@@ -227,7 +275,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "MavenRotatingBeams"
+          "skillIdHint": "MavenRotatingBeams",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "gravity_wells",
@@ -242,7 +292,9 @@
           "callout": "GRAVITY WELL",
           "instruction": "Ground hazards; removed between phases (uber: persist whole fight).",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "teleport_to_centre",
@@ -258,7 +310,22 @@
           "instruction": "Measured 8/8 (normal+uber): after Maven teleports to the centre (end of a Nucleus window), the memory game starts +2.5s and Maven becomes attackable again 19.1s after the teleport.",
           "castSec": 19.1,
           "measured": true,
-          "skillIdHint": "TeleportMavenToCentre"
+          "skillIdHint": "TeleportMavenToCentre",
+          "timing": "fixed",
+          "uberTiming": "unknown",
+          "cooldownSec": 36.7,
+          "gapStats": {
+            "n": 6,
+            "mean": 39.7,
+            "min": 36.1,
+            "max": 53.1
+          },
+          "uberGapStats": {
+            "n": 1,
+            "mean": 39.4,
+            "min": 39.4,
+            "max": 39.4
+          }
         },
         {
           "key": "sun_projectile",
@@ -271,7 +338,9 @@
           "callout": "SUN PROJECTILE",
           "instruction": "MavenSuperFireProjectile (uber: +4 projectiles).",
           "measured": true,
-          "skillIdHint": "MavenSuperFireProjectile"
+          "skillIdHint": "MavenSuperFireProjectile",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "nucleus_charge_beam",
@@ -286,7 +355,21 @@
           "castSec": 3.0,
           "measured": true,
           "skillIdHint": "MavenBrainChargeBeam",
-          "cooldownSec": 39.5
+          "cooldownSec": 39.4,
+          "timing": "fixed",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 11,
+            "mean": 39.5,
+            "min": 25.1,
+            "max": 50.3
+          },
+          "uberGapStats": {
+            "n": 2,
+            "mean": 43.5,
+            "min": 41.0,
+            "max": 46.1
+          }
         },
         {
           "key": "brain_ion_cannon",
@@ -296,10 +379,24 @@
           "phases": [],
           "callout": "ION CANNON",
           "instruction": null,
-          "cooldownSec": 39.5,
+          "cooldownSec": 39.6,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "MavenBrainIonCannon"
+          "skillIdHint": "MavenBrainIonCannon",
+          "timing": "fixed",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 11,
+            "mean": 39.5,
+            "min": 25.0,
+            "max": 50.3
+          },
+          "uberGapStats": {
+            "n": 2,
+            "mean": 43.5,
+            "min": 41.0,
+            "max": 46.1
+          }
         },
         {
           "key": "brain_projectile_blast",
@@ -309,10 +406,24 @@
           "phases": [],
           "callout": "PROJECTILE BLAST",
           "instruction": null,
-          "cooldownSec": 42.0,
+          "cooldownSec": 42.9,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "MavenBrainProjectileBlast"
+          "skillIdHint": "MavenBrainProjectileBlast",
+          "timing": "fixed",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 5,
+            "mean": 45.5,
+            "min": 40.6,
+            "max": 59.0
+          },
+          "uberGapStats": {
+            "n": 1,
+            "mean": 45.7,
+            "min": 45.7,
+            "max": 45.7
+          }
         },
         {
           "key": "maven_teleport",
@@ -325,7 +436,22 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "TeleportMaven"
+          "skillIdHint": "TeleportMaven",
+          "timing": "variable",
+          "uberTiming": "fixed",
+          "uberCooldownSec": 26.4,
+          "gapStats": {
+            "n": 14,
+            "mean": 31.0,
+            "min": 9.5,
+            "max": 49.3
+          },
+          "uberGapStats": {
+            "n": 4,
+            "mean": 29.5,
+            "min": 22.9,
+            "max": 42.2
+          }
         }
       ],
       "hpTriggerNote": [
@@ -630,7 +756,15 @@
           "callout": "DASH",
           "instruction": "Dashes through you.",
           "measured": false,
-          "skillIdHint": "DTTCleansingBossDashSlash"
+          "skillIdHint": "DTTCleansingBossDashSlash",
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 4,
+            "mean": 17.3,
+            "min": 3.0,
+            "max": 29.6
+          }
         },
         {
           "key": "flame_wall",
@@ -644,7 +778,15 @@
           "instruction": "Long wall of fire placed.",
           "measured": true,
           "skillIdHint": "SummonMovingFlameWall",
-          "cooldownSec": 24.1
+          "cooldownSec": 24.1,
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 24.1,
+            "min": 24.1,
+            "max": 24.1
+          }
         },
         {
           "key": "push_flame_wall",
@@ -658,7 +800,15 @@
           "instruction": "Existing wall moves in a straight line away.",
           "measured": true,
           "skillIdHint": "PushMovingFlameWall",
-          "castSec": 1.9
+          "castSec": 1.9,
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 24.0,
+            "min": 24.0,
+            "max": 24.0
+          }
         },
         {
           "key": "mortar",
@@ -673,7 +823,15 @@
           "uber": "+2 projectiles per projectile.",
           "measured": true,
           "skillIdHint": "EASCleansingBossBugBarrage",
-          "cooldownSec": 12.9
+          "cooldownSec": 12.9,
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 3,
+            "mean": 12.9,
+            "min": 11.2,
+            "max": 14.1
+          }
         },
         {
           "key": "lantern_explosion",
@@ -687,7 +845,15 @@
           "instruction": "Very large fire AoE, bypasses block/dodge/suppress. Indicator slightly larger than the hit.",
           "measured": true,
           "skillIdHint": "EASCleansingBossMurderLantern",
-          "cooldownSec": 24.2
+          "cooldownSec": 24.2,
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 24.2,
+            "min": 24.2,
+            "max": 24.2
+          }
         },
         {
           "key": "rolling_meteors",
@@ -702,7 +868,9 @@
           "uber": "16-18 lines + Molten Minotaur every phase.",
           "measured": true,
           "skillIdHint": "CleansingFireWall3",
-          "castSec": 25.3
+          "castSec": 25.3,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "searing_rune",
@@ -715,7 +883,9 @@
           "callout": "RUNES ON FLOOR",
           "instruction": "Moving rune tiles: fire DoT + no recovery; Cauterised Flesh -5% max fire res, travel CD slower.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "measuredRun": {
@@ -871,7 +1041,9 @@
           "instruction": "Tentacles spawn under player.",
           "uber": "Small ring of overlapping tentacles.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "sphere_slam",
@@ -885,7 +1057,9 @@
           "instruction": "Glides to you, channels big sphere ~2s then slams. Often repeats once. Very high dmg.",
           "uber": "Much bigger AoE.",
           "measured": false,
-          "skillIdHint": "DTTConsumeBossDashSlam"
+          "skillIdHint": "DTTConsumeBossDashSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "tentacle_slam",
@@ -901,7 +1075,15 @@
           "uber": "Wider, long wall / 6-pointed star; also during doom charge.",
           "measured": false,
           "skillIdHint": "EASConsumeBossOmegaTentacles",
-          "cooldownSec": 22.9
+          "cooldownSec": 22.9,
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 4,
+            "mean": 20.6,
+            "min": 12.8,
+            "max": 29.7
+          }
         },
         {
           "key": "lightning_beam",
@@ -916,7 +1098,15 @@
           "uber": "Tracks player, repeats 2 extra times.",
           "measured": true,
           "skillIdHint": "GSConsumeBossDisintegrateBeam",
-          "cooldownSec": 15
+          "cooldownSec": 15,
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 2,
+            "mean": 15.0,
+            "min": 7.6,
+            "max": 22.3
+          }
         },
         {
           "key": "doom_phase",
@@ -933,7 +1123,15 @@
           "castSec": 18.4,
           "measured": true,
           "skillIdHint": "DoLiterallyNothing",
-          "soakEntityHint": null
+          "soakEntityHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 2,
+            "mean": 4.2,
+            "min": 3.8,
+            "max": 4.6
+          }
         },
         {
           "key": "ultimate_slam",
@@ -946,7 +1144,9 @@
           "callout": "ULTIMATE SLAM",
           "instruction": "Fail doom phase = extreme lightning+cold to everything. NOTE: EASConsumeBossBonked fired ~0.8s before the boss became attackable in both runs (end-of-phase event).",
           "measured": false,
-          "skillIdHint": "EASConsumeBossBonked"
+          "skillIdHint": "EASConsumeBossBonked",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "drowning_orbs",
@@ -960,7 +1160,9 @@
           "callout": "DROWNING ORB",
           "instruction": "Contact = Drowning: action slow, death after 3s. Orbs approach when you face away, retreat when you face them. Walk away. MEASURED: entity ConsumeBossStalkerOrb, spawns every 30s (3, 4, 6 orbs) on a ring ~100 grid around the arena centre and drifts slowly.",
           "measured": true,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "dash",
@@ -974,7 +1176,15 @@
           "instruction": "DTTConsumeBossDash, ~every 16s (9-27s).",
           "cooldownSec": 15.8,
           "measured": true,
-          "skillIdHint": "DTTConsumeBossDash"
+          "skillIdHint": "DTTConsumeBossDash",
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 5,
+            "mean": 17.3,
+            "min": 9.3,
+            "max": 26.9
+          }
         }
       ],
       "hpTriggerNote": [
@@ -1157,7 +1367,9 @@
           "uber": "Small chasing storm at centre in phases 1-3.",
           "measured": true,
           "skillIdHint": null,
-          "soakEntityHint": null
+          "soakEntityHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "default_beam",
@@ -1173,7 +1385,9 @@
           "callout": "BEAM",
           "instruction": "Delayed beam forward; sidestep.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "die_beam",
@@ -1190,7 +1404,21 @@
           "instruction": "(probable match) BeamBlast fired right after TeleportToCentre at each phase change; per-element beams Physical/Cold/Fire/Lightning 1-3 not yet seen.",
           "uber": "Tracks player in all phases, full-width beams.",
           "measured": false,
-          "skillIdHint": "AtlasExileOrionSpammableBeamBlast*"
+          "skillIdHint": "AtlasExileOrionSpammableBeamBlast*",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 2,
+            "mean": 54.9,
+            "min": 28.0,
+            "max": 81.8
+          },
+          "uberGapStats": {
+            "n": 11,
+            "mean": 38.2,
+            "min": 24.8,
+            "max": 69.6
+          }
         },
         {
           "key": "corridor_blast",
@@ -1206,7 +1434,9 @@
           "callout": "CORRIDOR - run through Sirus",
           "instruction": "Walls form a corridor, slow projectiles come one by one. Interrupt by moving through Sirus; dodge projectiles back-and-forth.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "meteor_maze",
@@ -1222,7 +1452,9 @@
           "instruction": "Ring maze traps you; escape each layer via the exit marked by flares before the meteor collapses it (up to 3 layers).",
           "uber": "Much shorter delay.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "spinning_beams",
@@ -1239,7 +1471,9 @@
           "instruction": "4 illusions blast area to spawn core; real Sirus flashes blue. Core fires rotating beams (Corruption of the Awakener stacks); leaves a permanent degen patch. Beams can be jumped.",
           "uber": "6 beams in final phase.",
           "measured": false,
-          "skillIdHint": "AtlasExileOrionBeamBomb"
+          "skillIdHint": "AtlasExileOrionBeamBomb",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "multi_clone",
@@ -1255,7 +1489,9 @@
           "instruction": "Sirus dashes, summons 12 clones, fires 3 lightning beams from the dash location mid-voice-line.",
           "uber": "Beam tracks player in final phase.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "meteor_strike",
@@ -1273,7 +1509,21 @@
           "measured": false,
           "skillIdHint": "AtlasExilesOrionMeteorRectangle",
           "cooldownSec": 22.26,
-          "uberCooldownSec": 0
+          "uberCooldownSec": 0,
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 5,
+            "mean": 22.3,
+            "min": 10.5,
+            "max": 31.1
+          },
+          "uberGapStats": {
+            "n": 14,
+            "mean": 24.2,
+            "min": 10.1,
+            "max": 65.0
+          }
         },
         {
           "key": "beam_sweep",
@@ -1291,7 +1541,21 @@
           "measured": true,
           "skillIdHint": "AtlasOrionBeamSweep",
           "cooldownSec": 22.25,
-          "uberCooldownSec": 0
+          "uberCooldownSec": 0,
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 6,
+            "mean": 22.2,
+            "min": 13.2,
+            "max": 44.1
+          },
+          "uberGapStats": {
+            "n": 17,
+            "mean": 25.4,
+            "min": 12.2,
+            "max": 52.9
+          }
         },
         {
           "key": "meteor_geysers",
@@ -1310,7 +1574,21 @@
           "measured": true,
           "skillIdHint": "AtlasExilesOrionGeyserCascade",
           "cooldownSec": 22.25,
-          "uberCooldownSec": 0
+          "uberCooldownSec": 0,
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 6,
+            "mean": 22.3,
+            "min": 13.2,
+            "max": 33.9
+          },
+          "uberGapStats": {
+            "n": 16,
+            "mean": 24.3,
+            "min": 10.1,
+            "max": 64.5
+          }
         },
         {
           "key": "carpet",
@@ -1328,7 +1606,21 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "GeometryTriggerAtlasExileOrionCarpet",
-          "uberCooldownSec": 0
+          "uberCooldownSec": 0,
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 2,
+            "mean": 20.8,
+            "min": 16.7,
+            "max": 24.9
+          },
+          "uberGapStats": {
+            "n": 14,
+            "mean": 27.3,
+            "min": 15.0,
+            "max": 55.1
+          }
         },
         {
           "key": "phase_teleport",
@@ -1343,7 +1635,21 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "AtlasOrionTeleportToCentre"
+          "skillIdHint": "AtlasOrionTeleportToCentre",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 2,
+            "mean": 54.9,
+            "min": 28.0,
+            "max": 81.8
+          },
+          "uberGapStats": {
+            "n": 10,
+            "mean": 40.2,
+            "min": 24.8,
+            "max": 69.6
+          }
         },
         {
           "key": "meteor_arena",
@@ -1358,7 +1664,9 @@
           "cooldownSec": null,
           "castSec": 3.9,
           "measured": true,
-          "skillIdHint": "AtlasExilesOrionMeteorArena"
+          "skillIdHint": "AtlasExilesOrionMeteorArena",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "beam_blast_final",
@@ -1371,7 +1679,9 @@
           "callout": "FINAL BEAM BLAST",
           "instruction": "Uber: Sirus returns at 75% life and instantly fires the Final beam blast; he dies in ~3.4s with strong DPS.",
           "measured": true,
-          "skillIdHint": "AtlasExileOrionSpammableBeamBlastUberFinal"
+          "skillIdHint": "AtlasExileOrionSpammableBeamBlastUberFinal",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "beam_blast",
@@ -1386,7 +1696,15 @@
           "callout": "BEAM BLAST",
           "instruction": "Uber: fired ~1s after every teleport-to-centre while the boss is attackable (~3s window at your DPS).",
           "measured": true,
-          "skillIdHint": "AtlasExileOrionSpammableBeamBlastUber"
+          "skillIdHint": "AtlasExileOrionSpammableBeamBlastUber",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 11,
+            "mean": 38.2,
+            "min": 24.8,
+            "max": 69.6
+          }
         }
       ],
       "hpTriggers": [
@@ -1665,7 +1983,15 @@
           "callout": "BEAM - dash out",
           "instruction": "Charge up, then a fixed (non-tracking) 3s beam. Dash/run out of the area.",
           "measured": true,
-          "skillIdHint": "AtlasBossCelestialBeam"
+          "skillIdHint": "AtlasBossCelestialBeam",
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 4,
+            "mean": 45.7,
+            "min": 17.6,
+            "max": 69.8
+          }
         },
         {
           "key": "shaper_balls",
@@ -1680,7 +2006,15 @@
           "callout": "COLD BALLS",
           "instruction": "3 accelerating golden cold orbs, penetrate 25% cold res.",
           "measured": true,
-          "skillIdHint": "AtlasBossAcceleratingProjectiles"
+          "skillIdHint": "AtlasBossAcceleratingProjectiles",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 2,
+            "mean": 50.4,
+            "min": 8.6,
+            "max": 92.1
+          }
         },
         {
           "key": "teleport_slam",
@@ -1695,7 +2029,15 @@
           "callout": "SLAM - dodge when he appears",
           "instruction": "Vanishes, reappears on you with purple circle then slams (300% dmg).",
           "measured": true,
-          "skillIdHint": "AtlasBossFlickerSlam"
+          "skillIdHint": "AtlasBossFlickerSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 2,
+            "mean": 52.9,
+            "min": 34.7,
+            "max": 71.0
+          }
         },
         {
           "key": "volatile_anomalies",
@@ -1710,7 +2052,9 @@
           "callout": "KITE BALLS TO EDGE",
           "instruction": "Grey balls seek you; on touch create a 25s cold vortex. Pull them to the arena edges.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "monster_portal",
@@ -1723,7 +2067,9 @@
           "callout": "ADDS PORTAL",
           "instruction": "Shaper channels a monster portal (details to be measured).",
           "measured": false,
-          "skillIdHint": "AtlasBossPortalWarp"
+          "skillIdHint": "AtlasBossPortalWarp",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "bullet_hell",
@@ -1737,7 +2083,15 @@
           "callout": "BULLET HELL - get into Zana bubble",
           "instruction": "Starts right at the beginning of phase 2 (measured). Stand in Zana's red bubble.",
           "measured": true,
-          "skillIdHint": "AtlasBulletHell*"
+          "skillIdHint": "AtlasBulletHell*",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 45.5,
+            "min": 45.5,
+            "max": 45.5
+          }
         },
         {
           "key": "retreat",
@@ -1752,7 +2106,9 @@
           "instruction": "Shaper retreats; ~3.4s later the player is teleported to the passage (AtlasBossTeleportPlayer).",
           "castSec": 3.4,
           "measured": true,
-          "skillIdHint": "AtlasBossRetreat"
+          "skillIdHint": "AtlasBossRetreat",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "teleport_player",
@@ -1767,7 +2123,9 @@
           "instruction": "Phase ends. Passage lasted 49-59s in the measured runs.",
           "castSec": 54,
           "measured": true,
-          "skillIdHint": "AtlasBossTeleportPlayer"
+          "skillIdHint": "AtlasBossTeleportPlayer",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "shadow_fragment",
@@ -1781,7 +2139,9 @@
           "instruction": "ShaperSummonFragment spawns TheShaperBossBeamOnly which fires AtlasBossCelestialBeamFragment (a beam) and disappears after ~5s.",
           "castSec": 5,
           "measured": true,
-          "skillIdHint": "ShaperSummonFragment"
+          "skillIdHint": "ShaperSummonFragment",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "todo": "Wiki text was truncated for phase-specific skills (Shadow Clone, Bullet Hell, Monster Portal timing) - Recorder must capture.",
@@ -1945,7 +2305,9 @@
           "callout": "ICE SPEARS",
           "instruction": "Pairs / 4 at once / charged 5+ cold projectiles.",
           "measured": false,
-          "skillIdHint": "ElderProjectileSpellcast2"
+          "skillIdHint": "ElderProjectileSpellcast2",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "siphon",
@@ -1958,7 +2320,9 @@
           "callout": "SIPHON CONE",
           "instruction": "Dives and re-emerges with 180deg cone: 60% less action speed + drain. Stay out. Super Siphon: frozen in place until Shaper slams Elder.",
           "measured": false,
-          "skillIdHint": "ElderSiphon"
+          "skillIdHint": "ElderSiphon",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "tentacle_slam",
@@ -1972,7 +2336,9 @@
           "callout": "TENTACLES",
           "instruction": "Tentacles around player slam the ground.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "expanding_nova",
@@ -1986,7 +2352,9 @@
           "callout": "STAND INSIDE RING",
           "instruction": "Ring grows; explodes massively outside the inner ring. Only true one-shot.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "rising_slam",
@@ -1999,7 +2367,9 @@
           "callout": "RISING SLAM",
           "instruction": "Spin with ring of cold projectiles, teleport away, then slam at your position.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "multi_nova",
@@ -2012,7 +2382,9 @@
           "callout": "STAND IN INNER RING OF ANY NOVA",
           "instruction": "Multiple novas; be inside any inner ring.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "pulse_nova",
@@ -2025,7 +2397,9 @@
           "callout": "PULSE",
           "instruction": "Powerful pulse.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "zana_bubble",
@@ -2039,7 +2413,9 @@
           "instruction": "After kill, final shockwave: run into Zana's bubble at lower-right of the arena or die. MEASURED: bubble entity (ZanaElder) appears at grid ~(253,203) the moment Unstable Elder hits 0 hp.",
           "measured": true,
           "skillIdHint": null,
-          "soakEntityHint": "AtlasBosses/ZanaElder"
+          "soakEntityHint": "AtlasBosses/ZanaElder",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "null_portals",
@@ -2054,7 +2430,9 @@
           "cooldownSec": 5.5,
           "castSec": 19,
           "measured": true,
-          "skillIdHint": "*TentaclePortalSummonElderMinion*"
+          "skillIdHint": "*TentaclePortalSummonElderMinion*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "hpTriggers": [
@@ -2201,7 +2579,9 @@
           "instruction": "Alternates every 20s. Anomalies cannot be hit - walk through them at a safe edge. Propagators must be killed before they make permanent eldritch decay.",
           "cooldownSec": 20,
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "elder_skills",
@@ -2212,7 +2592,9 @@
           ],
           "instruction": "Ring of Death etc. - no Super Siphon in uber.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "shaper_skills",
@@ -2223,7 +2605,9 @@
           ],
           "instruction": "Beam + balls; no Shadow Clone / Bullet Hell in uber.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "u_ice1",
@@ -2238,7 +2622,21 @@
           "cooldownSec": 6.7,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderProjectileSpellcast1"
+          "skillIdHint": "ElderProjectileSpellcast1",
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 8,
+            "mean": 6.0,
+            "min": 3.0,
+            "max": 11.0
+          },
+          "uberGapStats": {
+            "n": 10,
+            "mean": 15.5,
+            "min": 3.1,
+            "max": 46.0
+          }
         },
         {
           "key": "u_ice2",
@@ -2253,7 +2651,21 @@
           "cooldownSec": 10.3,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderProjectileSpellcast2"
+          "skillIdHint": "ElderProjectileSpellcast2",
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 6,
+            "mean": 10.3,
+            "min": 3.0,
+            "max": 29.0
+          },
+          "uberGapStats": {
+            "n": 8,
+            "mean": 14.3,
+            "min": 3.0,
+            "max": 37.9
+          }
         },
         {
           "key": "u_ice3",
@@ -2268,7 +2680,21 @@
           "cooldownSec": 8.9,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderProjectileSpellcast3456"
+          "skillIdHint": "ElderProjectileSpellcast3456",
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 7,
+            "mean": 8.9,
+            "min": 3.4,
+            "max": 32.0
+          },
+          "uberGapStats": {
+            "n": 28,
+            "mean": 7.8,
+            "min": 2.7,
+            "max": 33.8
+          }
         },
         {
           "key": "u_ice7",
@@ -2283,7 +2709,21 @@
           "cooldownSec": 3.0,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderProjectileSpellcast7"
+          "skillIdHint": "ElderProjectileSpellcast7",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 1,
+            "mean": 3.0,
+            "min": 3.0,
+            "max": 3.0
+          },
+          "uberGapStats": {
+            "n": 6,
+            "mean": 15.6,
+            "min": 4.0,
+            "max": 35.0
+          }
         },
         {
           "key": "u_nova",
@@ -2298,7 +2738,21 @@
           "cooldownSec": 45.0,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderExpandingNova"
+          "skillIdHint": "ElderExpandingNova",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 45.0,
+            "min": 45.0,
+            "max": 45.0
+          },
+          "uberGapStats": {
+            "n": 2,
+            "mean": 46.2,
+            "min": 46.0,
+            "max": 46.5
+          }
         },
         {
           "key": "u_doom",
@@ -2313,7 +2767,9 @@
           "cooldownSec": 24.3,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderDoomProjectile1"
+          "skillIdHint": "ElderDoomProjectile1",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "u_siphon",
@@ -2328,7 +2784,15 @@
           "cooldownSec": 35.1,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderSiphonUber"
+          "skillIdHint": "ElderSiphonUber",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 28.8,
+            "min": 28.4,
+            "max": 29.2
+          }
         },
         {
           "key": "u_tentacles",
@@ -2343,7 +2807,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ElderSlammingTentacles"
+          "skillIdHint": "ElderSlammingTentacles",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "u_sh_proj",
@@ -2358,7 +2824,21 @@
           "cooldownSec": 11.5,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "AtlasBossAcceleratingProjectiles"
+          "skillIdHint": "AtlasBossAcceleratingProjectiles",
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 5,
+            "mean": 14.9,
+            "min": 5.4,
+            "max": 37.0
+          },
+          "uberGapStats": {
+            "n": 23,
+            "mean": 10.7,
+            "min": 2.0,
+            "max": 37.9
+          }
         },
         {
           "key": "u_sh_beam",
@@ -2370,10 +2850,25 @@
           ],
           "callout": "SHAPER BEAM",
           "instruction": "",
-          "cooldownSec": 14.3,
+          "cooldownSec": 11.0,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "AtlasBossCelestialBeam"
+          "skillIdHint": "AtlasBossCelestialBeam",
+          "timing": "fixed",
+          "uberTiming": "fixed",
+          "uberCooldownSec": 11.0,
+          "gapStats": {
+            "n": 5,
+            "mean": 16.3,
+            "min": 10.0,
+            "max": 37.1
+          },
+          "uberGapStats": {
+            "n": 22,
+            "mean": 12.7,
+            "min": 10.2,
+            "max": 42.9
+          }
         },
         {
           "key": "u_sh_tp",
@@ -2388,7 +2883,15 @@
           "cooldownSec": 25.1,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "TeleportShaperUber"
+          "skillIdHint": "TeleportShaperUber",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 3,
+            "mean": 38.3,
+            "min": 2.8,
+            "max": 71.5
+          }
         },
         {
           "key": "u_sh_slam",
@@ -2403,7 +2906,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "AtlasBossFlickerSlam"
+          "skillIdHint": "AtlasBossFlickerSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "u_sh_warp",
@@ -2418,7 +2923,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "AtlasBossPortalWarp"
+          "skillIdHint": "AtlasBossPortalWarp",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "hpTriggers": [
@@ -2647,7 +3154,9 @@
           "callout": "LONG LASER",
           "instruction": "Long laser.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "v_turret_slam",
@@ -2661,7 +3170,9 @@
           "callout": "TURRET WALLS",
           "instruction": "Creates two lines of body-blocking turrets.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "projectile_spin",
@@ -2675,7 +3186,9 @@
           "callout": "SPIN BEAMS",
           "instruction": "Decelerating projectiles then spinning lasers detonate them.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "unstable_energy",
@@ -2688,7 +3201,9 @@
           "callout": "POP ORBS, THEN RUN FROM RINGS",
           "instruction": "Titan absorbs orbs of Unstable Energy; walk through them to detonate safely. Afterwards rings expand ('Obliterate sin!').",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "beam_barrage",
@@ -2702,7 +3217,9 @@
           "callout": "BEAMS",
           "instruction": "Several lasers in one direction.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "wormhole_slam",
@@ -2716,7 +3233,9 @@
           "callout": "BLACK ORBS - dash before slam",
           "instruction": "Black orbs chase you; touch = teleported in front of boss, then cone slam. Dash away just before the slam.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "charged_slam",
@@ -2730,7 +3249,9 @@
           "callout": "SLOW AREA - LEAVE",
           "instruction": "Slowing area then bubble explosion.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "concentrated_beam",
@@ -2744,7 +3265,9 @@
           "callout": "CROSS BEAMS",
           "instruction": "4 lasers cross; AoE at the crossing point.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "intermission",
@@ -2757,7 +3280,9 @@
           "callout": "ADDS FROM 4 PORTALS",
           "instruction": "Weaker synthesised monsters from 4 portals.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "venarius_eradicate",
@@ -2774,7 +3299,21 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusMapDeviceEradicate",
-          "uberCooldownSec": 61.0
+          "uberCooldownSec": 65.8,
+          "timing": "unknown",
+          "uberTiming": "fixed",
+          "gapStats": {
+            "n": 1,
+            "mean": 59.2,
+            "min": 59.2,
+            "max": 59.2
+          },
+          "uberGapStats": {
+            "n": 4,
+            "mean": 76.6,
+            "min": 60.3,
+            "max": 114.4
+          }
         },
         {
           "key": "venarius_summon1",
@@ -2791,7 +3330,21 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusBossSummon1",
-          "uberCooldownSec": 61.0
+          "uberCooldownSec": 65.8,
+          "timing": "unknown",
+          "uberTiming": "fixed",
+          "gapStats": {
+            "n": 1,
+            "mean": 58.7,
+            "min": 58.7,
+            "max": 58.7
+          },
+          "uberGapStats": {
+            "n": 4,
+            "mean": 76.6,
+            "min": 60.3,
+            "max": 114.5
+          }
         },
         {
           "key": "venarius_summon2",
@@ -2808,7 +3361,21 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusBossSummon2",
-          "uberCooldownSec": 61.0
+          "uberCooldownSec": 62.6,
+          "timing": "unknown",
+          "uberTiming": "fixed",
+          "gapStats": {
+            "n": 1,
+            "mean": 58.9,
+            "min": 58.9,
+            "max": 58.9
+          },
+          "uberGapStats": {
+            "n": 5,
+            "mean": 74.4,
+            "min": 59.8,
+            "max": 121.8
+          }
         },
         {
           "key": "venarius_map_device_summon",
@@ -2824,7 +3391,21 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusMapDeviceSummon",
-          "uberCooldownSec": 61.0
+          "uberCooldownSec": 61.9,
+          "timing": "unknown",
+          "uberTiming": "fixed",
+          "gapStats": {
+            "n": 1,
+            "mean": 60.1,
+            "min": 60.1,
+            "max": 60.1
+          },
+          "uberGapStats": {
+            "n": 4,
+            "mean": 63.7,
+            "min": 61.2,
+            "max": 69.7
+          }
         },
         {
           "key": "venarius_quicksand",
@@ -2840,7 +3421,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisVenariusQuicksand*"
+          "skillIdHint": "SynthesisVenariusQuicksand*",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 14,
+            "mean": 6.7,
+            "min": 5.3,
+            "max": 10.1
+          }
         },
         {
           "key": "venarius_pylon",
@@ -2856,7 +3445,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisGolemSpawnGuardianPylon*"
+          "skillIdHint": "SynthesisGolemSpawnGuardianPylon*",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 10,
+            "mean": 7.9,
+            "min": 5.6,
+            "max": 10.2
+          }
         },
         {
           "key": "g_whip",
@@ -2869,7 +3466,15 @@
           "cooldownSec": 13.4,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "EmptyActionSynthesisGolemWhip"
+          "skillIdHint": "EmptyActionSynthesisGolemWhip",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 13.4,
+            "min": 13.1,
+            "max": 13.7
+          }
         },
         {
           "key": "g_rifle_single",
@@ -2882,7 +3487,15 @@
           "cooldownSec": 13.5,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisBossShockRifleSingle"
+          "skillIdHint": "SynthesisBossShockRifleSingle",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 13.5,
+            "min": 10.5,
+            "max": 16.5
+          }
         },
         {
           "key": "g_leap",
@@ -2895,7 +3508,15 @@
           "cooldownSec": 10.5,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisGolemLeapSlam"
+          "skillIdHint": "SynthesisGolemLeapSlam",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 3,
+            "mean": 10.2,
+            "min": 7.4,
+            "max": 13.6
+          }
         },
         {
           "key": "g_gun",
@@ -2908,7 +3529,15 @@
           "cooldownSec": 17.7,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "EmptyActionSynthesisGuardian4Gun"
+          "skillIdHint": "EmptyActionSynthesisGuardian4Gun",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 21.1,
+            "min": 17.7,
+            "max": 24.5
+          }
         },
         {
           "key": "g_rifle_multi",
@@ -2921,7 +3550,15 @@
           "cooldownSec": 23.5,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisBossShockRifleMulti"
+          "skillIdHint": "SynthesisBossShockRifleMulti",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 27.8,
+            "min": 23.5,
+            "max": 32.1
+          }
         },
         {
           "key": "g_vslam",
@@ -2934,7 +3571,15 @@
           "cooldownSec": 23.5,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "EmptyActionAttackSynthesisGolemVSlam"
+          "skillIdHint": "EmptyActionAttackSynthesisGolemVSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 24.9,
+            "min": 23.5,
+            "max": 26.2
+          }
         },
         {
           "key": "g_rifle_rot",
@@ -2947,7 +3592,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisBossShockRifleRotating"
+          "skillIdHint": "SynthesisBossShockRifleRotating",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "g_slam",
@@ -2960,7 +3607,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisGuardian4Slam"
+          "skillIdHint": "SynthesisGuardian4Slam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "g_bombs",
@@ -2973,7 +3622,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "EmptyActionSynthesisSummonBuffBombs"
+          "skillIdHint": "EmptyActionSynthesisSummonBuffBombs",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "s_icespear",
@@ -2986,7 +3637,15 @@
           "cooldownSec": 6.0,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisFinalBossIceSpear"
+          "skillIdHint": "SynthesisFinalBossIceSpear",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 4,
+            "mean": 6.1,
+            "min": 2.1,
+            "max": 11.4
+          }
         },
         {
           "key": "s_barrage",
@@ -2999,7 +3658,15 @@
           "cooldownSec": 12.6,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "MassBeamBarrage"
+          "skillIdHint": "MassBeamBarrage",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 3,
+            "mean": 12.1,
+            "min": 11.1,
+            "max": 13.8
+          }
         },
         {
           "key": "s_cbeam",
@@ -3012,7 +3679,15 @@
           "cooldownSec": 11.1,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ConcentratedBeam"
+          "skillIdHint": "ConcentratedBeam",
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "uberGapStats": {
+            "n": 3,
+            "mean": 11.9,
+            "min": 10.9,
+            "max": 13.6
+          }
         },
         {
           "key": "s_donut",
@@ -3025,7 +3700,15 @@
           "cooldownSec": 14.7,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "CameraLensExpandingDonut"
+          "skillIdHint": "CameraLensExpandingDonut",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 16.2,
+            "min": 14.7,
+            "max": 17.7
+          }
         },
         {
           "key": "s_wormhole",
@@ -3038,7 +3721,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "VolatileWormholeSlam"
+          "skillIdHint": "VolatileWormholeSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "s_trigger",
@@ -3051,7 +3736,16 @@
           "cooldownSec": 5.25,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SynthesisFinalBossTriggerBeam"
+          "skillIdHint": "SynthesisFinalBossTriggerBeam",
+          "timing": "unknown",
+          "uberTiming": "fixed",
+          "uberCooldownSec": 5.3,
+          "uberGapStats": {
+            "n": 3,
+            "mean": 5.2,
+            "min": 4.8,
+            "max": 5.6
+          }
         },
         {
           "key": "s2_blackhole",
@@ -3064,7 +3758,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "MultiTeleportBlackholeProjectile"
+          "skillIdHint": "MultiTeleportBlackholeProjectile",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "s2_laser",
@@ -3077,7 +3773,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "SpinningGroundLaser"
+          "skillIdHint": "SpinningGroundLaser",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 1,
+            "mean": 13.6,
+            "min": 13.6,
+            "max": 13.6
+          }
         }
       ],
       "measuredRun": {
@@ -3241,7 +3945,21 @@
           "instruction": "Three cold orbs forward.",
           "measured": true,
           "skillIdHint": "IgnoranceBossAcceleratingProjectiles",
-          "cooldownSec": 6.6
+          "cooldownSec": 6.6,
+          "timing": "unknown",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 2,
+            "mean": 7.1,
+            "min": 6.6,
+            "max": 7.6
+          },
+          "uberGapStats": {
+            "n": 5,
+            "mean": 6.6,
+            "min": 2.8,
+            "max": 10.3
+          }
         },
         {
           "key": "cold_beam",
@@ -3254,7 +3972,9 @@
           "callout": "BEAM SWEEP",
           "instruction": "3 or 5 sweeping cold beams.",
           "measured": true,
-          "skillIdHint": "MDIgnoranceBeam*"
+          "skillIdHint": "MDIgnoranceBeam*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "rune_lasers",
@@ -3268,7 +3988,9 @@
           "instruction": "Rune lasers (Brittle/Sap). Deactivated statues block them. Patterns: half sweep, full sweep, cascade.",
           "uber": "Statues REFRACT lasers unless activated.",
           "measured": true,
-          "skillIdHint": "EASIgnoranceSpawnLasers"
+          "skillIdHint": "EASIgnoranceSpawnLasers",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "staff_slam",
@@ -3281,7 +4003,9 @@
           "callout": "SLAM",
           "instruction": "Cold AoE slam.",
           "measured": false,
-          "skillIdHint": "GSIgnoranceIceNovaSlam"
+          "skillIdHint": "GSIgnoranceIceNovaSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "charged_slam",
@@ -3294,7 +4018,9 @@
           "callout": "BIG SLAM",
           "instruction": "Large channelled slam AoE.",
           "measured": true,
-          "skillIdHint": "EDSIgnoranceBossBigBlast"
+          "skillIdHint": "EDSIgnoranceBossBigBlast",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "falling_comets",
@@ -3307,7 +4033,9 @@
           "callout": "COMETS",
           "instruction": "Comets on marked areas, Brittle.",
           "measured": true,
-          "skillIdHint": "GTIgnoranceSkyFall"
+          "skillIdHint": "GTIgnoranceSkyFall",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "statues",
@@ -3321,7 +4049,9 @@
           "instruction": "Stand in the marked circle to activate; they follow you and melee (Maim). Boss can deactivate them.",
           "measured": false,
           "skillIdHint": null,
-          "soakEntityHint": "statue marker circle"
+          "soakEntityHint": "statue marker circle",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "dodge",
@@ -3334,7 +4064,15 @@
           "callout": "BOSS DODGES",
           "instruction": "IgnoranceDodgeFwd/Bwd/Left/Right - the boss repositions itself between attacks.",
           "measured": true,
-          "skillIdHint": "IgnoranceDodge*"
+          "skillIdHint": "IgnoranceDodge*",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 2,
+            "mean": 6.5,
+            "min": 3.5,
+            "max": 9.5
+          }
         },
         {
           "key": "u_skyfall",
@@ -3347,7 +4085,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "GTIgnoranceSkyFallUber"
+          "skillIdHint": "GTIgnoranceSkyFallUber",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "measuredRun": {
@@ -3433,7 +4173,9 @@
           "callout": "FIST",
           "instruction": "Fist slam.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "stomp",
@@ -3446,7 +4188,9 @@
           "callout": "STOMP (Crushed)",
           "instruction": "Inflicts Crushed.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "staff_slam",
@@ -3459,7 +4203,9 @@
           "callout": "BURNING GROUND",
           "instruction": "Burning ground + Scorch.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "melee_combo",
@@ -3472,7 +4218,9 @@
           "callout": "COMBO + HOMING",
           "instruction": "Rapid ground strikes then 3 homing projectiles.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "orb_fire",
@@ -3486,7 +4234,9 @@
           "instruction": "Up to 3 orb fires: fire DoT, -max res, no recovery. Destroy them by baiting the spear throw into them.",
           "uber": "Orbs rotate tethered to boss by fire beams.",
           "measured": true,
-          "skillIdHint": "GTZAngerSolarOrbNovaManyOrb"
+          "skillIdHint": "GTZAngerSolarOrbNovaManyOrb",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "spear_throw",
@@ -3499,7 +4249,9 @@
           "callout": "SPEAR - line up an orb behind you",
           "instruction": "Tracking line then spear. If aimed through an Orb Fire and you dodge, the orb is destroyed.",
           "measured": true,
-          "skillIdHint": "MPWZAngerBossSpearThrowOrb*"
+          "skillIdHint": "MPWZAngerBossSpearThrowOrb*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "rapture_beam",
@@ -3512,7 +4264,9 @@
           "callout": "TRACKING BEAM",
           "instruction": "Charge, tracking fire beam + salvos in front. Anger's Intensity DoT.",
           "measured": true,
-          "skillIdHint": "EASAngerBossGigaBeam"
+          "skillIdHint": "EASAngerBossGigaBeam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "leap",
@@ -3525,7 +4279,9 @@
           "callout": "LEAP",
           "instruction": "DTTAngerLeap (+ GAAngerLeapAttack), seen at 13.3s.",
           "measured": true,
-          "skillIdHint": "DTTAngerLeap"
+          "skillIdHint": "DTTAngerLeap",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "measuredRun": {
@@ -3629,7 +4385,9 @@
           "callout": "STOMP (Crushed)",
           "instruction": "Front legs stomp, Crushed 4s.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "volatile_orbs",
@@ -3642,7 +4400,9 @@
           "callout": "ORBS -> POOLS",
           "instruction": "4 purple orbs accelerate at you, leave Benevolent Ground (fire+chaos DoT). Removed in rose phases.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "double_front_slam",
@@ -3655,7 +4415,15 @@
           "callout": "2x SLAM + BEAM",
           "instruction": "Two ice slams, cold beam on 2nd (Freeze/Brittle).",
           "measured": true,
-          "skillIdHint": "GABenevolenceBossDoubleFrontSlam"
+          "skillIdHint": "GABenevolenceBossDoubleFrontSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 1,
+            "mean": 60.4,
+            "min": 60.4,
+            "max": 60.4
+          }
         },
         {
           "key": "teleport_slam",
@@ -3668,7 +4436,21 @@
           "callout": "LEAVE MARKER",
           "instruction": "Vanishes, big circle at your position, crashes (more dmg at centre). Also used to reposition to centre before each rose phase.",
           "measured": true,
-          "skillIdHint": "EAABenevolenceTeleSlam"
+          "skillIdHint": "EAABenevolenceTeleSlam",
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 3,
+            "mean": 29.4,
+            "min": 15.1,
+            "max": 44.4
+          },
+          "uberGapStats": {
+            "n": 5,
+            "mean": 36.1,
+            "min": 20.5,
+            "max": 66.2
+          }
         },
         {
           "key": "centipede_barrage",
@@ -3681,7 +4463,9 @@
           "callout": "LIGHTNING SPRAY",
           "instruction": "Cone of lightning tendrils then two sprays. Shock + Sap.",
           "measured": true,
-          "skillIdHint": "MPSBenevolenceBossCentipedeBarage"
+          "skillIdHint": "MPSBenevolenceBossCentipedeBarage",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "rose_phase",
@@ -3696,7 +4480,15 @@
           "measured": true,
           "skillIdHint": "EASBenevolenceBossHarnessMemory",
           "soakEntityHint": "Red/Blue Rose pickups (they have a trail pointing at the player)",
-          "castSec": 30
+          "castSec": 30,
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "uberGapStats": {
+            "n": 1,
+            "mean": 60.4,
+            "min": 60.4,
+            "max": 60.4
+          }
         },
         {
           "key": "bullet_hell",
@@ -3710,7 +4502,9 @@
           "callout": "PORTALS FIRING",
           "instruction": "EASBenevolenceBossBulletHellStartA/B/C, ~5-11s into each rose phase.",
           "measured": true,
-          "skillIdHint": "EASBenevolenceBossBulletHellStart*"
+          "skillIdHint": "EASBenevolenceBossBulletHellStart*",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "eyebeam",
@@ -3723,7 +4517,9 @@
           "callout": "EYEBEAM",
           "instruction": "MPSBenevolenceBossEyebeamBlast, first seen at 2.6s.",
           "measured": true,
-          "skillIdHint": "MPSBenevolenceBossEyebeamBlast"
+          "skillIdHint": "MPSBenevolenceBossEyebeamBlast",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "tele_slam",
@@ -3736,7 +4532,21 @@
           "cooldownSec": 28.0,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "EAABenevolenceTeleSlam"
+          "skillIdHint": "EAABenevolenceTeleSlam",
+          "timing": "variable",
+          "uberTiming": "variable",
+          "gapStats": {
+            "n": 3,
+            "mean": 29.4,
+            "min": 15.1,
+            "max": 44.4
+          },
+          "uberGapStats": {
+            "n": 5,
+            "mean": 36.1,
+            "min": 20.5,
+            "max": 66.2
+          }
         }
       ],
       "todo": "Wiki text truncated; remaining rose phases and later skills must be captured.",
@@ -4072,7 +4882,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveAbyssSpawnObject"
+          "skillIdHint": "DelveAbyssSpawnObject",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 63.8,
+            "min": 63.8,
+            "max": 63.8
+          }
         },
         {
           "key": "reflection",
@@ -4088,7 +4906,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveAbyssReflection"
+          "skillIdHint": "DelveAbyssReflection",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "reflection3",
@@ -4103,7 +4923,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveAbyssReflection3"
+          "skillIdHint": "DelveAbyssReflection3",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "summon_obelisk",
@@ -4119,7 +4941,15 @@
           "cooldownSec": 58.2,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveLichSummonObelisk"
+          "skillIdHint": "DelveLichSummonObelisk",
+          "timing": "fixed",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 11,
+            "mean": 50.9,
+            "min": 7.1,
+            "max": 63.3
+          }
         },
         {
           "key": "ground_laser",
@@ -4132,10 +4962,18 @@
           ],
           "callout": "GROUND LASER",
           "instruction": "Wiki: ground-targeted beam that slowly follows the player for up to 7s. Markers: InvisibleFire/DelveAbyssLichTargetMarker (~3s).",
-          "cooldownSec": null,
+          "cooldownSec": 58.8,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveLichGroundLaser"
+          "skillIdHint": "DelveLichGroundLaser",
+          "timing": "fixed",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 3,
+            "mean": 58.9,
+            "min": 57.5,
+            "max": 60.3
+          }
         },
         {
           "key": "projectile_purple",
@@ -4150,7 +4988,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveAbyssLichProjectilePurple"
+          "skillIdHint": "DelveAbyssLichProjectilePurple",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "laser_arm_sweep",
@@ -4165,7 +5005,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "EmptyActionDelveAbyssLaserArmSweep"
+          "skillIdHint": "EmptyActionDelveAbyssLaserArmSweep",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "detonate_obelisk",
@@ -4179,7 +5021,9 @@
           "callout": "OBELISKS EXPLODE - OUT OF CIRCLES",
           "instruction": "Pillars glow green, then detonate simultaneously. Skill id not seen separately in the recording (wiki only).",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "arm_front_pulse",
@@ -4192,7 +5036,9 @@
           "callout": "FRONT PULSE",
           "instruction": "Follows the Arm Laser immediately (wiki). Not seen as a separate skill id.",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "totem_ground_laser",
@@ -4205,7 +5051,9 @@
           "callout": "TOTEM LASERS",
           "instruction": "Crystal totems fire short-range ground beams in random directions (still active for a moment after Kurgal dies).",
           "measured": false,
-          "skillIdHint": null
+          "skillIdHint": null,
+          "timing": "unknown",
+          "uberTiming": "unknown"
         }
       ],
       "measuredRun": {
@@ -4407,7 +5255,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "MeleeProtoVaal"
+          "skillIdHint": "MeleeProtoVaal",
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 4,
+            "mean": 27.6,
+            "min": 3.0,
+            "max": 84.4
+          }
         },
         {
           "key": "dash",
@@ -4420,7 +5276,15 @@
           "cooldownSec": 12.0,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveProtoVaalDash"
+          "skillIdHint": "DelveProtoVaalDash",
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 8,
+            "mean": 12.3,
+            "min": 2.2,
+            "max": 21.3
+          }
         },
         {
           "key": "pizza",
@@ -4433,7 +5297,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ProtoPizzaSlice"
+          "skillIdHint": "ProtoPizzaSlice",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 80.3,
+            "min": 80.3,
+            "max": 80.3
+          }
         },
         {
           "key": "pizza2",
@@ -4446,7 +5318,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ProtoPizzaSlice2"
+          "skillIdHint": "ProtoPizzaSlice2",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 57.2,
+            "min": 57.2,
+            "max": 57.2
+          }
         },
         {
           "key": "pizza_slam",
@@ -4459,7 +5339,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ProtoPizzaSlam"
+          "skillIdHint": "ProtoPizzaSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "abyss_slam",
@@ -4472,7 +5354,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ProtoAbyssSlam"
+          "skillIdHint": "ProtoAbyssSlam",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "bomber",
@@ -4485,7 +5369,9 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ProtoBomberRun"
+          "skillIdHint": "ProtoBomberRun",
+          "timing": "unknown",
+          "uberTiming": "unknown"
         },
         {
           "key": "proj_shield",
@@ -4498,7 +5384,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "ProtoProjectileShield"
+          "skillIdHint": "ProtoProjectileShield",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 66.2,
+            "min": 66.2,
+            "max": 66.2
+          }
         },
         {
           "key": "core_explosion",
@@ -4511,7 +5405,15 @@
           "cooldownSec": 6.0,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveVolatileExplosionSulphite"
+          "skillIdHint": "DelveVolatileExplosionSulphite",
+          "timing": "variable",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 18,
+            "mean": 9.7,
+            "min": 2.4,
+            "max": 32.4
+          }
         },
         {
           "key": "core_explosion1",
@@ -4524,7 +5426,15 @@
           "cooldownSec": null,
           "castSec": null,
           "measured": true,
-          "skillIdHint": "DelveVolatileExplosion"
+          "skillIdHint": "DelveVolatileExplosion",
+          "timing": "unknown",
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 5.1,
+            "min": 5.1,
+            "max": 5.1
+          }
         }
       ],
       "dangerPaths": [

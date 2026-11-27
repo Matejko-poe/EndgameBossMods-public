@@ -70,6 +70,8 @@ public partial class EndgameBossMods
         {
             Chk("Timer bars", Settings.ShowBars);
             Chk("Timers (cooldown / cast / immunity)", Settings.ShowTimers);
+            Chk("Hide uncertain timers (random skills / not measured)", Settings.HideUncertainTimers);
+            TD("A 'Next: <skill>' bar counts down from the LAST cast of that skill to its measured gap. If the gap is random (e.g. Eater Dash 9-27s) the bar would lie, so it is hidden. Cast timers and alerts triggered by a real cast always stay.");
             Chk("Centre alerts (flashing banner)", Settings.ShowCallouts);
             Chk("Phase / stage info", Settings.ShowPhaseInfo);
             Chk("Upcoming hp-trigger bars", Settings.ShowUpcoming);
@@ -251,7 +253,7 @@ public partial class EndgameBossMods
                     ImGui.TableNextColumn(); TW(sk.Name ?? sk.Key);
                     ImGui.TableNextColumn(); T(sk.Kind ?? "");
                     ImGui.TableNextColumn(); TW(sk.Voice ?? "-");
-                    ImGui.TableNextColumn(); T($"{(sk.CooldownSec?.ToString("F0") ?? "?")} / {(sk.CastSec?.ToString("F0") ?? "?")}");
+                    ImGui.TableNextColumn(); T($"{(sk.CooldownSec?.ToString("F0") ?? "?")} / {(sk.CastSec?.ToString("F0") ?? "?")}  [{sk.Timing ?? "?"}/{sk.UberTiming ?? "?"}]");
                     ImGui.TableNextColumn(); T(sk.Measured ? "yes" : "no");
                     ImGui.TableNextColumn();
                     TW(sk.Instruction ?? "");
