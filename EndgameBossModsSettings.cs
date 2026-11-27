@@ -24,6 +24,9 @@ public class EndgameBossModsSettings : ISettings
     public TextNode EncounterOptions { get; set; } = new("{}");
     public RangeNode<int> MaxBars { get; set; } = new(8, 3, 15);
     public RangeNode<float> CalloutScale { get; set; } = new(2.2f, 1f, 4f);
+    /// <summary>Position of the big centre alert (the flashing banner): fraction of the screen width / height.</summary>
+    public RangeNode<float> CalloutX { get; set; } = new(0.5f, 0f, 1f);
+    public RangeNode<float> CalloutY { get; set; } = new(0.32f, 0f, 1f);
     public ToggleNode ShowTimers { get; set; } = new(true);
     public ToggleNode ShowCallouts { get; set; } = new(true);
     public ToggleNode ShowPhaseInfo { get; set; } = new(true);
@@ -67,6 +70,9 @@ public class EndgameBossModsSettings : ISettings
     /// <summary>Comma separated encounter ids that must NOT activate.</summary>
     public TextNode DisabledEncounters { get; set; } = new("");
     public TextNode ViewedEncounterId { get; set; } = new("");
+    /// <summary>Encounter whose real timers/alerts the TEST mode and the settings preview play ("" = generic sample).</summary>
+    public TextNode TestEncounterId { get; set; } = new("");
+    public ToggleNode TestUber { get; set; } = new(false);
     /// <summary>Press when you walk into a boss / event / Delve architect: starts (or stops) recording in ANY area.</summary>
     public HotkeyNodeV2 ScanKey { get; set; } = new HotkeyNodeV2(Keys.F9);
     public RangeNode<float> ManualScanRareRadius { get; set; } = new(80f, 20f, 250f);

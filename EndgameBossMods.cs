@@ -102,6 +102,8 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         Settings.ForceEncounterId ??= new ExileCore.Shared.Nodes.TextNode("");
         Settings.DisabledEncounters ??= new ExileCore.Shared.Nodes.TextNode("");
         Settings.ViewedEncounterId ??= new ExileCore.Shared.Nodes.TextNode("");
+        Settings.TestEncounterId ??= new ExileCore.Shared.Nodes.TextNode("");
+        Settings.TestEncounterId.Value ??= "";
         Settings.EncounterOptions ??= new ExileCore.Shared.Nodes.TextNode("{}");
         if (string.IsNullOrWhiteSpace(Settings.EncounterOptions.Value)) Settings.EncounterOptions.Value = "{}";
         Settings.ForceEncounterId.Value ??= "";
@@ -238,8 +240,35 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         return false;
     }
 
+    private List<(EncounterDef Enc, List<string> Paths)> _manualBossPaths;
+
+    /// <summary>
+    /// Known manual-only bosses (Delve: Kurgal, Aul ...) are attached automatically the moment their entity appears, WITHOUT pressing the scan hotkey.
+    /// Nothing else is scanned: unknown monsters are still ignored, so there is no spam in normal Delve nodes.
+    /// </summary>
+    private bool TryAutoAttachKnownBoss(Entity entity)
+    {
+        if (_enc != null || entity.Type != EntityType.Monster) return false;
+        _manualBossPaths ??= _db.Encounters.Where(e => e.ManualOnly).Select(e => (e, _db.BossPaths(e))).ToList();
+        var path = entity.Path ?? "";
+        foreach (var (enc, paths) in _manualBossPaths)
+        {
+            if (paths.Count == 0 || !paths.Any(pp => path.Contains(pp, StringComparison.Ordinal))) continue;
+            if ((Settings.DisabledEncounters.Value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Contains(enc.Id)) return false;
+            _enc = enc; _bossPaths = paths; _stats.Clear();
+            foreach (var sk in enc.Skills)
+                _stats[sk.Key] = new SkillStat { Callout = sk.Callout, DbCooldown = CooldownFor(sk), Voice = sk.Voice };
+            _uber = false; _scanMode = false; _manualScan = false; _nextSnap = 0;
+            if (Settings.RecorderEnable.Value) _rec.Open(RecordingsDir, enc.Id, _areaId, _areaLevel, _uber);
+            LogMessage($"[EndgameBossMods] Auto-attached known boss '{enc.Name}' in '{_areaId}' (no scan needed)");
+            return true;
+        }
+        return false;
+    }
+
     public override void EntityAdded(Entity entity)
     {
+        if (entity != null && _enc == null && !string.IsNullOrEmpty(entity.Path)) TryAutoAttachKnownBoss(entity);
         if (_enc == null || entity == null) return;
         var path = entity.Path;
         if (string.IsNullOrEmpty(path)) return;
@@ -905,6 +934,8 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     /// <summary>Sample bars shown while the plugin window is open and no fight is active (position/size preview).</summary>
     private void DrawPreviewBars(ImDrawListPtr dl, SharpDX.RectangleF rect)
     {
+        var tEnc = TestEnc();
+        if (tEnc != null) { DrawEncounterTest(dl, rect, tEnc, Settings.TestUber.Value, Now, "PREVIEW of " + tEnc.Name.Split('(')[0].Trim()); return; }
         var t = Now;
         string F(double r) => r.ToString("F1");
         var r1 = 12 - t % 12; var r2 = 30 - t % 30; var r3 = 4 - t % 4; var r4 = 60 - t % 60;
@@ -924,6 +955,110 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
 
     public void MarkPreview() => _previewUntil = Now + 0.5;
 
+    private EncounterDef TestEnc()
+    {
+        var id = Settings.TestEncounterId?.Value;
+        return string.IsNullOrEmpty(id) ? null : _db.Encounters.FirstOrDefault(e => e.Id == id);
+    }
+
+    /// <summary>
+    /// Plays the REAL data of one encounter as a looping fake fight (start countdown, immunity window bars, skill cast/cooldown bars,
+    /// hp-trigger bars, stage line, centre alerts) honouring that boss's display toggles, so you can see exactly what you will get.
+    /// </summary>
+    private void DrawEncounterTest(ImDrawListPtr dl, SharpDX.RectangleF rect, EncounterDef enc, bool uber, double t, string tag)
+    {
+        bool O(string tok) => Opt(enc.Id, tok);
+        string F(double r) => r.ToString("F1");
+        var shortName = enc.Name.Split('(')[0].Trim();
+        var cx = rect.Width * Settings.HudX.Value;
+        var y = rect.Height * Settings.HudY.Value;
+        void Line(string text, uint color)
+        {
+            var size = ImGui.CalcTextSize(text);
+            var pos = new Vector2N(cx - size.X / 2f, y);
+            dl.AddRectFilled(pos - new Vector2N(8, 3), pos + size + new Vector2N(8, 3), 0xAA000000, 4f);
+            dl.AddText(pos, color, text);
+            y += size.Y + 8;
+        }
+
+        Line($"{shortName}{(uber ? "  [UBER]" : "")}   * {tag}", 0xFF40D0FF);
+        if (O("stage") && enc.Stages.Count > 0)
+        {
+            var idx = (int)(t / 6.0) % enc.Stages.Count;
+            Line($"STAGE {idx + 1}/{enc.Stages.Count}: {enc.Stages[idx].Name}", 0xFFFFFFFF);
+            if (idx + 1 < enc.Stages.Count) Line($"NEXT: {enc.Stages[idx + 1].Name}", 0xFFA0A0A0);
+        }
+
+        var bars = new List<Bar>();
+        float? Cd(SkillDef s) => uber && s.UberCooldownSec.HasValue ? (s.UberCooldownSec > 0 ? s.UberCooldownSec : null) : s.CooldownSec;
+        var intro = uber && enc.IntroUberSec.HasValue ? enc.IntroUberSec : enc.IntroSec;
+        if (O("intro") && intro is > 3f)
+        {
+            var r = intro.Value - t % (intro.Value + 3.0);
+            bars.Add(new Bar { Label = $"{shortName}: FIGHT STARTS", Remain = Math.Max(r, 0), Total = intro.Value, Fill = 0xFF40C040, Right = r > 0 ? F(r) : "NOW" });
+        }
+        if (O("immune"))
+            foreach (var w in enc.ImmuneWindows)
+            {
+                var sec = uber && w.UberSec.HasValue ? w.UberSec.Value : w.Sec;
+                if (sec <= 1) continue;
+                var r = sec - t % (sec + 3.0);
+                bars.Add(new Bar { Label = $"{shortName}  IMMUNE (@{w.Hp:F0}%)", Remain = Math.Max(r, 0), Total = sec, Fill = 0xFFC060C0, Immune = true, Right = r > 0 ? F(r) : "SOON" });
+            }
+        if (O("bars"))
+            foreach (var sk in enc.Skills)
+            {
+                if (!O("skill:" + sk.Key)) continue;
+                var name = sk.Name ?? sk.Key;
+                if (sk.CastSec is > 0.3f)
+                {
+                    var r = sk.CastSec.Value - t % (sk.CastSec.Value + 5.0);
+                    if (r > 0) bars.Add(new Bar { Label = $"Cast: {name}", Remain = r, Total = sk.CastSec.Value, Fill = 0xFF2040FF, Right = F(r) });
+                }
+                var cd = Cd(sk);
+                if (cd is > 2f)
+                {
+                    var r = cd.Value - t % cd.Value;
+                    bars.Add(new Bar { Label = $"Cooldown: {name}", Remain = r, Total = cd.Value, Fill = 0xFFB07030, Right = F(r) });
+                }
+            }
+        bars = bars.OrderBy(b => b.Remain).Take(Settings.MaxBars.Value).ToList();
+        if (O("hp"))
+            foreach (var tr in enc.HpTriggers.Take(2))
+            {
+                var trig = uber && tr.UberHp.HasValue ? tr.UberHp.Value : tr.Hp;
+                var r = 25.0 - t % 25.0;
+                bars.Add(new Bar { Hp = true, Label = $"@{trig:F0}%  {tr.Callout ?? tr.What}", Remain = r, Total = 40, Right = $"~{r / 2:F0}s", Fill = 0xFF30A0FF });
+            }
+        DrawBarList(dl, rect, bars);
+        if (bars.Count == 0)
+        {
+            const string none = "(nothing to show for this boss with the current options / no measured timers yet)";
+            var ns = ImGui.CalcTextSize(none);
+            dl.AddText(new Vector2N(rect.Width * Settings.BarsX.Value - ns.X / 2f, rect.Height * Settings.BarsY.Value), 0xFFAAAAAA, none);
+        }
+
+        if (O("callouts"))
+        {
+            var callouts = enc.Skills.Where(s => !string.IsNullOrEmpty(s.Callout) && O("skill:" + s.Key)).Select(s => s.Callout)
+                              .Concat(enc.HpTriggers.Where(h => !string.IsNullOrEmpty(h.Callout)).Select(h => h.Callout)).Distinct().ToList();
+            if (callouts.Count > 0 && t % 4.0 < 3.0)
+            {
+                var alert = callouts[(int)(t / 4.0) % callouts.Count];
+                var blink = ((int)(t * 4)) % 2 == 0;
+                var size = ImGui.CalcTextSize(alert);
+                var pos = new Vector2N(rect.Width * Settings.CalloutX.Value - size.X / 2f, rect.Height * Settings.CalloutY.Value);
+                var scale = Settings.CalloutScale.Value;
+                var pad = new Vector2N(14f * scale, 6f * scale);
+                dl.AddRectFilled(pos - pad, pos + size + pad, blink ? 0xCC1010A0 : 0xCC000000, 8f);
+                dl.AddRect(pos - pad, pos + size + pad, 0xFF00E0FF, 8f, 2f, ImDrawFlags.None);
+                foreach (var off in new[] { new Vector2N(1, 0), new Vector2N(-1, 0), new Vector2N(0, 1), new Vector2N(0, -1), Vector2N.Zero })
+                    dl.AddText(pos + off, 0xFF00E0FF, alert);
+            }
+        }
+    }
+
+
     public void ToggleTestMode()
     {
         _testMode = !_testMode;
@@ -937,6 +1072,8 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     /// </summary>
     private void DrawTestHud(ImDrawListPtr dl, SharpDX.RectangleF rect)
     {
+        var tEnc = TestEnc();
+        if (tEnc != null) { DrawEncounterTest(dl, rect, tEnc, Settings.TestUber.Value, Now - _testStart, $"TEST MODE ({Settings.TestKey.Value} = stop)"); return; }
         var t = Now - _testStart;
         var cx = rect.Width * Settings.HudX.Value;
         var y = rect.Height * Settings.HudY.Value;
@@ -961,7 +1098,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
             const string alert = "MEMORY GAME IN 2.5s";
             var blink = ((int)(t * 4)) % 2 == 0;
             var size = ImGui.CalcTextSize(alert);
-            var pos = new Vector2N(cx - size.X / 2f, rect.Height * 0.32f);
+            var pos = new Vector2N(rect.Width * Settings.CalloutX.Value - size.X / 2f, rect.Height * Settings.CalloutY.Value);
             var scale = Settings.CalloutScale.Value;
             var pad = new Vector2N(14f * scale, 6f * scale);
             dl.AddRectFilled(pos - pad, pos + size + pad, blink ? 0xCC1010A0 : 0xCC000000, 8f);
@@ -973,7 +1110,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         {
             const string hint = "(centre alert appears here for 3s every 7s)";
             var size = ImGui.CalcTextSize(hint);
-            dl.AddText(new Vector2N(cx - size.X / 2f, rect.Height * 0.32f), 0xAAAAAAAA, hint);
+            dl.AddText(new Vector2N(rect.Width * Settings.CalloutX.Value - size.X / 2f, rect.Height * Settings.CalloutY.Value), 0xAAAAAAAA, hint);
         }
 
         string F(double r) => r.ToString("F1");
@@ -1178,7 +1315,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
             // (no font-scale API in this ImGui binding): wide banner + 'bold' text drawn with a 1px offset
             var scale = Settings.CalloutScale.Value;
             var size = ImGui.CalcTextSize(_currentCallout);
-            var pos = new Vector2N(cx - size.X / 2f, rect.Height * 0.32f);
+            var pos = new Vector2N(rect.Width * Settings.CalloutX.Value - size.X / 2f, rect.Height * Settings.CalloutY.Value);
             var pad = new Vector2N(14f * scale, 6f * scale);
             dl.AddRectFilled(pos - pad, pos + size + pad, blink ? 0xCC1010A0 : 0xCC000000, 8f);
             dl.AddRect(pos - pad, pos + size + pad, 0xFF00E0FF, 8f, 2f, ImDrawFlags.None);

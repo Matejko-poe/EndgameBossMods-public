@@ -26,23 +26,133 @@ public partial class EndgameBossMods
 
     public override void DrawSettings()
     {
-        base.DrawSettings();
+        // Own layout instead of the automatic one: every group of settings is a coloured, collapsible section.
+        try { DrawSectionedSettings(); }
+        catch (Exception ex) { LogError($"[EndgameBossMods] settings GUI (sections): {ex.Message}"); }
         try { DrawEncounterGui(); }
         catch (Exception ex) { LogError($"[EndgameBossMods] settings GUI: {ex.Message}"); }
     }
 
-    private void DrawEncounterGui()
-    {   // default node-based settings (toggles, sliders, colours, hotkey)
+    // ---- small widgets bound to the setting nodes ----
+    private static void Chk(string label, ExileCore.Shared.Nodes.ToggleNode n) { var v = n.Value; if (ImGui.Checkbox(label, ref v)) n.Value = v; }
+    private static void SlF(string label, ExileCore.Shared.Nodes.RangeNode<float> n) { var v = n.Value; if (ImGui.SliderFloat(label, ref v, n.Min, n.Max)) n.Value = v; }
+    private static void SlI(string label, ExileCore.Shared.Nodes.RangeNode<int> n) { var v = n.Value; if (ImGui.SliderInt(label, ref v, n.Min, n.Max)) n.Value = v; }
+    private static void Col(string label, ExileCore.Shared.Nodes.ColorNode n)
+    {
+        var c = n.Value; var v = new Vector4N(c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f);
+        if (ImGui.ColorEdit4(label, ref v)) n.Value = new SharpDX.Color(v.X, v.Y, v.Z, v.W);
+    }
+    private static void Hot(string label, ExileCore.Shared.Nodes.HotkeyNodeV2 n)
+    {
+        T(label); ImGui.SameLine();
+        try { n.DrawPickerButton($"{n.Value}##hk_{label}"); } catch { T(n.Value.ToString()); }
+    }
+
+    /// <summary>Coloured collapsible section header. Returns true when the section is open.</summary>
+    private static bool Section(string title, Vector4N color, bool defaultOpen = false)
+    {
+        ImGui.PushStyleColor(ImGuiCol.Header, new Vector4N(color.X * 0.55f, color.Y * 0.55f, color.Z * 0.55f, 0.85f));
+        ImGui.PushStyleColor(ImGuiCol.HeaderHovered, new Vector4N(color.X * 0.75f, color.Y * 0.75f, color.Z * 0.75f, 0.95f));
+        ImGui.PushStyleColor(ImGuiCol.HeaderActive, new Vector4N(color.X, color.Y, color.Z, 1f));
+        var open = ImGui.CollapsingHeader(title, defaultOpen ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None);
+        ImGui.PopStyleColor(3);
+        return open;
+    }
+
+    private void DrawSectionedSettings()
+    {
         EnsureSettingNodes();
         MarkPreview();
+        Chk("Enable plugin", Settings.Enable);
+        TD("Sections below: blue = what is shown, teal = where it is placed + TEST, green = lines, red = recording, orange = manual scan, grey = debug.");
+
+        if (Section("1. DISPLAY - what is shown", new Vector4N(0.25f, 0.5f, 1f, 1f), true))
+        {
+            Chk("Timer bars", Settings.ShowBars);
+            Chk("Timers (cooldown / cast / immunity)", Settings.ShowTimers);
+            Chk("Centre alerts (flashing banner)", Settings.ShowCallouts);
+            Chk("Phase / stage info", Settings.ShowPhaseInfo);
+            Chk("Upcoming hp-trigger bars", Settings.ShowUpcoming);
+            Chk("... show all upcoming (not only the nearest)", Settings.ShowAllUpcoming);
+            SlI("Max bars on screen", Settings.MaxBars);
+            TD("Per-boss on/off of single elements: see 'Display for <boss>' in the Encounters section below.");
+        }
+
+        if (Section("2. LAYOUT + TEST - position, size, preview of a boss", new Vector4N(0.1f, 0.75f, 0.75f, 1f), true))
+        {
+            TC(new Vector4N(0.4f, 0.9f, 0.9f, 1f), "Timer bars");
+            SlF("Bars X", Settings.BarsX); SlF("Bars Y", Settings.BarsY);
+            SlF("Bar width", Settings.BarWidth); SlF("Bar height", Settings.BarHeight);
+            TC(new Vector4N(0.4f, 0.9f, 0.9f, 1f), "Title / stage lines");
+            SlF("Title X", Settings.HudX); SlF("Title Y", Settings.HudY);
+            TC(new Vector4N(0.4f, 0.9f, 0.9f, 1f), "Centre alert (the flashing red/black/yellow banner)");
+            SlF("Alert X", Settings.CalloutX); SlF("Alert Y", Settings.CalloutY); SlF("Alert size", Settings.CalloutScale);
+            ImGui.Separator();
+            TC(new Vector4N(0.4f, 0.9f, 0.9f, 1f), "TEST / PREVIEW (like /dbm test)");
+            Chk("Show preview bars while this window is open", Settings.PreviewBars);
+            var encsT = _db.Encounters;
+            var items = new List<string> { "(generic sample)" };
+            items.AddRange(encsT.Select(e => e.Name));
+            var cur = Math.Max(0, encsT.FindIndex(e => e.Id == Settings.TestEncounterId.Value) + 1);
+            if (ImGui.Combo("Preview / test boss", ref cur, items.ToArray(), items.Count))
+                Settings.TestEncounterId.Value = cur == 0 ? "" : encsT[cur - 1].Id;
+            Chk("... as UBER", Settings.TestUber);
+            TD("Pick a boss: the preview and the test play that boss's REAL timers, alerts and stages (with your per-boss options).");
+            if (ImGui.Button(_testMode ? "STOP test indicators" : "START test indicators (fake fight)")) ToggleTestMode();
+            ImGui.SameLine(); Hot("hotkey", Settings.TestKey);
+        }
+
+        if (Section("3. LINES + MAP - guide lines to bosses / soak / danger", new Vector4N(0.2f, 0.8f, 0.3f, 1f)))
+        {
+            Chk("Line to boss", Settings.LineToBoss);
+            Chk("Line to soak object (Eater spheres, Dread roses ...)", Settings.LineToSoak);
+            Chk("Draw danger circles", Settings.DrawDanger);
+            SlF("Danger radius", Settings.DangerRadius);
+            Chk("Draw in the world", Settings.DrawInWorld);
+            Chk("Draw on the map", Settings.DrawOnMap);
+            SlF("Line thickness", Settings.LineThickness);
+            Col("Boss line colour", Settings.BossLineColor);
+            Col("Attack-now line colour", Settings.AttackLineColor);
+            Col("Soak line colour", Settings.SoakLineColor);
+            Col("Danger colour", Settings.DangerColor);
+        }
+
+        if (Section("4. RECORDING - measuring fights (files in Recordings/)", new Vector4N(0.9f, 0.25f, 0.25f, 1f)))
+        {
+            Chk("Recorder enabled", Settings.RecorderEnable);
+            TD("Recording is independent of everything shown on screen: switch the debug overlay off, the recorder keeps working.");
+            Chk("Record player buffs", Settings.RecordPlayerBuffs);
+            Chk("Record ground objects", Settings.RecordGroundObjects);
+            SlI("Snapshot interval (ms) while fighting", Settings.SnapshotIntervalMs);
+            SlI("Snapshot interval (ms) before the fight", Settings.PreFightIntervalMs);
+            SlF("Engage distance (starts fast recording)", Settings.EngageDistance);
+            SlF("Snapshot radius", Settings.SnapshotRadius);
+            SlF("Ground object max distance", Settings.GroundObjectMaxDistance);
+            SlI("Max objects per snapshot", Settings.MaxSnapshotObjects);
+            Hot("Mark hotkey (optional)", Settings.MarkKey);
+        }
+
+        if (Section("5. MANUAL SCAN - unknown bosses / events (Delve architects ...)", new Vector4N(1f, 0.6f, 0.15f, 1f)))
+        {
+            if (ImGui.Button(_manualScan ? "STOP boss scan" : "START boss scan (any area)")) ToggleManualScan();
+            ImGui.SameLine(); Hot("hotkey", Settings.ScanKey);
+            SlF("Rare monster radius (manual scan)", Settings.ManualScanRareRadius);
+            TD("Known Delve bosses (Kurgal, Aul) attach by themselves - the scan is only for unknown bosses.");
+        }
+
+        if (Section("6. DEBUG - extra on-screen lines", new Vector4N(0.55f, 0.55f, 0.55f, 1f)))
+        {
+            Chk("Debug overlay (enc=..., rec=..., boss skill / hp lines)", Settings.DebugOverlay);
+            TD("OFF = less clutter. The recorder is not affected.");
+        }
+
         ImGui.Separator();
-        if (ImGui.Button(_manualScan ? "STOP boss scan" : "START boss scan (any area)")) ToggleManualScan();
-        ImGui.SameLine(); TD($"hotkey: {Settings.ScanKey.Value}");
-        if (ImGui.Button(_testMode ? "STOP test indicators" : "START test indicators (fake fight, like /dbm test)")) ToggleTestMode();
-        ImGui.SameLine(); TD($"hotkey: {Settings.TestKey.Value}");
-        TD("Test mode shows title, ATTACK line, centre alert and looping timer bars so you can set BarsX/BarsY, BarWidth/BarHeight and HudX/HudY. The real HUD is hidden meanwhile.");
-        ImGui.Separator();
-        TC(new Vector4N(1f, 0.85f, 0.2f, 1f), "Encounters");
+    }
+
+    private void DrawEncounterGui()
+    {
+        EnsureSettingNodes();
+        TC(new Vector4N(1f, 0.85f, 0.2f, 1f), "7. ENCOUNTERS - per boss data and display options");
 
         var encs = _db.Encounters;
         if (encs.Count == 0) { TW("Data/bosses.json not loaded."); return; }
