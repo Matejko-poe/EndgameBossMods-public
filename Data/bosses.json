@@ -4252,7 +4252,17 @@
           "Darkness phase = the 45s untargetable window: nothing to do but kill the spawned abyssal monsters (flask charges)."
         ],
         "wikiMatch": "Recording matches Kurgal: 50% darkness phase (45s untargetable), 'death' at hp ~3% then hp bar back to 100% = purple revive, DelveAbyssLichProjectilePurple / ArmSweep only after the revive.",
-        "summonObeliskTiming": "Summon Obelisk is cast twice: once in the first half (7.9 / 11.0 / 22.1s) and once ~4.5s after the darkness phase ends, 1.5s before the boss 'dies' and revives (85.4s -> revive 86.9s). The second cast is therefore a 'revive in ~1.5s' cue; the bar is hidden by default."
+        "summonObeliskTiming": "Summon Obelisk is cast twice: once in the first half (7.9 / 11.0 / 22.1s) and once ~4.5s after the darkness phase ends, 1.5s before the boss 'dies' and revives (85.4s -> revive 86.9s). The second cast is therefore a 'revive in ~1.5s' cue; the bar is hidden by default.",
+        "rerun": {
+          "date": "2026-11-27",
+          "runs": 7,
+          "darknessPhaseSec": "45.0 exactly in 6/6 runs (17.4-21.6 -> 62.4-66.6)",
+          "reviveSec": "6.0 exactly (5/5 runs)",
+          "bossAttackableAfterScanSec": "2.2-4.3",
+          "obeliskGapSec": "38.7-61.8 (avg ~57)",
+          "groundLaserGapSec": "57.5-60.2",
+          "killedAtSec": "80-92 after scan start (empowered phase 4.0-6.0s long at the user's DPS)"
+        }
       },
       "source": "poewiki.net/wiki/Kurgal,_the_Blackblooded (matched to our recording: darkness phase at 50%, revive in purple empowered phase, obelisks, reflecting beam, ground laser, arm laser)",
       "defaultOff": [
@@ -4309,6 +4319,268 @@
           "hint": "arm lasers, purple volleys",
           "start": {
             "entity": "AbyssLichBoss3",
+            "event": "attackable",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "delve_aul",
+      "name": "Aul, the Crystal King (Delve: The Crystal King's Throne)",
+      "arena": "Primeval Citadel (Azurite Mine node 'The Crystal King's Throne', Primeval Ruins, depth 130+); area id Delve_Main - manual scan only",
+      "areaIds": [],
+      "manualOnly": true,
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "LeagueDelve/ProtoVaalCityBoss@"
+      ],
+      "source": "poewiki.net/wiki/Aul,_the_Crystal_King + 4 full recordings (manual_Delve_Main_20261126_165323/170611/171356, 20261127_055812)",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Phase 1 (100-90%)",
+          "enter": "boss attackable",
+          "exit": "90%: Spectral Shield Charge"
+        },
+        {
+          "id": "shield",
+          "name": "Shield Charge (untargetable ~14s)",
+          "enter": "90%",
+          "exit": "boss returns"
+        },
+        {
+          "id": "p2",
+          "name": "Phase 2 (90-50%)",
+          "enter": "boss attackable",
+          "exit": "50%"
+        },
+        {
+          "id": "darkness",
+          "name": "Darkness phase (untargetable, 8 Sulphite cores)",
+          "enter": "50%",
+          "exit": "2.5s after the 8th core"
+        },
+        {
+          "id": "p3",
+          "name": "Final phase (50-0%)",
+          "enter": "boss attackable",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 90,
+          "what": "Spectral Shield Charge: boss untargetable ~14s, spectral copies charge you leaving crystal trails (walls)",
+          "callout": "SHIELD CHARGE - DODGE TRAILS",
+          "measured": true
+        },
+        {
+          "hp": 50,
+          "what": "Darkness phase: arena dark, Delve monsters + Sulphite cores every ~6s (8 total); boss returns 2.5s after the 8th",
+          "callout": "DARKNESS PHASE",
+          "measured": true
+        }
+      ],
+      "immuneWindows": [
+        {
+          "hp": 90,
+          "sec": 14.2,
+          "what": "Shield charge (13.1-15.8s, 4 runs)"
+        },
+        {
+          "hp": 50,
+          "sec": 50.0,
+          "what": "Darkness phase (49.9-77s: 8 cores x 6s + 2.5s; longer if cores spawn late)"
+        }
+      ],
+      "introSec": 7.0,
+      "skills": [
+        {
+          "key": "melee",
+          "name": "Melee slash",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MeleeProtoVaal"
+        },
+        {
+          "key": "dash",
+          "name": "Dash",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "DASH",
+          "instruction": null,
+          "cooldownSec": 12.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveProtoVaalDash"
+        },
+        {
+          "key": "pizza",
+          "name": "Crystal Nova (pizza markers)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CRYSTAL NOVA - LEAVE MARKERS",
+          "instruction": "Wiki: markers on the floor, spikes erupt after the ripple. Internal ids ProtoPizzaSlice / ProtoPizzaSlice2 / ProtoPizzaSlam (probable match).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ProtoPizzaSlice"
+        },
+        {
+          "key": "pizza2",
+          "name": "Crystal Nova (variant 2)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CRYSTAL NOVA",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ProtoPizzaSlice2"
+        },
+        {
+          "key": "pizza_slam",
+          "name": "Crystal Nova slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CRYSTAL NOVA",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ProtoPizzaSlam"
+        },
+        {
+          "key": "abyss_slam",
+          "name": "Abyss Slam (right before 50%)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ProtoAbyssSlam"
+        },
+        {
+          "key": "bomber",
+          "name": "Azurite Tower: Bomber Run",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BOMBER RUN",
+          "instruction": "The Azurite Tower (ProtoVaalCityBossTower, never attackable) fires bombs ~10s after the fight starts.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ProtoBomberRun"
+        },
+        {
+          "key": "proj_shield",
+          "name": "Projectile Shield / barrage",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "PROJECTILE SHIELD",
+          "instruction": "Seen right when the boss returns (+2s) and again later; probably Crystalline Barrage. Stand behind him / use dynamite to interrupt (wiki).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ProtoProjectileShield"
+        },
+        {
+          "key": "core_explosion",
+          "name": "Sulphite core explosion (darkness phase)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CORE EXPLODES",
+          "instruction": "Cores spawn every ~6s during the darkness phase; 8 in total; kill/avoid them with flares or the moving blue crystals.",
+          "cooldownSec": 6.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveVolatileExplosionSulphite"
+        },
+        {
+          "key": "core_explosion1",
+          "name": "Azurite core explosion",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CORE EXPLODES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveVolatileExplosion"
+        }
+      ],
+      "dangerPaths": [
+        "LeagueDelve/CityBosses/Objects/DelveProtoVaalCityBossWall"
+      ],
+      "measuredRun": {
+        "date": "2026-11-27",
+        "recordings": 5,
+        "notes": [
+          "Boss attackable 5.8-9.5s after the scan started (introSec ~7s).",
+          "Window 1: 90% reached ~5s after becoming attackable; shield charge immune 13.1-15.8s (median 14.2).",
+          "Window 2: 90% -> 50% in ~5s at the user's DPS; darkness phase 49.9 / 50.9 / 64.7 / 77.0s. The boss returns exactly 2.5s after the 8th VolatileCoreAzuriteDarknessPhase spawn (cores every 6.0s).",
+          "Final phase: boss dies 11-15s after returning (hp 50 -> 0).",
+          "Floor objects: DelveProtoVaalCityBossWall/2/3 (crystal-trail walls, life 3-10s), DelveProtoVaalCrystalDefence (totems, avg 16s, up to 55s), PortalToggleableDelve, ArenaMiddle."
+        ]
+      },
+      "defaultOff": [
+        "dpath:LeagueDelve/CityBosses/Objects/DelveProtoVaalCityBossWall"
+      ],
+      "stages": [
+        {
+          "name": "Phase 1 (100-90%)",
+          "start": null
+        },
+        {
+          "name": "Shield Charge (~14s)",
+          "hint": "untargetable; dodge the crystal trails",
+          "start": {
+            "entity": "ProtoVaalCityBoss",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Phase 2 (90-50%)",
+          "hint": "Crystal Nova markers, dashes",
+          "start": {
+            "entity": "ProtoVaalCityBoss",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Darkness phase (~50s)",
+          "hint": "8 cores every 6s; boss returns 2.5s after the 8th",
+          "start": {
+            "entity": "ProtoVaalCityBoss",
+            "event": "immune",
+            "count": 2
+          }
+        },
+        {
+          "name": "FINAL PHASE (50-0%)",
+          "hint": "Projectile Shield right after he returns",
+          "start": {
+            "entity": "ProtoVaalCityBoss",
             "event": "attackable",
             "count": 3
           }
