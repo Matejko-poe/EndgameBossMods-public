@@ -136,7 +136,7 @@ Phase skills: Cascade Slam (Crushed), Volatile Orbs → Benevolent Ground (fire+
 ### Cortex (Venarius)
 Fractal Gargantuan: whips, Golem Beam ("Light of Salvation!"), Leap Slam, V Turret Slam ("Wraeclast needs me!"), projectile+laser combos ("Darkness surrounds us!"). Synthete Masterpiece: Beam Barrage ("Be no more."), Wormhole Slam ☠ ("Feel the pull of the void!"), Cross Mortar, Charged Slam ("Sin surrounds you!"), Concentrated Beam Blast ("Burn away sin!"). Intermission ("In this, the realm of the past…"). Fractal Titan adds Unstable Energy ("Haha! Yes! Feed!" then rings "Obliterate sin!"). Synthete Nightmare = Masterpiece set.
 
-## 4. Soak / floor-object mechanics to track (the "kupy")
+## 4. Soak / floor-object mechanics to track
 | Encounter | Object | What to do |
 |---|---|---|
 | Eater – Doom Phase | purple spheres, ring around each | stand in each ring until it glows, all within ~20s |

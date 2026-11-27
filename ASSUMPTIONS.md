@@ -87,12 +87,12 @@ Everything is computed from the recordings in `Plugins/Temp/EndgameBossMods/Reco
 - Counters must disappear when a phase or the fight ends.
 - Random timings are not shown by default (*Hide uncertain timers*).
 
-## 9. Build and release
+## 9. Build and distribution
 
 ```
 dotnet build -c Release -p:exapiPackage="<folder containing ExileCore.dll>"
 ```
-Output: `bin/Release/net10.0-windows/EndgameBossMods.dll` + the `Data/` folder. A release ZIP contains `EndgameBossMods.dll`, `EndgameBossMods.deps.json`, `Data/` and the docs. Recordings are never part of the repository.
+The plugin is distributed as **source only**: users download the repository and copy the folder into `Plugins/Source/` of their ExileApi, which compiles it. No binary packages are published. Recordings are never part of the repository.
 
 ## 10. Delve (manual scan / auto attach)
 

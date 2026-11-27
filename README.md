@@ -24,11 +24,12 @@ Maven's *memory game tile helper* is a different plugin (**SimonSaysWhat**) and 
 
 ## Install
 
-1. Download the ZIP from the [latest release](../../releases/latest) (or build from source, see below).
-2. Unzip the `EndgameBossMods` folder into `Plugins/Source/` of your ExileApi and reload plugins.
-3. Open the plugin settings once. Everything works with the defaults.
+This is a source plugin - there is no ready-made package.
+1. Download the repository (**Code -> Download ZIP** on GitHub, or `git clone`).
+2. Copy the `EndgameBossMods` source folder into `Plugins/Source/` of your ExileApi (the folder with `EndgameBossMods.csproj` and `Data/`).
+3. Start / reload ExileApi - it compiles the plugin. Open the plugin settings once; everything works with the defaults.
 
-Build from source: `dotnet build -c Release -p:exapiPackage="<folder containing ExileCore.dll>"` (target `net10.0-windows`).
+Manual build: `dotnet build -c Release -p:exapiPackage="<folder containing ExileCore.dll>"` (target `net10.0-windows`).
 
 ## Settings window
 
