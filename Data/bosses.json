@@ -233,8 +233,8 @@
           "timing": "fixed",
           "uberTiming": "unknown",
           "gapStats": {
-            "n": 11,
-            "mean": 39.5,
+            "n": 13,
+            "mean": 39.6,
             "min": 25.1,
             "max": 50.3
           },
@@ -313,10 +313,10 @@
           "skillIdHint": "TeleportMavenToCentre",
           "timing": "fixed",
           "uberTiming": "unknown",
-          "cooldownSec": 36.7,
+          "cooldownSec": 36.8,
           "gapStats": {
-            "n": 6,
-            "mean": 39.7,
+            "n": 7,
+            "mean": 39.4,
             "min": 36.1,
             "max": 53.1
           },
@@ -359,8 +359,8 @@
           "timing": "fixed",
           "uberTiming": "unknown",
           "gapStats": {
-            "n": 11,
-            "mean": 39.5,
+            "n": 13,
+            "mean": 39.6,
             "min": 25.1,
             "max": 50.3
           },
@@ -386,8 +386,8 @@
           "timing": "fixed",
           "uberTiming": "unknown",
           "gapStats": {
-            "n": 11,
-            "mean": 39.5,
+            "n": 13,
+            "mean": 39.7,
             "min": 25.0,
             "max": 50.3
           },
@@ -406,15 +406,15 @@
           "phases": [],
           "callout": "PROJECTILE BLAST",
           "instruction": null,
-          "cooldownSec": 42.9,
+          "cooldownSec": 43.1,
           "castSec": null,
           "measured": true,
           "skillIdHint": "MavenBrainProjectileBlast",
           "timing": "fixed",
           "uberTiming": "unknown",
           "gapStats": {
-            "n": 5,
-            "mean": 45.5,
+            "n": 6,
+            "mean": 45.4,
             "min": 40.6,
             "max": 59.0
           },
@@ -441,8 +441,8 @@
           "uberTiming": "fixed",
           "uberCooldownSec": 26.4,
           "gapStats": {
-            "n": 14,
-            "mean": 31.0,
+            "n": 17,
+            "mean": 30.4,
             "min": 9.5,
             "max": 49.3
           },
@@ -1444,8 +1444,8 @@
             "max": 81.8
           },
           "uberGapStats": {
-            "n": 11,
-            "mean": 38.2,
+            "n": 12,
+            "mean": 37.4,
             "min": 24.8,
             "max": 69.6
           }
@@ -1549,9 +1549,9 @@
             "max": 31.1
           },
           "uberGapStats": {
-            "n": 14,
-            "mean": 24.2,
-            "min": 10.1,
+            "n": 16,
+            "mean": 23.8,
+            "min": 10.0,
             "max": 65.0
           }
         },
@@ -1581,8 +1581,8 @@
             "max": 44.1
           },
           "uberGapStats": {
-            "n": 17,
-            "mean": 25.4,
+            "n": 19,
+            "mean": 24.2,
             "min": 12.2,
             "max": 52.9
           }
@@ -1614,9 +1614,9 @@
             "max": 33.9
           },
           "uberGapStats": {
-            "n": 16,
-            "mean": 24.3,
-            "min": 10.1,
+            "n": 18,
+            "mean": 22.9,
+            "min": 10.0,
             "max": 64.5
           }
         },
@@ -1646,8 +1646,8 @@
             "max": 24.9
           },
           "uberGapStats": {
-            "n": 14,
-            "mean": 27.3,
+            "n": 15,
+            "mean": 26.8,
             "min": 15.0,
             "max": 55.1
           }
@@ -1675,8 +1675,8 @@
             "max": 81.8
           },
           "uberGapStats": {
-            "n": 10,
-            "mean": 40.2,
+            "n": 11,
+            "mean": 39.2,
             "min": 24.8,
             "max": 69.6
           }
@@ -1730,8 +1730,8 @@
           "timing": "unknown",
           "uberTiming": "variable",
           "uberGapStats": {
-            "n": 11,
-            "mean": 38.2,
+            "n": 12,
+            "mean": 37.4,
             "min": 24.8,
             "max": 69.6
           }
@@ -3329,7 +3329,7 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusMapDeviceEradicate",
-          "uberCooldownSec": 65.8,
+          "uberCooldownSec": 64.4,
           "timing": "unknown",
           "uberTiming": "fixed",
           "gapStats": {
@@ -3339,8 +3339,8 @@
             "max": 59.2
           },
           "uberGapStats": {
-            "n": 4,
-            "mean": 76.6,
+            "n": 5,
+            "mean": 74.1,
             "min": 60.3,
             "max": 114.4
           }
@@ -3360,7 +3360,7 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusBossSummon1",
-          "uberCooldownSec": 65.8,
+          "uberCooldownSec": 64.3,
           "timing": "unknown",
           "uberTiming": "fixed",
           "gapStats": {
@@ -3370,8 +3370,8 @@
             "max": 58.7
           },
           "uberGapStats": {
-            "n": 4,
-            "mean": 76.6,
+            "n": 5,
+            "mean": 74.1,
             "min": 60.3,
             "max": 114.5
           }
@@ -3391,7 +3391,7 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusBossSummon2",
-          "uberCooldownSec": 62.6,
+          "uberCooldownSec": 64.2,
           "timing": "unknown",
           "uberTiming": "fixed",
           "gapStats": {
@@ -3401,8 +3401,8 @@
             "max": 58.9
           },
           "uberGapStats": {
-            "n": 5,
-            "mean": 74.4,
+            "n": 6,
+            "mean": 73.5,
             "min": 59.8,
             "max": 121.8
           }
@@ -3421,7 +3421,7 @@
           "castSec": null,
           "measured": true,
           "skillIdHint": "EmptyActionVenariusMapDeviceSummon",
-          "uberCooldownSec": 61.9,
+          "uberCooldownSec": 62.4,
           "timing": "unknown",
           "uberTiming": "fixed",
           "gapStats": {
@@ -3431,8 +3431,8 @@
             "max": 60.1
           },
           "uberGapStats": {
-            "n": 4,
-            "mean": 63.7,
+            "n": 5,
+            "mean": 64.7,
             "min": 61.2,
             "max": 69.7
           }
@@ -3479,9 +3479,9 @@
           "timing": "unknown",
           "uberTiming": "variable",
           "uberGapStats": {
-            "n": 10,
-            "mean": 7.9,
-            "min": 5.6,
+            "n": 12,
+            "mean": 7.6,
+            "min": 5.5,
             "max": 10.2
           }
         },
@@ -4480,10 +4480,10 @@
             "max": 44.4
           },
           "uberGapStats": {
-            "n": 5,
-            "mean": 36.1,
+            "n": 7,
+            "mean": 40.1,
             "min": 20.5,
-            "max": 66.2
+            "max": 75.4
           }
         },
         {
@@ -4576,10 +4576,10 @@
             "max": 44.4
           },
           "uberGapStats": {
-            "n": 5,
-            "mean": 36.1,
+            "n": 7,
+            "mean": 40.1,
             "min": 20.5,
-            "max": 66.2
+            "max": 75.4
           }
         }
       ],
@@ -5723,7 +5723,13 @@
           "measured": true,
           "skillIdHint": "EASFaridunFleshPillarExplode",
           "timing": "unknown",
-          "uberTiming": "unknown"
+          "uberTiming": "unknown",
+          "gapStats": {
+            "n": 1,
+            "mean": 2.0,
+            "min": 2.0,
+            "max": 2.0
+          }
         },
         {
           "key": "mortar_p2",
@@ -5847,18 +5853,18 @@
       "immuneWindows": [
         {
           "hp": 75,
-          "sec": 17.0,
-          "what": "lich phase (estimate from one full window: 17.3s at 25%)"
+          "sec": 20.4,
+          "what": "lich phase 1 (Kurgal): 20.4s"
         },
         {
           "hp": 50,
-          "sec": 17.0,
-          "what": "lich phase (estimate)"
+          "sec": 18.6,
+          "what": "lich phase 2 (Ulaman): 18.6s"
         },
         {
           "hp": 25,
-          "sec": 17.3,
-          "what": "lich phase (measured once)"
+          "sec": 20.0,
+          "what": "lich phase 3 (Amanamu): 22.8 / 17.3s"
         }
       ],
       "skills": [
@@ -5868,10 +5874,10 @@
           "voice": null,
           "kind": "telegraph",
           "phases": [],
-          "callout": "TELEPORT SLAM",
-          "instruction": null,
+          "callout": "TELEPORT SLAM - LICH IN 2.6s",
+          "instruction": "Catarina (immune) casts Teleport Slam exactly 2.6s before each lich appears (3/3 phases).",
           "cooldownSec": null,
-          "castSec": null,
+          "castSec": 2.6,
           "measured": true,
           "skillIdHint": "TeleportBetrayalCatarinaSlam",
           "timing": "unknown",
@@ -5926,12 +5932,12 @@
           "key": "stance1",
           "name": "Catarina: Stance",
           "voice": null,
-          "kind": "oneshot",
+          "kind": "phase",
           "phases": [],
-          "callout": "STANCE CHANGE",
-          "instruction": null,
+          "callout": "LICH DEAD - CATARINA BACK IN 3.5s",
+          "instruction": "Stance change right after the lich dies; Catarina becomes attackable 3.5s later (3.5 / 3.5 / 3.6).",
           "cooldownSec": null,
-          "castSec": null,
+          "castSec": 3.5,
           "measured": true,
           "skillIdHint": "EmptyActionCatarinaStance1",
           "timing": "unknown",
@@ -6145,7 +6151,73 @@
         "notes": [
           "The first half (100% -> 75%) was not recorded; both recordings start in a later phase (user died / re-entered).",
           "Skill gaps could not be measured (fights too short): all skills have timing 'unknown' and their next-cast bars stay hidden."
-        ]
+        ],
+        "fullFight": {
+          "date": "2026-11-27",
+          "recording": "manual_MapWorldsZiggurat_20261127_220934 (91.4s, full kill, no deaths)",
+          "timelineSec": {
+            "catarina_attackable": 2.3,
+            "hp75_immune": 10.6,
+            "slam_cast": 20.0,
+            "kurgal_spawn": 22.7,
+            "kurgal_attackable": 24.0,
+            "kurgal_dead": 27.0,
+            "catarina_back": 31.0,
+            "hp50_immune": 33.6,
+            "slam_cast2": 40.6,
+            "ulaman_spawn": 43.2,
+            "ulaman_attackable": 44.7,
+            "ulaman_dead": 47.8,
+            "catarina_back2": 52.2,
+            "hp25_immune": 53.6,
+            "slam_cast3": 64.8,
+            "amanamu_spawn": 67.4,
+            "amanamu_attackable": 68.9,
+            "amanamu_dead": 71.5,
+            "catarina_back3": 76.4,
+            "dead": 78.5
+          },
+          "constants": {
+            "teleportSlamBeforeLichSpawn": [
+              2.7,
+              2.6,
+              2.6
+            ],
+            "stanceToCatarinaBack": [
+              3.5,
+              3.5,
+              3.6
+            ],
+            "lichSpawnAfterCatarinaImmune": [
+              12.1,
+              9.6,
+              13.8,
+              10.0,
+              12.7
+            ],
+            "lichAttackableAfterSpawn": [
+              1.3,
+              1.5,
+              1.5,
+              1.5,
+              1.5
+            ],
+            "catarinaBackAfterLichDeath": [
+              4.0,
+              4.4,
+              4.9,
+              2.5,
+              3.4
+            ],
+            "immuneWindowSec": [
+              20.4,
+              18.6,
+              22.8,
+              17.3
+            ]
+          },
+          "notes": "Catarina goes 100->75% within 8s of becoming attackable, 75->50 in 2.6s, 50->25 in 1.4s (user DPS). Spawn delay of each lich varies 9.6-13.8s so only the Teleport Slam cue is reliable."
+        }
       },
       "stages": [
         {
@@ -6154,7 +6226,7 @@
         },
         {
           "name": "Lich phase 1/3 (75%)",
-          "hint": "Nightmare of Kurgal arrives: green beams on the arena edge for the rest of the fight",
+          "hint": "Nightmare of Kurgal: Teleport Slam = he appears 2.6s later; green beams on the edge stay",
           "start": {
             "entity": "BetrayalCatarinaMapBoss",
             "event": "immune",
