@@ -3933,7 +3933,11 @@
         }
       ],
       "hintNote": "Hints are the real bosses only. The plain 'Synthesis' hint matched every Synthesis map mob (Walker, Soulstealer 3/4) and spammed lines/HUD before the boss room.",
-      "introUberSec": 15.0
+      "introUberSec": 15.0,
+      "dangerVisuals": [
+        "voidsand"
+      ],
+      "dangerNote": "Venarius Quicksand ('void sand', black ground patches). Matched by visual name 'voidsand' (all_voidsand_start.ao is the only variant recorded so far). The recorder now writes 'hit' records (what stood near the player when he lost >=3% life) so the exact damaging effect can be confirmed from the next Cortex run."
     },
     {
       "id": "neglect",

@@ -119,6 +119,8 @@ public class EncounterDef
     [JsonProperty("soakPaths")] public List<string> SoakPaths { get; set; } = new();
     /// <summary>Entity path fragments of objects the player must AVOID (drowning orbs, storm zones...).</summary>
     [JsonProperty("dangerPaths")] public List<string> DangerPaths { get; set; } = new();
+    /// <summary>Effects share generic paths, so hazards made of effects are matched by the name of their visual (".ao" file), case-insensitive substring, e.g. "voidsand".</summary>
+    [JsonProperty("dangerVisuals")] public List<string> DangerVisuals { get; set; } = new();
 
     public bool IsUberArea(string areaId, int areaLevel) =>
         UberAreaIds.Contains(areaId) || (UberAreaLevel.HasValue && areaLevel >= UberAreaLevel.Value);

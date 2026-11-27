@@ -128,7 +128,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         _rec.Close();
         _enc = null; _uber = false; _scanMode = false; _manualScan = false; _active.Clear();
         _bosses.Clear(); _lastSkill.Clear(); _lastHpStep.Clear(); _spawned.Clear();
-        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _soakMem.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
+        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _visCache.Clear(); _prevHp = -1; _soakMem.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
         _currentCallout = "";
 
         _areaId = area?.Area?.Id ?? "";
@@ -405,6 +405,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         UpdateEnded(now);
         UpdateFocus(now);
         ScanDangers();
+        RecordHit(player, now);
         TakeSnapshot(now, player);
 
         // soak objects (paths come from bosses.json soakPaths after the Recorder run)
@@ -756,7 +757,8 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     private void ScanDangers()
     {
         _dangers.Clear();
-        if (!Settings.DrawDanger.Value || _enc == null || _enc.DangerPaths.Count == 0 || !Opt(_enc.Id, "danger")) return;
+        if (!Settings.DrawDanger.Value || _enc == null || (_enc.DangerPaths.Count == 0 && _enc.DangerVisuals.Count == 0) || !Opt(_enc.Id, "danger")) return;
+        if (_enc.DangerVisuals.Count > 0) ScanDangerVisuals();
         foreach (var kind in new[] { EntityType.Monster, EntityType.Effect, EntityType.MiscellaneousObjects })
         {
             IEnumerable<Entity> list;
@@ -770,6 +772,70 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
                     if (p.Contains(dp, StringComparison.Ordinal) && Opt(_enc.Id, "dpath:" + dp)) { _dangers.Add(e.PosNum); break; }
             }
         }
+    }
+
+    private readonly Dictionary<uint, string> _visCache = new();
+
+    /// <summary>Visual name (.ao) of an effect entity, cached per entity id.</summary>
+    private string VisualOf(Entity e)
+    {
+        if (_visCache.TryGetValue(e.Id, out var v)) return v;
+        try { v = e.GetComponent<Animated>()?.BaseAnimatedObjectEntity?.Path ?? ""; } catch { v = ""; }
+        if (_visCache.Count > 5000) _visCache.Clear();
+        _visCache[e.Id] = v;
+        return v;
+    }
+
+    private void ScanDangerVisuals()
+    {
+        IEnumerable<Entity> list;
+        try { list = GameController.EntityListWrapper.ValidEntitiesByType[EntityType.Effect]; } catch { return; }
+        foreach (var e in list)
+        {
+            if (!e.IsValid) continue;
+            var vis = VisualOf(e);
+            if (vis.Length == 0) continue;
+            foreach (var dv in _enc.DangerVisuals)
+                if (vis.Contains(dv, StringComparison.OrdinalIgnoreCase) && Opt(_enc.Id, "dpath:" + dv)) { _dangers.Add(e.PosNum); break; }
+        }
+    }
+
+    private double _lastHitLog, _prevHp = -1;
+
+    /// <summary>
+    /// "What just hurt me": when the player loses >= 3% of life+ES within a tick, the effect visuals / hostile things around the player are written as a "hit" record.
+    /// This is how floor hazards (Cortex black patches ...) get identified from a recording.
+    /// </summary>
+    private void RecordHit(Entity player, double now)
+    {
+        if (!_rec.IsOpen) return;
+        try
+        {
+            var life = player.GetComponent<Life>();
+            if (life == null) return;
+            double cur = life.CurHP + life.CurES, max = Math.Max(1, life.MaxHP + life.MaxES);
+            if (_prevHp >= 0 && (_prevHp - cur) / max >= 0.03 && now - _lastHitLog > 0.4)
+            {
+                _lastHitLog = now;
+                var near = new List<object>();
+                foreach (var kind in new[] { EntityType.Effect, EntityType.Monster })
+                {
+                    IEnumerable<Entity> list;
+                    try { list = GameController.EntityListWrapper.ValidEntitiesByType[kind]; } catch { continue; }
+                    foreach (var e in list)
+                    {
+                        if (!e.IsValid || near.Count >= 24) break;
+                        var d = DistanceToPlayer(e);
+                        if (d > 9) continue;
+                        if (kind == EntityType.Monster && !(e.IsAlive && e.IsHostile)) continue;
+                        near.Add(new { id = e.Id, p = ShortName(e.Path), vis = kind == EntityType.Effect ? VisualOf(e) : null, d = Math.Round(d, 1) });
+                    }
+                }
+                _rec.Write("hit", new { dropPct = Math.Round((_prevHp - cur) / max * 100, 1), hpPct = Math.Round(cur / max * 100, 1), near });
+            }
+            _prevHp = cur;
+        }
+        catch { }
     }
 
     private void DrawDangers(ImDrawListPtr dl, Camera camera)
