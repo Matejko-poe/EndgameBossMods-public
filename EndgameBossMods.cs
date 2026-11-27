@@ -913,6 +913,13 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         var y = rect.Height * Settings.BarsY.Value;
         var bw = Settings.BarWidth.Value; var bh = Settings.BarHeight.Value;
         var ty = (bh - ImGui.GetFontSize()) / 2f;
+        // the bars grow to fit the longest "label + time" so text never overlaps or runs out of the bar (the width slider is the minimum)
+        foreach (var b in bars)
+        {
+            var need = ImGui.CalcTextSize(b.Label ?? "").X + ImGui.CalcTextSize(b.Right ?? "").X + 36f;
+            if (need > bw) bw = need;
+        }
+        bw = Math.Min(bw, rect.Width * 0.7f);
         foreach (var b in bars)
         {
             var left = cx - bw / 2f;

@@ -714,7 +714,37 @@
           }
         }
       ],
-      "introUberSec": 21.3
+      "introUberSec": 21.3,
+      "immuneWindows": [
+        {
+          "hp": 100,
+          "sec": 19.1,
+          "what": "Maven away (Nucleus window + memory game), back 19.1s after the teleport"
+        },
+        {
+          "hp": 75,
+          "sec": 21.7,
+          "what": "Maven 3rd window: memory game 3 at ~75% hp, back after ~21.7s"
+        },
+        {
+          "hp": 67,
+          "sec": 34.8,
+          "uberSec": 35.9,
+          "what": "Nucleus at 67%: back after 34-36s (8 runs: 34.2-36.0)"
+        },
+        {
+          "hp": 50,
+          "sec": 23.0,
+          "uberSec": 23.0,
+          "what": "Enraged Maven at ~50-58%: memory game, back after ~23s (uber)"
+        },
+        {
+          "hp": 34,
+          "sec": 41.5,
+          "uberSec": 42.6,
+          "what": "Nucleus at 34%: back after 41-43s"
+        }
+      ]
     },
     {
       "id": "exarch",
