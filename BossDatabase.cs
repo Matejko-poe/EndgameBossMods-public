@@ -120,6 +120,8 @@ public class EncounterDef
     /// <summary>Entity path fragments of objects the player must AVOID (drowning orbs, storm zones...).</summary>
     [JsonProperty("dangerPaths")] public List<string> DangerPaths { get; set; } = new();
     /// <summary>Effects share generic paths, so hazards made of effects are matched by the name of their visual (".ao" file), case-insensitive substring, e.g. "voidsand".</summary>
+    /// <summary>Danger paths that are only drawn as small dots (already active objects), not as big circles.</summary>
+    [JsonProperty("dangerDots")] public List<string> DangerDots { get; set; } = new();
     [JsonProperty("dangerVisuals")] public List<string> DangerVisuals { get; set; } = new();
 
     public bool IsUberArea(string areaId, int areaLevel) =>

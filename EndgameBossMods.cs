@@ -85,6 +85,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     private readonly List<(Vector3N Pos, string Label, bool Soak, bool Attackable)> _targets = new();
     private readonly List<(string Skill, string Boss, float Hp)> _bossInfo = new();
     private readonly List<Vector3N> _dangers = new();
+    private readonly List<Vector3N> _dots = new();
 
     // Attackable-target tracking (real Sirus among clones, Elder vs Shaper, ...)
     private readonly Dictionary<uint, bool> _lastAttackable = new();
@@ -756,7 +757,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     /// <summary>Objects to avoid (drowning orbs, storm zones ...) listed in the encounter's dangerPaths.</summary>
     private void ScanDangers()
     {
-        _dangers.Clear();
+        _dangers.Clear(); _dots.Clear();
         if (!Settings.DrawDanger.Value || _enc == null || (_enc.DangerPaths.Count == 0 && _enc.DangerVisuals.Count == 0) || !Opt(_enc.Id, "danger")) return;
         if (_enc.DangerVisuals.Count > 0) ScanDangerVisuals();
         foreach (var kind in new[] { EntityType.Monster, EntityType.Effect, EntityType.MiscellaneousObjects })
@@ -769,7 +770,11 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
                 if (string.IsNullOrEmpty(p)) continue;
                 if (kind == EntityType.Monster && !e.IsAlive) continue;   // handled/dead objects are harmless
                 foreach (var dp in _enc.DangerPaths)
-                    if (p.Contains(dp, StringComparison.Ordinal) && Opt(_enc.Id, "dpath:" + dp)) { _dangers.Add(e.PosNum); break; }
+                    if (p.Contains(dp, StringComparison.Ordinal) && Opt(_enc.Id, "dpath:" + dp))
+                    {
+                        if (_enc.DangerDots.Contains(dp)) _dots.Add(e.PosNum); else _dangers.Add(e.PosNum);
+                        break;
+                    }
             }
         }
     }
@@ -840,6 +845,20 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
 
     private void DrawDangers(ImDrawListPtr dl, Camera camera)
     {
+        // already-active hazards (crawling skeletons ...): small dots, no circles
+        if (_dots.Count > 0)
+        {
+            var dcol = Settings.DangerColor.Value.ToImgui();
+            foreach (var pos in _dots)
+            {
+                if (Settings.DrawInWorld.Value)
+                {
+                    var scr = camera.WorldToScreen(pos);
+                    if (scr != Vector2N.Zero) { dl.AddCircleFilled(scr, 5f, dcol); dl.AddCircle(scr, 7f, 0xFF000000, 12, 1.5f); }
+                }
+                if (Settings.DrawOnMap.Value && _largeMap != null && _playerRender != null) dl.AddCircleFilled(WorldToMap(pos), 3f, dcol);
+            }
+        }
         if (_dangers.Count == 0) return;
         var col = Settings.DangerColor.Value.ToImgui();
         var radiusWorld = Settings.DangerRadius.Value * GridToWorld;

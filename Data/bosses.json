@@ -6295,7 +6295,10 @@
       "dangerPaths": [
         "LeagueBetrayal/BetrayalCatarinaHalfSkeleton"
       ],
-      "skullNote": "Skulls (BetrayalCatarinaVolatileObjectExplode, ~8s after a lich dies) are NOT identified yet: no entity/effect with a skull name was recorded. What is known: unbroken skulls turn into 5 'Volatile Skeleton' (BetrayalCatarinaHalfSkeleton) ~10s later (67.7s in the recording, skull cast ~57.7s) and these explode on contact -> they are marked as danger circles. 8 invisible DoNothingDaemon spawned at 59.6s (candidates, positions do not match the skeletons)."
+      "skullNote": "Skulls (BetrayalCatarinaVolatileObjectExplode, ~8s after a lich dies) are NOT identified yet: no entity/effect with a skull name was recorded. What is known: unbroken skulls turn into 5 'Volatile Skeleton' (BetrayalCatarinaHalfSkeleton) ~10s later (67.7s in the recording, skull cast ~57.7s) and these explode on contact -> they are marked as danger circles. 8 invisible DoNothingDaemon spawned at 59.6s (candidates, positions do not match the skeletons).",
+      "dangerDots": [
+        "LeagueBetrayal/BetrayalCatarinaHalfSkeleton"
+      ]
     },
     {
       "id": "nm_abomination",
