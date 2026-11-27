@@ -1,67 +1,68 @@
-# Endgame Boss Mods (DBM-style, PoE 1)
+# Endgame Boss Mods
 
-One plugin for every endgame encounter. Auto-activates from `Area.Id`, confirms bosses by entity path, shows timers/callouts,
-draws guide lines (player -> every attackable boss, player -> soak objects), danger circles (drowning orbs, orb fires, anomalies)
-and records the whole fight for measuring.
+A DBM-style boss helper for **Path of Exile 1 (3.30)**, built as an [ExileApi](https://github.com/exApiTools/ExileApi) plugin.
+It activates by itself when you enter an endgame boss arena and shows what is happening and what is coming next:
 
-## Files
-| File | What |
+- **Stage line** (`STAGE x/n` + `NEXT`), **fight-start countdown** and **timer bars** (cast timers, reliable cooldowns, immunity windows, hp-threshold bars)
+- **Centre alerts** (the big flashing banner) for the mechanic that was just cast or is about to happen
+- **Guide lines** to every boss you can attack *right now* (real Sirus among clones, Elder vs Shaper, ...) and to soak objects (Dread roses, Eater spheres) - in the world and on the map
+- **Danger markers** for floor hazards (circles for hazards that are about to hurt, small dots for objects that are already active)
+- A built-in **fight recorder** (100 ms snapshots) that is used to measure everything in the database
+
+Every number in `Data/bosses.json` comes from recorded fights (or, where marked, from the wiki). If a timing is random, the plugin does not pretend otherwise: uncertain "next cast" timers are hidden by default.
+
+## Supported encounters
+
+| Area | Encounters |
 |---|---|
-| `MEASURED.md` | Generated report: every encounter, measured run data, skill ids, cooldowns (start here) |
-| `BOSSES.md` | First wiki-based draft (damage multipliers, voice lines, guide summary) |
-| `Data/bosses.json` | The database used by the plugin (skills, phases, hpTriggers, soakPaths, dangerPaths, measuredRun) |
-| `Data/monsters.json` | Metadata paths + internal skill ids from the wiki |
-| `Recordings/` (in `Plugins/Temp/EndgameBossMods/`) | `*.jsonl` raw fights, `*.summary.json` auto analysis |
+| Pinnacle bosses | Maven, The Eater of Worlds, The Searing Exarch, Sirus, The Shaper, The Elder, Venarius/Cortex, Incarnations of Dread / Fear / Neglect |
+| Uber versions | Uber Elder, uber Sirus, Maven, Cortex, Dread, Neglect (area level 85 or their own area ids) |
+| Nightmare maps | Ziggurat (Catarina - measured), Abomination, Citadel, Fortress, Sanctuary (wiki based, not measured yet) |
+| League / Delve | Faridun boss (Saresh), Delve bosses Kurgal and Aul (attach automatically), any other boss via the manual scan key |
 
-## Status (2026-11-25)
-Walkthrough done for the normal versions of Cortex, Elder, Sirus (partial), Shaper, Eater (partial), Exarch, Dread (partial), Fear (partial), Neglect (partial), Maven and for Uber Elder.
-Not done yet: other ubers, Atziri, Conquerors, league bosses. See "Open items" below.
+Maven's *memory game tile helper* is a different plugin (**SimonSaysWhat**) and is not replaced by this one - use both.
 
-## Settings worth knowing
-- `SnapshotIntervalMs` (100): fast sample rate once a boss is engaged; `PreFightIntervalMs` (1000) while walking to the boss.
-- `SnapshotRadius` / `GroundObjectMaxDistance`: the larger of the two is used (255 recommended); `MaxSnapshotObjects` 400 for ubers.
-- `UberMode`: auto / normal / uber. Uber Elder is detected by its area id (level 84), other ubers by area level >= 85 or their own area ids.
-- `MarkKey` (F8): writes a marker with your position, boss skills and recent spawns.
+## Install
 
-## HUD (DBM style)
-- **Title** (encounter, [UBER], recording state), green **ATTACK / NEXT** line, big flashing **centre alert** for the last called mechanic.
-- **Timer bars** (shrinking, yellow < 5 s, red < 2 s): *cast timers* (skills with `castSec`, e.g. "memory game in 2.5s", doom phase 18 s, meteors 25 s),
-  *cooldown timers* (skills with a measured `cooldownSec`, or learned from >= 2 casts, marked `~`) and *hp-threshold bars* that fill while the boss approaches a trigger (with a dps based ETA).
-- Settings: `ShowBars`, `BarWidth`, `MaxBars`, `CalloutScale`, `HudX/HudY`.
+1. Download the ZIP from the [latest release](../../releases/latest) (or build from source, see below).
+2. Unzip the `EndgameBossMods` folder into `Plugins/Source/` of your ExileApi and reload plugins.
+3. Open the plugin settings once. Everything works with the defaults.
 
-## Manual boss / event scan (Delve architects, unknown bosses)
-- **Hotkey `ScanKey` (F9)** or the *START boss scan* button in the plugin window: starts recording in ANY area (hideouts included), immediately at the fast sample rate. Press again to stop and write `*.summary.json`.
-- In manual scan the bosses are: hostile Unique monsters, anything whose path contains *Architect* or *Boss*, and Rare monsters within `ManualScanRareRadius` (80) of you.
-- Output: `manual_<AreaId>_<time>.jsonl` + `.summary.json` in the Recordings folder. Known encounters (in `bosses.json`) record automatically; the hotkey does nothing there.
-- There is **no automatic scanning of unknown zones** any more: outside the arenas listed in `bosses.json` the plugin does nothing until you press the scan key.
+Build from source: `dotnet build -c Release -p:exapiPackage="<folder containing ExileCore.dll>"` (target `net10.0-windows`).
 
-## Per-boss display options & bar placement
-- Plugin window -> pick the boss -> **Display for '<boss>'**: switch bars, immune countdown, hp bars, centre alerts, boss lines, soak lines and danger circles on/off for that boss only; each danger object and each ability (tab *Abilities*, column *Show*) can be hidden separately. Stored in `EncounterOptions` (JSON). Defaults come from `defaultOff` in `bosses.json` (Delve Kurgal: obelisk + target-marker circles and the Summon Obelisk bar are off by default).
-- Bars: `BarsX` / `BarsY` (position as a fraction of the game window), `BarWidth`, `BarHeight`. While the plugin window is open sample bars are drawn so you can place them.
-- **IMMUNE countdown**: when a boss that was attackable becomes immune the bar shows how long it stays so (measured `immuneWindows` in `bosses.json`; otherwise learned from earlier windows in the same fight; otherwise it counts up).
+## Settings window
 
-- **Test indicators** (like `/dbm test`): button in the plugin window or hotkey `TestKey` (F10) - a looping fake fight (title, ATTACK line, centre alert, timer bars, immune/hp bars) that works anywhere, so you can place/size everything; the real HUD is hidden while it runs.
+The settings are grouped into coloured, collapsible sections:
 
-## Stages, fight start, fight end
-- **STAGE x/n + NEXT** line above the bars (from `stages` in `bosses.json`; a stage starts on a boss becoming attackable/immune for the n-th time, an entity spawning, or hp below a value). Timers of a finished stage disappear (a cooldown bar only shows after that skill was cast in the current stage).
-- **FIGHT STARTS** bar (`introSec`): from the first boss being seen (it starts talking) until it can be attacked.
-- **ENCOUNTER ENDED**: when every boss that was ever attackable is dead (and the last stage was reached) all bars/lines disappear, a green banner shows for 8 s. Resuming a fight after dying restarts the stage counter.
+| Section | What it contains |
+|---|---|
+| 1. DISPLAY | what is shown, *Hide uncertain timers* (on by default) |
+| 2. LAYOUT + TEST | position/size of bars, title and the centre alert; **preview / test of any boss** with its real timers (hotkey `F10`) |
+| 3. LINES + MAP | guide lines, danger circles/dots, colours |
+| 4. RECORDING | recorder settings, *Open recordings folder*, **ZIP: summaries only / everything** |
+| 5. MANUAL SCAN | `F9` scan for bosses that are not in the database |
+| 6. DEBUG | optional on-screen debug lines |
+| 7. ENCOUNTERS | per-boss data (abilities, phases, measured values) and per-boss / per-ability display toggles |
 
-## Measured mechanics the code relies on
-- Immunity buffs (an immune boss is NOT drawn as "ATTACK"): `hidden_monster`, `uber_elder_immune_buff`, `uber_shaper_immune_buff`, `shaper_immune`, `no_players_in_range_immunity`.
-- Boss entities are matched with *contains* on the metadata path (the `@84` suffix is the monster level).
-- Skills seen once only are probable matches - see `measured` flags.
+## Reliable vs. random timers
 
-## Open items
-- Eater: real Doom spheres not identified yet (drowning orbs `ConsumeBossStalkerOrb` are).
-- Sirus: 4-Sirus / 12-clone phase never seen (bosses died too fast): real-vs-clone attribute unknown.
-- Dread: roses and rose-phase portals not identified (generic paths?).
-- Exarch: Searing Runes not identified; Neglect: statue activation not measured; Fear/Neglect: long fights needed.
-- Rolling meteor walls are `Effects/SleepableServerBeamEffect` (no line rendering yet).
+"Next: <skill>" bars count down from the last cast of a skill to its measured gap. A skill is only trusted (`timing: fixed`) when at least 70 % of its measured gaps are within +-15 % of the median. Everything else is `variable` or `unknown` and is hidden unless you switch *Hide uncertain timers* off. Alerts and cast timers triggered by a real cast are always shown.
 
 ## Help wanted: more fights, more data
 
-This plugin is only as good as the measured data behind it, and every number in `Data/bosses.json` comes from recorded fights. I need **as many test runs as possible** - especially:
+This project is only as good as the measured data behind it. **I need as many test runs as possible**, especially:
 Dread / Neglect / Fear (uber), Eater, Exarch, Shaper, Sirus clone phase, the Nightmare maps (Abomination, Citadel, Fortress, Sanctuary), the Faridun boss and Delve bosses.
 
-If you feel like it, run the plugin during your boss fights (recording is on by default) and, in the plugin settings -> **4. RECORDING**, press **"ZIP: summaries only (small)"** and send me the ZIP (Discord). Summaries contain only casts, timings, hp thresholds and spawns - no character or account names. Totally optional :)
+If you feel like it: run the plugin during your boss fights (recording is on by default), open the plugin settings -> **4. RECORDING**, press **"ZIP: summaries only (small)"** and send me the ZIP (Discord). Summaries contain only casts, timings, hp thresholds and spawns - no character or account names. Totally optional :)
+
+## Documentation
+
+- [`ASSUMPTIONS.md`](ASSUMPTIONS.md) - how detection, stages and timers work and **how to measure and compute new data**
+- `Data/bosses.json` - the database (skills, phases, stages, immunity windows, hazards, `measuredRun` notes)
+- `Data/monsters.json` - metadata paths and internal skill ids from the wiki
+- `MEASURED.md`, `BOSSES.md` - older generated / draft reports (kept for reference, the JSON is authoritative)
+
+## Status
+
+Measured so far (2026-11): Maven (normal + uber), Sirus (normal + uber), Uber Elder, Cortex (uber), Dread (uber), Neglect (uber, short), Catarina/Ziggurat, Saresh, Kurgal, Aul, Shaper, Elder, Exarch, Eater, Fear (partial).
+Open items: Dread rose confirmation in game (red/blue unique monsters), Eater's real Doom spheres, Sirus clone phase, Exarch runes, Cortex skull/void-sand hazards, Nightmare maps other than Ziggurat.
