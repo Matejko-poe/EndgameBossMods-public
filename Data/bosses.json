@@ -1,0 +1,4326 @@
+{
+  "schema": 1,
+  "gameVersion": "3.30 (PoE1)",
+  "source": "poewiki.net (Pinnacle_boss, boss pages, cargo 'areas' table) - 2026-11-25",
+  "legend": {
+    "measured": "false = value comes from the wiki / unknown, must be measured by the Recorder during the live walkthrough",
+    "ids": "areaIds are internal Area.Id strings (cargo areas.id). Uber is detected by areaLevel>=85 OR a separate uber areaId",
+    "skillIdHint": "ExileCore Actor.CurrentAction.Skill.Name (or Animated/AnimationController id) - null until recorded",
+    "kind": "telegraph = dodge a visible/voiced attack | oneshot = lethal if mistake | soak = stand in/on something | phase = invulnerable/transition | debuff | spawn = ground object appears"
+  },
+  "encounters": [
+    {
+      "id": "maven",
+      "name": "The Maven",
+      "arena": "Absence of Mercy and Empathy",
+      "areaIds": [
+        "MavenBoss"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "The Maven's Writ / (uber) 4x Reality Fragments",
+      "bossPathHints": [
+        "MavenBoss/TheMaven"
+      ],
+      "extraEntityHints": [
+        "Nucleus of the Maven",
+        "reveal_platform (memory game tiles)",
+        "Volatile Orbs",
+        "Gravity Wells",
+        "Brain Beam"
+      ],
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Maven phase 1 (Maven + Nucleus)",
+          "enter": "start",
+          "exit": "boss hp 100->0 (heals, repeats x3)"
+        },
+        {
+          "id": "p2",
+          "name": "Maven phase 2 (memory game, circle slam)",
+          "enter": "2nd healthbar",
+          "exit": "hp 0"
+        },
+        {
+          "id": "p3",
+          "name": "Maven phase 3",
+          "enter": "3rd healthbar",
+          "exit": "hp 0"
+        },
+        {
+          "id": "nucleus",
+          "name": "Nucleus phase (Brain Blast + Brain Beam + Summon Bosses)",
+          "enter": "after each Maven phase (33% nucleus hp)",
+          "exit": "nucleus 33% dmg"
+        },
+        {
+          "id": "final",
+          "name": "Final phase (Brain Beam 2, tankier Maven)",
+          "enter": "after 3rd nucleus",
+          "exit": "death"
+        }
+      ],
+      "skills": [
+        {
+          "key": "tri_beam_claws",
+          "name": "Tri-Beam Claws",
+          "voice": "Stand still!",
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "final"
+          ],
+          "callout": "BEAMS - walk between",
+          "instruction": "2 sets of 3 lasers sweep in opposite directions. Dodge between/over.",
+          "uber": "Also applies Maven's Punishment (no recovery).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MavenEASLaserBarrage"
+        },
+        {
+          "key": "cascade_of_pain",
+          "name": "Cascade of Pain / Frost Projectiles",
+          "voice": "A cascade of pain!",
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "final"
+          ],
+          "callout": "ICE BALLS",
+          "instruction": "5 sequential piercing ice balls. Sidestep.",
+          "uber": "+2 projectiles.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MavenEASCannon"
+        },
+        {
+          "key": "collapse_volatiles",
+          "name": "Collapse Volatiles",
+          "voice": "Mine!",
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "final"
+          ],
+          "callout": "ORBS CHASE",
+          "instruction": "All Volatile Orbs turn purple and chase you, then explode. Keep moving.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MavenCollapseVolatiles"
+        },
+        {
+          "key": "memory_game",
+          "name": "Memory Game",
+          "voice": "Death will not be an escape.",
+          "kind": "phase",
+          "phases": [
+            "p2",
+            "p3",
+            "final"
+          ],
+          "callout": "MEMORY GAME - watch 3 flashes",
+          "instruction": "Maven goes invulnerable in the centre; flashes Left/Right/Top. Then repeat the order by stepping on the sectors. Pattern never goes bottom-right -> bottom-left. (Handled by SimonSaysWhat; reuse its logic.)",
+          "uber": "Progresses faster.",
+          "cooldownSec": 38.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MavenMemoryGame*",
+          "uberNote": "Uber memory game casts: 48.2s, 89.1s, 142.7s (MavenMemoryGame, MavenMemoryGame3)"
+        },
+        {
+          "key": "memory_game_blast",
+          "name": "Memory Game Blast",
+          "voice": "Scurry, scurry!",
+          "kind": "oneshot",
+          "phases": [
+            "p2",
+            "p3",
+            "final"
+          ],
+          "callout": "REPEAT SEQUENCE",
+          "instruction": "Expanding circle fills the arena; wrong tile accelerates it. Finishing = explosion unless you are on the correct sector.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "circle_slam",
+          "name": "Circle Slam",
+          "voice": "Do what I say!",
+          "kind": "oneshot",
+          "phases": [
+            "p2",
+            "p3"
+          ],
+          "callout": "LEAVE CIRCLE",
+          "instruction": "Small AoE, 3-6 huge ele hits, ignores block/dodge. Leave the marker.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MavenEASCircleSlam"
+        },
+        {
+          "key": "brain_blast",
+          "name": "Brain Blast (Nucleus)",
+          "voice": "Pain will be returned tenfold. / Time contorts. / Reality bends.",
+          "kind": "oneshot",
+          "phases": [
+            "nucleus"
+          ],
+          "callout": "GO TO SIDE PLATFORM",
+          "instruction": "Arena-wide explosion; run to one of the two small side platforms before 'Space aligns.'",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MavenBrainBeamBlast"
+        },
+        {
+          "key": "brain_beam",
+          "name": "Brain Beam (Nucleus)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "nucleus"
+          ],
+          "callout": "ROTATING BEAMS",
+          "instruction": "Two beams rotate from the side platforms. Touch = -10% max ele res + no recovery 10s.",
+          "cooldownSec": 39.5,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": "MavenBrainChargeBeam"
+        },
+        {
+          "key": "summon_bosses",
+          "name": "Summon Bosses (Nucleus)",
+          "voice": "Behold, my collection... / Scurry, scurry... / Punishment inescapable.",
+          "kind": "spawn",
+          "phases": [
+            "nucleus"
+          ],
+          "callout": "ADDS",
+          "instruction": "Endless map bosses summoned. Focus the Nucleus.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "brain_beam_2",
+          "name": "Brain Beam 2 (final)",
+          "voice": "Arrogant toy!",
+          "kind": "telegraph",
+          "phases": [
+            "final"
+          ],
+          "callout": "5 BEAMS - find the gap",
+          "instruction": "5 rotating beams, each with a gap that moves up/down. Cannot be leap-slammed.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MavenRotatingBeams"
+        },
+        {
+          "key": "gravity_wells",
+          "name": "Gravity Wells",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "callout": "GRAVITY WELL",
+          "instruction": "Ground hazards; removed between phases (uber: persist whole fight).",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "teleport_to_centre",
+          "name": "Maven teleports to centre (memory game in 2.5s)",
+          "voice": null,
+          "kind": "phase",
+          "phases": [
+            "p2",
+            "p3",
+            "final"
+          ],
+          "callout": "MAVEN BACK IN 19s - MEMORY GAME",
+          "instruction": "Measured 8/8 (normal+uber): after Maven teleports to the centre (end of a Nucleus window), the memory game starts +2.5s and Maven becomes attackable again 19.1s after the teleport.",
+          "castSec": 19.1,
+          "measured": true,
+          "skillIdHint": "TeleportMavenToCentre"
+        },
+        {
+          "key": "sun_projectile",
+          "name": "Sun / Super Fire Projectile",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "final"
+          ],
+          "callout": "SUN PROJECTILE",
+          "instruction": "MavenSuperFireProjectile (uber: +4 projectiles).",
+          "measured": true,
+          "skillIdHint": "MavenSuperFireProjectile"
+        },
+        {
+          "key": "nucleus_charge_beam",
+          "name": "Nucleus: Charge Beam (window in 3s)",
+          "voice": null,
+          "kind": "phase",
+          "phases": [
+            "nucleus"
+          ],
+          "callout": "NUCLEUS ATTACKABLE IN 3s",
+          "instruction": "MavenBrainChargeBeam; the Nucleus becomes attackable ~3.0s later.",
+          "castSec": 3.0,
+          "measured": true,
+          "skillIdHint": "MavenBrainChargeBeam",
+          "cooldownSec": 39.5
+        },
+        {
+          "key": "brain_ion_cannon",
+          "name": "Nucleus: Ion Cannon",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "ION CANNON",
+          "instruction": null,
+          "cooldownSec": 39.5,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MavenBrainIonCannon"
+        },
+        {
+          "key": "brain_projectile_blast",
+          "name": "Nucleus: Projectile Blast",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "PROJECTILE BLAST",
+          "instruction": null,
+          "cooldownSec": 42.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MavenBrainProjectileBlast"
+        },
+        {
+          "key": "maven_teleport",
+          "name": "Maven: Teleport",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "TeleportMaven"
+        }
+      ],
+      "hpTriggerNote": [
+        "each healthbar end -> Nucleus phase (measure exact transitions)"
+      ],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": {
+          "date": "2026-11-25",
+          "areaLevel": 85,
+          "runs": 1,
+          "fightSec": 180.4,
+          "introSec": "Maven seen -> attackable 21.3s (normal 15.1)",
+          "timelineSec": {
+            "maven1_attackable": [
+              21.6,
+              26.5
+            ],
+            "nucleus1_attackable": [
+              40.6,
+              45.7,
+              "hp 100->67"
+            ],
+            "memoryGame1": 48.2,
+            "maven2_attackable": [
+              64.7,
+              67.5
+            ],
+            "nucleus2_attackable": [
+              81.6,
+              85.1,
+              "hp 66->34"
+            ],
+            "maven3_attackable": [
+              87.6,
+              89.1,
+              "memory game 3 at 89.1"
+            ],
+            "maven3b_attackable": [
+              110.6,
+              113.7
+            ],
+            "nucleus3_attackable": [
+              127.7,
+              132.4,
+              "hp 33->1"
+            ],
+            "enraged_attackable": [
+              [
+                134.9,
+                142.7,
+                "hp 100->51, memory game 3 at 142.7"
+              ],
+              [
+                165.7,
+                168.2,
+                "dead"
+              ]
+            ]
+          },
+          "pattern": "Maven (killed to hp 0 each window) alternates with the Nucleus (MavenBrainBoss, -33% per window). Order: Maven, Nucleus 1/3, Maven, Nucleus 2/3, Maven (x2, memory game between), Nucleus 3/3, Enraged Maven (two windows, 51% then dead).",
+          "cooldowns": {
+            "TeleportMaven": 29.4,
+            "BrainIonCannon": 43.6,
+            "BrainChargeBeam": 43.6,
+            "BrainProjectileBlast": 45.8,
+            "EnragedTeleportMaven": 29.8,
+            "EnragedEASLaserBarrage": 29.6
+          },
+          "enragedSkills": [
+            "TeleportMavenToCentre (132.4, +2.5s)",
+            "MavenRotatingBeams (+2.5s after enrage start)",
+            "TeleportMaven /29.8s",
+            "MavenEASLaserBarrage /29.6s",
+            "MavenMemoryGame3"
+          ],
+          "visualsSeen": {
+            "memory_game_platform": "Effects/Spells/monsters_effects/AtlasofWorldsBosses/Maven/memory_game/arena_platform/reveal_platform.ao (SleepableEffect)",
+            "memory_game_damage_circle": "memory_game/dmg_circle/dmg_circle.ao",
+            "rotating_beams": "Maven/Rotating_FBB/orb.ao, orb_beams.ao, orb_outer_ring.ao",
+            "brain_center_explosion": "Maven/brain/center_explosion/arena_explosion.ao",
+            "brain_down_beam": "Maven/brain/beam_down_phase/rig.ao",
+            "carpet_bomb": "Maven/carpet_bomb_01/eyelaser.ao",
+            "decelerating_projectile": "Maven/brain/decelerating_projectile/explode.ao",
+            "devourer": "act10/Kitava/devouring_darkness/devourer/rig.ao (+ground_rig) = Maven black hole"
+          }
+        },
+        "recordings": [
+          "maven_20261125_161004 (124s: Maven p1, nucleus 1, Maven p2, nucleus 2, Maven p3 start)",
+          "maven_20261125_161210 (74s: Maven p3, nucleus 3, Enraged final until player death)",
+          "maven_20261125_161326 (26s: final phase, boss dead)"
+        ],
+        "note_instance": "Player died twice; the instance kept the boss state each time (hp resumed).",
+        "sequence": "Maven p1 -> Nucleus (100->67) -> Maven p2 -> Nucleus (67->34) -> Maven p3 -> Nucleus (33->1) -> Maven Enraged (final, entity TheMavenEnraged_)",
+        "windows_sec": {
+          "maven_p1": [
+            15.3,
+            22.5
+          ],
+          "nucleus_1": [
+            36.6,
+            41.7
+          ],
+          "maven_p2": [
+            60.8,
+            72.8
+          ],
+          "nucleus_2": [
+            86.8,
+            94.8
+          ],
+          "maven_p3_start": 119.7,
+          "maven_p3_to_nucleus_3_run2": [
+            0.0,
+            10.7
+          ],
+          "nucleus_3": [
+            24.7,
+            29.7
+          ],
+          "enraged_final": [
+            32.2,
+            "dead 11.7s in run 3"
+          ]
+        },
+        "reliableCues": [
+          "TeleportMavenToCentre fires when the Nucleus window ends; MavenMemoryGame* follows exactly +2.5s later (41.7->44.2, 94.8->97.3) - memory game cue.",
+          "Final phase: TeleportMavenToCentre 29.7 -> MavenRotatingBeams at +2.5s (32.2), MavenMemoryGame3 at 39.7.",
+          "Nucleus becomes attackable ~3.0s after MavenBrainChargeBeam (33.5->36.6, 83.8->86.8).",
+          "MavenBrainProjectileBlast fires at the very start of every Maven phase (20.3, 60.9, 119.8)."
+        ],
+        "nucleusRotationPhase1": [
+          "ProjectileBlast",
+          "IonCannon (+7.2s)",
+          "ChargeBeam (+6.0s)",
+          "window +3.0s"
+        ],
+        "nucleusRotationPhase2": [
+          "ProjectileBlast",
+          "SmallProjectileBarrage +3.0s",
+          "BeamBlast +4.1s",
+          "LargeProjectileBarrage +4.0s",
+          "IonCannon +5.8s",
+          "ChargeBeam +6.0s",
+          "window +3.0s"
+        ],
+        "notes": [
+          "Boss killed very fast: Maven phases lasted 7.2s, 12.0s, 10.7s - few Maven-only skills were seen.",
+          "Memory game tile logic is already handled by the SimonSaysWhat plugin (reveal_platform)."
+        ],
+        "normalVsUber": {
+          "date": "2026-11-25",
+          "normalRuns": 7,
+          "uberRuns": 1,
+          "constants(8 runs, 0.1s accuracy)": {
+            "mavenDeadToNucleusAttackable": 14.0,
+            "nucleusHpDropsPerWindow": "100->67->34->1 (about 2s each at the user's DPS)",
+            "teleportToCentreToMemoryGame": 2.5,
+            "teleportToCentreToMavenAttackable": 19.1,
+            "nucleus3EndToEnragedAttackable": 2.5,
+            "rotatingBeamsAfterEnragedAttackable": 0.0
+          },
+          "intro": {
+            "normal": [
+              14.0,
+              15.2,
+              15.3,
+              17.2,
+              19.1,
+              20.2
+            ],
+            "uber": 21.3
+          },
+          "memoryGame3": "Normal: Maven's 3rd window ends with MemoryGame3 when his hp is ~71-79% (+21.7s until he is attackable again); uber: MemoryGame3 at 98% (89.1s) and again in the Enraged phase at 51% (142.7s).",
+          "enraged": "Enraged Maven dies ~5s after becoming attackable at the user's DPS (normal); in uber a memory game interrupts at 51% and he returns after 23s.",
+          "cooldowns": {
+            "TeleportMaven": "27-39s (varies with the phase)",
+            "IonCannon/ChargeBeam": "39.5-40.8s",
+            "ProjectileBlast": "41.7-43.3s"
+          }
+        }
+      },
+      "hpTriggers": [
+        {
+          "hp": 67,
+          "what": "Nucleus 1 ends (nucleus hp 100->67), Maven phase 2 next",
+          "callout": "MAVEN P2",
+          "measured": true
+        },
+        {
+          "hp": 34,
+          "what": "Nucleus 2 ends (67->34), Maven phase 3 next",
+          "callout": "MAVEN P3",
+          "measured": true
+        },
+        {
+          "hp": 1,
+          "what": "Nucleus 3 ends, Enraged Maven (final) next",
+          "callout": "FINAL PHASE",
+          "measured": true
+        }
+      ],
+      "introSec": 15.5,
+      "stages": [
+        {
+          "name": "Maven 1/3",
+          "start": null
+        },
+        {
+          "name": "Nucleus 1/3",
+          "hint": "Maven dead -> Nucleus attackable in exactly 14.0s; kills drop it 100->67->34->1",
+          "start": {
+            "entity": "MavenBrainBoss",
+            "event": "attackable",
+            "count": 1
+          }
+        },
+        {
+          "name": "Maven 2/3",
+          "hint": "after the Nucleus window: teleport -> memory game in 2.5s -> Maven back in 19.1s",
+          "start": {
+            "entity": "TheMaven",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Nucleus 2/3",
+          "start": {
+            "entity": "MavenBrainBoss",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Maven 3/3",
+          "hint": "memory game again (~72-79% Maven hp); 19-22s window",
+          "start": {
+            "entity": "TheMaven",
+            "event": "attackable",
+            "count": 3
+          }
+        },
+        {
+          "name": "Nucleus 3/3",
+          "start": {
+            "entity": "MavenBrainBoss",
+            "event": "attackable",
+            "count": 3
+          }
+        },
+        {
+          "name": "FINAL: Enraged Maven",
+          "hint": "Enraged: Rotating Beams on arrival; uber adds a memory game at 51%",
+          "start": {
+            "entity": "TheMavenEnraged_",
+            "event": "attackable",
+            "count": 1
+          }
+        }
+      ],
+      "introUberSec": 21.3
+    },
+    {
+      "id": "exarch",
+      "name": "The Searing Exarch",
+      "arena": "Absence of Patience and Wisdom",
+      "areaIds": [
+        "MapWorldsPrimordialBoss3"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "Incandescent Invitation / (uber) 4x Blazing Fragments",
+      "bossPathHints": [
+        "Exarch",
+        "SearingExarch",
+        "PrimordialBoss3"
+      ],
+      "phases": [
+        {
+          "id": "main",
+          "name": "Main fight",
+          "enter": "start",
+          "exit": "death"
+        },
+        {
+          "id": "meteors",
+          "name": "Rolling Meteors (invulnerable)",
+          "enter": "hp thresholds (measure)",
+          "exit": "walls finish"
+        }
+      ],
+      "skills": [
+        {
+          "key": "dash_slash",
+          "name": "Dash Slash",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "DASH",
+          "instruction": "Dashes through you.",
+          "measured": false,
+          "skillIdHint": "DTTCleansingBossDashSlash"
+        },
+        {
+          "key": "flame_wall",
+          "name": "Flame Wall",
+          "voice": "Disintegration!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "FLAME WALL",
+          "instruction": "Long wall of fire placed.",
+          "measured": true,
+          "skillIdHint": "SummonMovingFlameWall",
+          "cooldownSec": 24.1
+        },
+        {
+          "key": "push_flame_wall",
+          "name": "Push Flame Wall",
+          "voice": "Cleansing!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "WALL MOVES",
+          "instruction": "Existing wall moves in a straight line away.",
+          "measured": true,
+          "skillIdHint": "PushMovingFlameWall",
+          "castSec": 1.9
+        },
+        {
+          "key": "mortar",
+          "name": "Mortar",
+          "voice": "Annihilation!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "MORTAR",
+          "instruction": "Channelled fire salvo that can turn while casting.",
+          "uber": "+2 projectiles per projectile.",
+          "measured": true,
+          "skillIdHint": "EASCleansingBossBugBarrage",
+          "cooldownSec": 12.9
+        },
+        {
+          "key": "lantern_explosion",
+          "name": "Lantern Explosion",
+          "voice": "Incineration!",
+          "kind": "oneshot",
+          "phases": [
+            "main"
+          ],
+          "callout": "LEAVE AOE",
+          "instruction": "Very large fire AoE, bypasses block/dodge/suppress. Indicator slightly larger than the hit.",
+          "measured": true,
+          "skillIdHint": "EASCleansingBossMurderLantern",
+          "cooldownSec": 24.2
+        },
+        {
+          "key": "rolling_meteors",
+          "name": "Fires of a Thousand Suns / Rolling Meteors",
+          "voice": "The fires of a thousand suns!",
+          "kind": "phase",
+          "phases": [
+            "meteors"
+          ],
+          "callout": "METEOR WALLS - find gap",
+          "instruction": "Boss invulnerable. 4-16 lines of meteors; each line has a gap. Teleports pass through. Always ignites.",
+          "uber": "16-18 lines + Molten Minotaur every phase.",
+          "measured": true,
+          "skillIdHint": "CleansingFireWall3",
+          "castSec": 25.3
+        },
+        {
+          "key": "searing_rune",
+          "name": "Searing Rune",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "main"
+          ],
+          "callout": "RUNES ON FLOOR",
+          "instruction": "Moving rune tiles: fire DoT + no recovery; Cauterised Flesh -5% max fire res, travel CD slower.",
+          "measured": false,
+          "skillIdHint": null
+        }
+      ],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": false,
+        "recordings": [
+          "exarch_20261125_155218 (100 -> 33%, meteors #1)",
+          "exarch_20261125_155315 (33 -> 16%, long: ~46s of normal skills, meteors #2)",
+          "exarch_20261125_155434 (16 -> 0, dead)"
+        ],
+        "arenaCentreGrid": [
+          253,
+          253
+        ],
+        "fireWallMarkers": "Metadata/MiscellaneousObjects/PrimordialBosses/CleansingFireWallMarker - 6 fixed markers on a ring around the centre ((115,253) (395,253) (375,129) (253,115) (129,129) (253,395))",
+        "rollingMeteorsPhase": {
+          "startHpPct": [
+            33.2,
+            17.0
+          ],
+          "durationSec": [
+            25.3,
+            25.3
+          ],
+          "startSkill": "CleansingFireWall3 (fires ~0.9s before the boss becomes untargetable)",
+          "walls": "Effects/SleepableServerBeamEffect entities (appear only in this phase, ~67 snapshot hits/s)"
+        },
+        "rotationSec": {
+          "cycle": 24.2,
+          "pattern": "Lantern at t, Wall at t+6.5, Push at t+8.5 (Wall->Push always 1.9-2.0s); Bug Barrage every ~12.9s (11.2-14.1); Dash Slash irregular (3-3.5s..14s)"
+        },
+        "notes": [
+          "The boss instance persisted across three re-entries: hp 33.2 -> 16.4 -> 0 (each entry resumed with the previous hp). Plugin simply started a new recording each time.",
+          "Meteor phase triggered at hp 33.2 and ~17-22 - the 66% threshold was not seen because the first 100->33% drop was a single burst.",
+          "Searing Runes were NOT identified (no distinct entity path found).",
+          "Uber (5 skill difference) not measured."
+        ]
+      },
+      "dangerPaths": [
+        "CleansingFireWallMarker"
+      ],
+      "hpTriggers": [
+        {
+          "hp": 33,
+          "what": "Rolling Meteors #1 (boss untargetable 25s, seen at 33.2)",
+          "callout": "METEOR WALLS",
+          "measured": true
+        },
+        {
+          "hp": 17,
+          "what": "Rolling Meteors #2 (seen at 17.0-22.3)",
+          "callout": "METEOR WALLS",
+          "measured": true
+        }
+      ],
+      "wikiNote": "Wiki: Searing Rune - tiled rune patterns move across the arena; Cauterised Flesh (-5% max fire res) and Searing Rune (fire DoT, no recovery while standing on it).",
+      "immuneWindows": [
+        {
+          "hp": 33,
+          "sec": 25.3,
+          "what": "Rolling Meteors #1"
+        },
+        {
+          "hp": 17,
+          "sec": 25.3,
+          "what": "Rolling Meteors #2"
+        }
+      ],
+      "introSec": 10.2,
+      "stages": [
+        {
+          "name": "Phase 1",
+          "start": null
+        },
+        {
+          "name": "Rolling Meteors 1 (find the gaps)",
+          "hint": "~25s",
+          "start": {
+            "entity": "CleansingBoss",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Phase 2",
+          "start": {
+            "entity": "CleansingBoss",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Rolling Meteors 2",
+          "start": {
+            "entity": "CleansingBoss",
+            "event": "immune",
+            "count": 2
+          }
+        },
+        {
+          "name": "Final phase",
+          "start": {
+            "entity": "CleansingBoss",
+            "event": "attackable",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "eater",
+      "name": "The Eater of Worlds",
+      "arena": "Absence of Symmetry and Harmony",
+      "areaIds": [
+        "MapWorldsPrimordialBoss4"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "Screaming Invitation / (uber) 4x Devouring Fragments",
+      "bossPathHints": [
+        "Eater",
+        "EaterOfWorlds",
+        "PrimordialBoss4"
+      ],
+      "extraEntityHints": [
+        "Doom spheres (purple, activate by standing in ring)",
+        "Drowning Orbs"
+      ],
+      "phases": [
+        {
+          "id": "main",
+          "name": "Main fight",
+          "enter": "start",
+          "exit": "death"
+        },
+        {
+          "id": "doom",
+          "name": "Doom Phase (invulnerable)",
+          "enter": "hp thresholds (measure)",
+          "exit": "all spheres activated OR ~20s -> Ultimate Slam"
+        }
+      ],
+      "skills": [
+        {
+          "key": "basic_tentacles",
+          "name": "Basic attack (tentacles)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "TENTACLES",
+          "instruction": "Tentacles spawn under player.",
+          "uber": "Small ring of overlapping tentacles.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "sphere_slam",
+          "name": "Sphere Slam",
+          "voice": "Hunger!",
+          "kind": "oneshot",
+          "phases": [
+            "main"
+          ],
+          "callout": "SPHERE - get out",
+          "instruction": "Glides to you, channels big sphere ~2s then slams. Often repeats once. Very high dmg.",
+          "uber": "Much bigger AoE.",
+          "measured": false,
+          "skillIdHint": "DTTConsumeBossDashSlam"
+        },
+        {
+          "key": "tentacle_slam",
+          "name": "Tentacles Slam",
+          "voice": "Writhing mass!",
+          "kind": "telegraph",
+          "phases": [
+            "main",
+            "doom"
+          ],
+          "callout": "TENTACLE LINE",
+          "instruction": "Delayed tentacle slam in a direction.",
+          "uber": "Wider, long wall / 6-pointed star; also during doom charge.",
+          "measured": false,
+          "skillIdHint": "EASConsumeBossOmegaTentacles",
+          "cooldownSec": 22.9
+        },
+        {
+          "key": "lightning_beam",
+          "name": "Lightning Beam",
+          "voice": "Perish!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "BEAM",
+          "instruction": "~1s channel then shocking beam; sidestep.",
+          "uber": "Tracks player, repeats 2 extra times.",
+          "measured": true,
+          "skillIdHint": "GSConsumeBossDisintegrateBeam",
+          "cooldownSec": 15
+        },
+        {
+          "key": "doom_phase",
+          "name": "Doom Phase",
+          "voice": "Inescapable doom!",
+          "kind": "soak",
+          "phases": [
+            "doom"
+          ],
+          "callout": "ACTIVATE ALL SPHERES",
+          "instruction": "Boss in centre channels Doom Laser (stacks 'Inescapable Doom' dmg-taken debuff). Stand inside the ring of each purple sphere until it glows. All must be active within ~20s or Ultimate Slam kills.",
+          "uber": "Always max spheres.",
+          "cooldownSec": null,
+          "castSec": 18.4,
+          "measured": true,
+          "skillIdHint": "DoLiterallyNothing",
+          "soakEntityHint": null
+        },
+        {
+          "key": "ultimate_slam",
+          "name": "Ultimate Slam",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "doom"
+          ],
+          "callout": "ULTIMATE SLAM",
+          "instruction": "Fail doom phase = extreme lightning+cold to everything. NOTE: EASConsumeBossBonked fired ~0.8s before the boss became attackable in both runs (end-of-phase event).",
+          "measured": false,
+          "skillIdHint": "EASConsumeBossBonked"
+        },
+        {
+          "key": "drowning_orbs",
+          "name": "Drowning Orbs",
+          "voice": null,
+          "kind": "debuff",
+          "phases": [
+            "main",
+            "doom"
+          ],
+          "callout": "DROWNING ORB",
+          "instruction": "Contact = Drowning: action slow, death after 3s. Orbs approach when you face away, retreat when you face them. Walk away. MEASURED: entity ConsumeBossStalkerOrb, spawns every 30s (3, 4, 6 orbs) on a ring ~100 grid around the arena centre and drifts slowly.",
+          "measured": true,
+          "skillIdHint": null
+        },
+        {
+          "key": "dash",
+          "name": "Dash",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "DASH",
+          "instruction": "DTTConsumeBossDash, ~every 16s (9-27s).",
+          "cooldownSec": 15.8,
+          "measured": true,
+          "skillIdHint": "DTTConsumeBossDash"
+        }
+      ],
+      "hpTriggerNote": [
+        "Doom Phase thresholds - MEASURE"
+      ],
+      "soakPaths": [],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": false,
+        "arenaCentreGrid": [
+          322,
+          278
+        ],
+        "timeline_sec_from_area_enter": {
+          "boss_attackable": 15.6,
+          "orb_wave_1_3orbs": 32.2,
+          "doom_phase_boss_untargetable": 61.5,
+          "orb_wave_2_4orbs": 62.2,
+          "doom_channel_skill_DoLiterallyNothing": "64.3-75.7 (x5)",
+          "bonked_at_end_of_doom": 79.1,
+          "boss_attackable_again": 79.9,
+          "orb_wave_3_6orbs": 92.2,
+          "dead": 92.4
+        },
+        "doomPhase": {
+          "startHpPct": 67.7,
+          "durationSec": 18.4,
+          "bossHpFrozen": true,
+          "bossPositionGrid": [
+            322,
+            278
+          ]
+        },
+        "stalkerOrbs": {
+          "entity": "Metadata/Monsters/ConsumeBossStalkerOrb@84 (monster entity, CurHP 3843 -> 0)",
+          "spawn": "ring around the arena centre, radius ~100 grid, static (anim Idle), spawned every 30s: 3 orbs @32.2s, 4 @62.2s, 6 @92.2s",
+          "state": "CurHP becomes 0 when handled by the player (wave 1 at ~56.7-57.8s, wave 2 at 85.4-87.6s)",
+          "interpretation": "CORRECTED by the player: these are the Drowning Orbs (avoid, do not stand in them). Supporting data: they drift slowly (0.06-0.3 grid/s) and spawn every 30s. They go to CurHP 0 when killed/expire."
+        },
+        "otherObjects": {
+          "Monsters/Daemon/Augury/LightningOrbsObjectPinnacle": "3 spawns near the arena centre, life 9.7 / 5.8 / 4.2 s (candidate: Doom Laser marker or Drowning Orb source)"
+        },
+        "notes": [
+          "F8 marks written at 65.2s (player at grid 278/264, boss at 322/278).",
+          "Boss was killed in the second sphere wave window; second doom phase (expected ~33% hp) was not seen."
+        ],
+        "doomSpheresNote": "The real Doom spheres were NOT identified: recording radius was 120 grid from the player (objects first logged only within 150) while the sphere ring is ~100 around the arena centre, so they were probably out of range. Defaults raised to 250; rerun to capture them."
+      },
+      "hpTriggers": [
+        {
+          "hp": 66,
+          "what": "Doom Phase (boss untargetable 14-18s; seen at 67.7 / 64.7)",
+          "callout": "DOOM PHASE",
+          "measured": true
+        }
+      ],
+      "dangerPaths": [
+        "ConsumeBossStalkerOrb"
+      ],
+      "measuredRun2": {
+        "recording": "eater_20261125_154737",
+        "areaLevel": 84,
+        "uber": false,
+        "timeline_sec": {
+          "boss_attackable": 6.7,
+          "dash": 11.1,
+          "omega_tentacles": 12.3,
+          "doom_start_untargetable": 16.6,
+          "doom_channel_DoLiterallyNothing": 19.4,
+          "bonked_end_of_doom": 29.9,
+          "attackable_again": 30.75,
+          "dead": 51.0
+        },
+        "doomPhase": {
+          "startHpPct": 64.7,
+          "durationSec": 14.1
+        },
+        "notes": [
+          "Doom phase threshold seen at hp 67.7 (run 1) and 64.7 (run 2): ~65-68%.",
+          "Doom lasted 18.4s in run 1 (spheres not finished before it ended) vs 14.1s in run 2 (player handled the spheres): phase probably ends early when spheres are done.",
+          "EASConsumeBossBonked fires ~0.8s before the boss is attackable again in BOTH runs -> end-of-phase event, not necessarily a failure slam.",
+          "Player confirmed: Drowning Orb danger circles (ConsumeBossStalkerOrb) are drawn correctly.",
+          "The real Doom spheres were STILL not identified: recording radius was still 120 (settings not raised) and the 150-object cap was filled by generic Effect entities (Effects/Effect, ground_effects, banners). Fixed: rare object types are now recorded first."
+        ]
+      },
+      "wikiNote": "Wiki: Doom Phase - purple spheres are spawned around the arena; stand in the circle around each until it glows; all must be active within ~20s or Ultimate Slam. Measured Doom phase 14-18s; drowning orbs = ConsumeBossStalkerOrb.",
+      "immuneWindows": [
+        {
+          "hp": 66,
+          "sec": 16.0,
+          "what": "Doom phase (14.1-18.4s measured)"
+        }
+      ],
+      "introSec": 15.5,
+      "stages": [
+        {
+          "name": "Phase 1",
+          "start": null
+        },
+        {
+          "name": "DOOM PHASE: avoid drowning orbs",
+          "hint": "boss untargetable ~14-18s",
+          "start": {
+            "entity": "ConsumeBoss",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Phase 2 (after doom)",
+          "start": {
+            "entity": "ConsumeBoss",
+            "event": "attackable",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "sirus",
+      "name": "Sirus, Awakener of Worlds",
+      "arena": "Eye of the Storm",
+      "areaIds": [
+        "AtlasExilesBoss5"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "Crest of the Elderslayers / (uber) 4x Awakening Fragments",
+      "bossPathHints": [
+        "Sirus",
+        "AtlasExiles/Sirus"
+      ],
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Phase 1 (100-75%)",
+          "enter": "start",
+          "exit": "75% -> storm"
+        },
+        {
+          "id": "p2",
+          "name": "Phase 2 (75-50%)",
+          "enter": "75%",
+          "exit": "50%"
+        },
+        {
+          "id": "p3",
+          "name": "Phase 3 (50-25%)",
+          "enter": "50%",
+          "exit": "25%"
+        },
+        {
+          "id": "p4",
+          "name": "Final phase (<25%)",
+          "enter": "25%",
+          "exit": "death"
+        },
+        {
+          "id": "throne",
+          "name": "Throne / Deatomization Storm intermission",
+          "enter": "75/50/25%",
+          "exit": "Sirus pushed off chair (15-30s)"
+        }
+      ],
+      "skills": [
+        {
+          "key": "deatomization_storm",
+          "name": "Deatomization Storm",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "throne",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "STAY IN SAFE RING",
+          "instruction": "Huge storms outside the ring around Sirus; touching = massive dmg+DoT. Spawned at 75/50/25% and if you stay outside the safe zone too long.",
+          "uber": "Small chasing storm at centre in phases 1-3.",
+          "measured": true,
+          "skillIdHint": null,
+          "soakEntityHint": null
+        },
+        {
+          "key": "default_beam",
+          "name": "Default Attack beam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "BEAM",
+          "instruction": "Delayed beam forward; sidestep.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "die_beam",
+          "name": "Die Beam",
+          "voice": "DIE!",
+          "kind": "oneshot",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "DIE BEAM - MOVE NOW",
+          "instruction": "(probable match) BeamBlast fired right after TeleportToCentre at each phase change; per-element beams Physical/Cold/Fire/Lightning 1-3 not yet seen.",
+          "uber": "Tracks player in all phases, full-width beams.",
+          "measured": false,
+          "skillIdHint": "AtlasExileOrionSpammableBeamBlast*"
+        },
+        {
+          "key": "corridor_blast",
+          "name": "Corridor Blast",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "CORRIDOR - run through Sirus",
+          "instruction": "Walls form a corridor, slow projectiles come one by one. Interrupt by moving through Sirus; dodge projectiles back-and-forth.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "meteor_maze",
+          "name": "Meteor Maze",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "ESCAPE RINGS",
+          "instruction": "Ring maze traps you; escape each layer via the exit marked by flares before the meteor collapses it (up to 3 layers).",
+          "uber": "Much shorter delay.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "spinning_beams",
+          "name": "Spinning Beams",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "SPINNING CORE",
+          "instruction": "4 illusions blast area to spawn core; real Sirus flashes blue. Core fires rotating beams (Corruption of the Awakener stacks); leaves a permanent degen patch. Beams can be jumped.",
+          "uber": "6 beams in final phase.",
+          "measured": false,
+          "skillIdHint": "AtlasExileOrionBeamBomb"
+        },
+        {
+          "key": "multi_clone",
+          "name": "Multi Clone + Multi Clone Die Beam",
+          "voice": "Feel the thrill of THE VOID! / You will long for NONEXISTENCE. / Meaning is... AN ILLUSION.",
+          "kind": "oneshot",
+          "phases": [
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "12 CLONES - beam from original spot",
+          "instruction": "Sirus dashes, summons 12 clones, fires 3 lightning beams from the dash location mid-voice-line.",
+          "uber": "Beam tracks player in final phase.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "meteor_strike",
+          "name": "Meteor Strike",
+          "voice": "Rain of stars!",
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "METEORS",
+          "instruction": "Meteors with ground flare delay (internal id MeteorRectangle - probable match, verify).",
+          "measured": false,
+          "skillIdHint": "AtlasExilesOrionMeteorRectangle",
+          "cooldownSec": 22.26,
+          "uberCooldownSec": 0
+        },
+        {
+          "key": "beam_sweep",
+          "name": "Beam Sweep",
+          "voice": "Be utterly annihilated! / Creation itself!",
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "BEAM SWEEP",
+          "instruction": "Two beams converge at centre with big explosion if you are not in the safe zone.",
+          "measured": true,
+          "skillIdHint": "AtlasOrionBeamSweep",
+          "cooldownSec": 22.25,
+          "uberCooldownSec": 0
+        },
+        {
+          "key": "meteor_geysers",
+          "name": "Meteor Geysers / Projection Meteors",
+          "voice": "Fury of the cosmos! / You are nothing! / Why resist!",
+          "kind": "spawn",
+          "phases": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "callout": "GEYSERS",
+          "instruction": "Geysers leave Desolation of the Awakener ground (no recovery, -10% max fire/light/chaos res).",
+          "uber": "Desolation persists in final phase.",
+          "measured": true,
+          "skillIdHint": "AtlasExilesOrionGeyserCascade",
+          "cooldownSec": 22.25,
+          "uberCooldownSec": 0
+        },
+        {
+          "key": "carpet",
+          "name": "Carpet (projection)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "callout": "CARPET WAVE",
+          "instruction": "Projection casts a carpet wave of volatile projectiles (internal GeometryTriggerAtlasExileOrionCarpet), every ~21s.",
+          "cooldownSec": 20.8,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "GeometryTriggerAtlasExileOrionCarpet",
+          "uberCooldownSec": 0
+        },
+        {
+          "key": "phase_teleport",
+          "name": "Teleport to centre (phase start)",
+          "voice": null,
+          "kind": "phase",
+          "phases": [
+            "throne"
+          ],
+          "callout": "SIRUS COMES - phase starts",
+          "instruction": "Sirus teleports to the centre (AtlasOrionTeleportToCentre) and becomes attackable; seen at 55s / ~110s / 165s. Small projection is created at the same time.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "AtlasOrionTeleportToCentre"
+        },
+        {
+          "key": "meteor_arena",
+          "name": "Meteor Arena (Daemon) - FINAL RETURN",
+          "voice": null,
+          "kind": "phase",
+          "phases": [
+            "throne"
+          ],
+          "callout": "SIRUS RETURNS IN 4s - FINAL PHASE",
+          "instruction": "Uber: after the 25% storm the ApparitionDaemon casts Meteor Arena; Sirus returns exactly 3.9s later (measured 4/4) with 75% life and Beam Blast Final. Be ready to burst him.",
+          "cooldownSec": null,
+          "castSec": 3.9,
+          "measured": true,
+          "skillIdHint": "AtlasExilesOrionMeteorArena"
+        },
+        {
+          "key": "beam_blast_final",
+          "name": "Spammable Beam Blast (Final, uber)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p4"
+          ],
+          "callout": "FINAL BEAM BLAST",
+          "instruction": "Uber: Sirus returns at 75% life and instantly fires the Final beam blast; he dies in ~3.4s with strong DPS.",
+          "measured": true,
+          "skillIdHint": "AtlasExileOrionSpammableBeamBlastUberFinal"
+        },
+        {
+          "key": "beam_blast",
+          "name": "Spammable Beam Blast (uber)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "callout": "BEAM BLAST",
+          "instruction": "Uber: fired ~1s after every teleport-to-centre while the boss is attackable (~3s window at your DPS).",
+          "measured": true,
+          "skillIdHint": "AtlasExileOrionSpammableBeamBlastUber"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 75,
+          "what": "Deatomization Storm + throne phase 1",
+          "callout": "STORM @75%",
+          "measured": true
+        },
+        {
+          "hp": 50,
+          "what": "Storm + throne phase 2",
+          "callout": "STORM @50%",
+          "measured": true
+        },
+        {
+          "hp": 25,
+          "what": "Storm + throne phase 3 -> final phase",
+          "callout": "STORM @25%",
+          "measured": true
+        }
+      ],
+      "hpTriggerNote": [],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": {
+          "date": "2026-11-25",
+          "areaLevel": 85,
+          "runs": 12,
+          "bossEntities": "Same set as normal (AtlasExile5, Apparition, ApparitionDetached, Throne) + ApparitionDaemon for the final return. NO clones / 4-Sirus phase seen (all runs ended in the 3 storms or the final).",
+          "bossHpCarryOver": "Boss life persists between your deaths (runs resumed at 75/50/25%), the intro (Sirus talks, 'no_players_in_range_immunity') is skipped when you re-enter.",
+          "introSec": "53.6 - 65.4 (4 fresh runs); 27-34s when resumed",
+          "attackableWindowSec": "~3 (limited by DPS: 25% life in ~3s)",
+          "stormWindowsSec": {
+            "75": [
+              26.1,
+              45.4,
+              66.8
+            ],
+            "50": [
+              32.2,
+              21.6,
+              34.4
+            ],
+            "25": [
+              27.4,
+              34.1,
+              56.6,
+              ">76 (no return, died)"
+            ]
+          },
+          "stormWindowNote": "Immune window length is NOT fixed (21-77s). The projection casts one random skill (Carpet / BeamSweep / GeyserCascade / MeteorRectangle) every ~2-8s; cooldown bars are meaningless in uber.",
+          "finalReturn": "ApparitionDaemon MeteorArena -> +1.9s MeteorArenaInternalUberSingle -> +3.9s Sirus returns attackable with 75% life + SpammableBeamBlastUberFinal; killed 3.3-3.5s later (also TeleportOrion at the end).",
+          "teleportAtStormEnd": "AtlasOrionTeleportToCentre + AtlasExileOrionSpammableBeamBlastUber ~1s later, small projection (Detached) spawns with SummonDeathZone",
+          "uberSkillIds": [
+            "AtlasExileOrionSpammableBeamBlastUber",
+            "AtlasExileOrionSpammableBeamBlastUberFinal",
+            "AtlasExilesOrionMeteorArenaInternalUberSingle",
+            "AtlasOrionBeamSweepNoFinalExplosionShortUber",
+            "EmptyActionSpellOrionMultiBeam2",
+            "TeleportOrion"
+          ],
+          "deaths": "Every long run ended with the player dying in the storm window (apparition spam), none from the boss when attackable.",
+          "cleanKill": {
+            "run": "sirus_UBER_20261125_204838 (175.5s)",
+            "stormWindowsSec": {
+              "75": [
+                56.6,
+                87.1,
+                30.5
+              ],
+              "50": [
+                90.1,
+                124.1,
+                34.0
+              ],
+              "25": [
+                126.5,
+                156.3,
+                29.8
+              ]
+            },
+            "teleportGapSec": [
+              34.1,
+              36.9
+            ],
+            "daemonToReturnSec": 4.0,
+            "finalKillSec": 3.6,
+            "note": "Clean run: storm windows ~30-34s (earlier runs 21-67s), no clones seen again."
+          }
+        },
+        "timeline_sec_from_area_enter": {
+          "projection_first_cast": 43.3,
+          "teleport_to_centre_then_attackable": 55.0,
+          "reached_75pct_untargetable": 56.7,
+          "attackable_again_75": 83.0,
+          "reached_50pct": 84.4,
+          "attackable_again_50": 164.8,
+          "reached_25pct": 166.3,
+          "meteor_arena_daemon": 190.9,
+          "final_phase_attackable": 194.7,
+          "beam_bomb_at_15pct": 198.8,
+          "dead": 201.4
+        },
+        "attackableWindowsSec": [
+          [
+            55.0,
+            56.7
+          ],
+          [
+            83.0,
+            84.4
+          ],
+          [
+            164.8,
+            166.3
+          ],
+          [
+            194.7,
+            201.4
+          ]
+        ],
+        "thresholdsConfirmed": "Sirus becomes untargetable exactly at 75 / 50 / 25 % (storm + throne phase). Final phase bar shows 75->0.",
+        "projectionRotationSec": {
+          "GeyserCascade": 22.25,
+          "BeamSweep": 22.25,
+          "MeteorRectangle": 22.26,
+          "Carpet": 20.8
+        },
+        "notes": [
+          "Boss entity set: AtlasExile5 (real Sirus), AtlasExile5Apparition (chair projection), AtlasExile5ApparitionDetached (small projection, appears at each phase change), AtlasExile5Throne, ApparitionDaemon (final phase meteor arena).",
+          "Boss buff 'no_players_in_range_immunity' seen: Sirus is immune when no player is near (throne phase ends when you come close).",
+          "Danger zone objects: Monsters/InvisibleFire/InvisibleFireOrionDeathZoneStationary (13 spawned, avg life 12s, max 83s) - likely Deatomization storm zones.",
+          "Killed too fast: Die Beam variants, Corridor Blast, Circle Maze, Clone Beam and the 4-Sirus phase were NOT seen -> repeat with a longer fight."
+        ]
+      },
+      "dangerPaths": [
+        "InvisibleFire/InvisibleFireOrionDeathZoneStationary"
+      ],
+      "wikiNote": "Wiki: in the 4-Sirus phase (Spinning Beams) the REAL Sirus flashes blue briefly before he fires the beams; Multi Clone hides Sirus among 12 clones and the Multi Clone Die Beam is fired from the dash location. Not seen in our recordings.",
+      "introSec": 55.0,
+      "introNote": "Sirus becomes attackable ~55s after he is seen (he teleports to the centre first); depends on you being near him.",
+      "stages": [
+        {
+          "name": "Phase 1 (100-75%)",
+          "start": null
+        },
+        {
+          "name": "Storm 1: Sirus on the throne",
+          "hint": "untargetable ~36s (uber 26-67s). Projection spams random skills - keep moving; do NOT wait for a timer",
+          "start": {
+            "entity": "AtlasExile5",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Phase 2 (75-50%)",
+          "hint": "Meteor Maze / clones appear",
+          "start": {
+            "entity": "AtlasExile5",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Storm 2",
+          "start": {
+            "entity": "AtlasExile5",
+            "event": "immune",
+            "count": 2
+          },
+          "hint": "~30s (uber). Watch the geysers/meteor rectangles, Sirus returns at the arena centre"
+        },
+        {
+          "name": "Phase 3 (50-25%)",
+          "start": {
+            "entity": "AtlasExile5",
+            "event": "attackable",
+            "count": 3
+          }
+        },
+        {
+          "name": "Storm 3",
+          "start": {
+            "entity": "AtlasExile5",
+            "event": "immune",
+            "count": 3
+          },
+          "hint": "~35s (uber). Daemon Meteor Arena = Sirus back in 4.0s, kill him in ~3.5s"
+        },
+        {
+          "name": "FINAL PHASE (<25%)",
+          "hint": "uber: Sirus returns with 75% life + Beam Blast Final, dies in ~3.5s",
+          "start": {
+            "entity": "AtlasExile5",
+            "event": "attackable",
+            "count": 4
+          }
+        }
+      ],
+      "uberNote": "Uber: Sirus returns after an unpredictable immune window (21-77s); after the 25% storm watch for the Daemon Meteor Arena cue = 4s warning.",
+      "introUberSec": 53.0,
+      "immuneWindows": [
+        {
+          "hp": 75,
+          "sec": 26.0,
+          "uberSec": 36.0,
+          "what": "Storm 1 (uber median 36s, range 26-67)"
+        },
+        {
+          "hp": 50,
+          "sec": 80.0,
+          "uberSec": 30.0,
+          "what": "Storm 2 (uber median 30s, range 22-34)"
+        },
+        {
+          "hp": 25,
+          "sec": 26.0,
+          "uberSec": 35.0,
+          "what": "Storm 3 (uber median 35s, range 27-57)"
+        }
+      ]
+    },
+    {
+      "id": "shaper",
+      "name": "The Shaper",
+      "arena": "The Shaper's Realm",
+      "areaIds": [
+        "MapWorldsShapersRealm",
+        "MapAtlasShapersRealm"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "Key to the Crucible (4 Shaper Guardian fragments) / (uber) Uber Shaper fragments",
+      "bossPathHints": [
+        "AtlasBosses/TheShaperBoss"
+      ],
+      "extraEntityHints": [
+        "Volatile Anomalies (grey balls)",
+        "Vortex ground",
+        "Monster portal"
+      ],
+      "notes": "Fight is preceded by 4 Guardian side bosses in the nexus (Hydra/Chimera/Phoenix/Minotaur). Shaper has 3 phases with a passage between phases 1-2 and 2-3.",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Phase 1",
+          "enter": "start",
+          "exit": "banish + passage"
+        },
+        {
+          "id": "p2",
+          "name": "Phase 2",
+          "enter": "after passage",
+          "exit": "banish + passage"
+        },
+        {
+          "id": "p3",
+          "name": "Phase 3",
+          "enter": "after passage",
+          "exit": "death"
+        }
+      ],
+      "skills": [
+        {
+          "key": "shaper_beam",
+          "name": "Shaper Beam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "callout": "BEAM - dash out",
+          "instruction": "Charge up, then a fixed (non-tracking) 3s beam. Dash/run out of the area.",
+          "measured": true,
+          "skillIdHint": "AtlasBossCelestialBeam"
+        },
+        {
+          "key": "shaper_balls",
+          "name": "Projectiles / Balls",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "callout": "COLD BALLS",
+          "instruction": "3 accelerating golden cold orbs, penetrate 25% cold res.",
+          "measured": true,
+          "skillIdHint": "AtlasBossAcceleratingProjectiles"
+        },
+        {
+          "key": "teleport_slam",
+          "name": "Teleport Slam",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "callout": "SLAM - dodge when he appears",
+          "instruction": "Vanishes, reappears on you with purple circle then slams (300% dmg).",
+          "measured": true,
+          "skillIdHint": "AtlasBossFlickerSlam"
+        },
+        {
+          "key": "volatile_anomalies",
+          "name": "Volatile Anomalies / Vortex",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "callout": "KITE BALLS TO EDGE",
+          "instruction": "Grey balls seek you; on touch create a 25s cold vortex. Pull them to the arena edges.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "monster_portal",
+          "name": "Monster Portal",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p2"
+          ],
+          "callout": "ADDS PORTAL",
+          "instruction": "Shaper channels a monster portal (details to be measured).",
+          "measured": false,
+          "skillIdHint": "AtlasBossPortalWarp"
+        },
+        {
+          "key": "bullet_hell",
+          "name": "Bullet Hell",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p2",
+            "p3"
+          ],
+          "callout": "BULLET HELL - get into Zana bubble",
+          "instruction": "Starts right at the beginning of phase 2 (measured). Stand in Zana's red bubble.",
+          "measured": true,
+          "skillIdHint": "AtlasBulletHell*"
+        },
+        {
+          "key": "retreat",
+          "name": "Retreat (banish to passage)",
+          "voice": null,
+          "kind": "phase",
+          "phases": [
+            "p1",
+            "p2"
+          ],
+          "callout": "PASSAGE IN 3s",
+          "instruction": "Shaper retreats; ~3.4s later the player is teleported to the passage (AtlasBossTeleportPlayer).",
+          "castSec": 3.4,
+          "measured": true,
+          "skillIdHint": "AtlasBossRetreat"
+        },
+        {
+          "key": "teleport_player",
+          "name": "Teleport player to passage",
+          "voice": null,
+          "kind": "phase",
+          "phases": [
+            "p1",
+            "p2"
+          ],
+          "callout": "PASSAGE",
+          "instruction": "Phase ends. Passage lasted 49-59s in the measured runs.",
+          "castSec": 54,
+          "measured": true,
+          "skillIdHint": "AtlasBossTeleportPlayer"
+        },
+        {
+          "key": "shadow_fragment",
+          "name": "Shadow clone fragment (phase 3)",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p3"
+          ],
+          "callout": "CLONE BEAM",
+          "instruction": "ShaperSummonFragment spawns TheShaperBossBeamOnly which fires AtlasBossCelestialBeamFragment (a beam) and disappears after ~5s.",
+          "castSec": 5,
+          "measured": true,
+          "skillIdHint": "ShaperSummonFragment"
+        }
+      ],
+      "todo": "Wiki text was truncated for phase-specific skills (Shadow Clone, Bullet Hell, Monster Portal timing) - Recorder must capture.",
+      "hpTriggers": [
+        {
+          "hp": 50,
+          "what": "Retreat + passage 1 (phase 1 -> 2)",
+          "callout": "PASSAGE SOON",
+          "measured": true
+        },
+        {
+          "hp": 30,
+          "what": "Retreat + passage 2 (phase 2 -> 3), measured 28-34%",
+          "callout": "PASSAGE SOON",
+          "measured": true
+        }
+      ],
+      "hpTriggerNote": [],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": false,
+        "recordings": [
+          "shaper_20261125_153257 (phase 1 -> phase 2)",
+          "shaper_20261125_153617 (phase 2 end -> phase 3 -> death)"
+        ],
+        "runA_sec": {
+          "shaper_attackable": 81.0,
+          "retreat_at_50pct": 86.5,
+          "teleport_player_to_passage": 89.9,
+          "untargetable_passage": 90.5,
+          "attackable_phase2_hp68": 139.1,
+          "bullet_hell_phase2_start": 139.1,
+          "portal_warp": 153.8,
+          "flicker_slam": 174.6
+        },
+        "runB_sec": {
+          "start_hp": 83.7,
+          "retreat_at_hp28": 9.4,
+          "teleport_player": 12.7,
+          "untargetable_passage": 13.3,
+          "attackable_phase3_hp53": 72.2,
+          "summon_fragment_clone": 76.2,
+          "fragment_beam": 76.9,
+          "fragment_clone_gone": 81.9,
+          "accelerating_projectiles": 80.5,
+          "bullet_hell": 81.9,
+          "portal_warp": 92.6,
+          "dead": 114.2
+        },
+        "passageWindowSec": [
+          48.6,
+          58.9
+        ],
+        "notes": [
+          "Passage between phases is the SAME area instance (no 'Area changed'); Shaper is untargetable meanwhile. Window measured 48.6s / 58.9s (depends on how fast the player clears the passage).",
+          "Retreat -> TeleportPlayer is ~3.4s both times (reliable warning that the passage starts).",
+          "Phase transitions measured at hp 50% (phase1->2) and ~28-34% (phase2->3), not 25%.",
+          "Phase 2 starts with Bullet Hell immediately (hp 68 after healing); phase 3 starts with Shadow fragment clone (ShaperSummonFragment) then clone fires a beam (~5s lifetime).",
+          "Skill order (observed): AcceleratingProjectiles -> {CelestialBeam | FlickerSlam | BulletHell}; CelestialBeam -> {Retreat | PortalWarp | AcceleratingProjectiles}; Retreat -> TeleportPlayer; BulletHell -> {CelestialBeam | PortalWarp}. Gaps between repeats are NOT fixed (beam 17-67s) - skill choice looks random, not on a timer.",
+          "Candidate floor objects: MiscellaneousObjects/TeleportMarkerClientInstance (40 spawns avg 4.2s life in run A) = probably the Teleport Slam marker; Monsters/incaminion/FragmentPoisonCloud (~0.5s) = clone/fragment effect. Vortex objects not identified yet."
+        ]
+      },
+      "immuneWindows": [
+        {
+          "hp": 50,
+          "sec": 54.0,
+          "what": "passage 1 (49-59s)"
+        },
+        {
+          "hp": 30,
+          "sec": 54.0,
+          "what": "passage 2"
+        }
+      ],
+      "introSec": 14.1,
+      "stages": [
+        {
+          "name": "Phase 1",
+          "start": null
+        },
+        {
+          "name": "Passage 1",
+          "hint": "Retreat -> teleported to the passage",
+          "start": {
+            "entity": "TheShaperBoss",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Phase 2",
+          "hint": "starts with Bullet Hell",
+          "start": {
+            "entity": "TheShaperBoss",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Passage 2",
+          "start": {
+            "entity": "TheShaperBoss",
+            "event": "immune",
+            "count": 2
+          }
+        },
+        {
+          "name": "Phase 3",
+          "hint": "shadow clone fragment + beams",
+          "start": {
+            "entity": "TheShaperBoss",
+            "event": "attackable",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "elder",
+      "name": "The Elder",
+      "arena": "Absence of Value and Meaning",
+      "areaIds": [
+        "MapWorldsElderArena"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "Key to Decay (4 Elder Guardian fragments)",
+      "bossPathHints": [
+        "AtlasBosses/TheElder/TheElder"
+      ],
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Phase 1",
+          "enter": "start",
+          "exit": "hp threshold"
+        },
+        {
+          "id": "p2",
+          "name": "Phase 2 (Shaper helps / adds)",
+          "enter": "hp threshold",
+          "exit": "hp threshold"
+        },
+        {
+          "id": "p3",
+          "name": "Phase 3",
+          "enter": "hp threshold",
+          "exit": "death"
+        }
+      ],
+      "skills": [
+        {
+          "key": "ice_spears",
+          "name": "Ice Spears 1/2/3",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p3"
+          ],
+          "callout": "ICE SPEARS",
+          "instruction": "Pairs / 4 at once / charged 5+ cold projectiles.",
+          "measured": false,
+          "skillIdHint": "ElderProjectileSpellcast2"
+        },
+        {
+          "key": "siphon",
+          "name": "Siphon / Super Siphon",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "SIPHON CONE",
+          "instruction": "Dives and re-emerges with 180deg cone: 60% less action speed + drain. Stay out. Super Siphon: frozen in place until Shaper slams Elder.",
+          "measured": false,
+          "skillIdHint": "ElderSiphon"
+        },
+        {
+          "key": "tentacle_slam",
+          "name": "Tentacle Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p3"
+          ],
+          "callout": "TENTACLES",
+          "instruction": "Tentacles around player slam the ground.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "expanding_nova",
+          "name": "Expanding Nova / Ring of Death",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p1",
+            "p3"
+          ],
+          "callout": "STAND INSIDE RING",
+          "instruction": "Ring grows; explodes massively outside the inner ring. Only true one-shot.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "rising_slam",
+          "name": "Rising Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "RISING SLAM",
+          "instruction": "Spin with ring of cold projectiles, teleport away, then slam at your position.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "multi_nova",
+          "name": "Multi Expanding Nova",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p3"
+          ],
+          "callout": "STAND IN INNER RING OF ANY NOVA",
+          "instruction": "Multiple novas; be inside any inner ring.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "pulse_nova",
+          "name": "Pulse Nova",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p3"
+          ],
+          "callout": "PULSE",
+          "instruction": "Powerful pulse.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "zana_bubble",
+          "name": "Zana's Bubble (death shockwave)",
+          "voice": null,
+          "kind": "soak",
+          "phases": [
+            "p3"
+          ],
+          "callout": "RUN INTO ZANA BUBBLE (bottom-right)",
+          "instruction": "After kill, final shockwave: run into Zana's bubble at lower-right of the arena or die. MEASURED: bubble entity (ZanaElder) appears at grid ~(253,203) the moment Unstable Elder hits 0 hp.",
+          "measured": true,
+          "skillIdHint": null,
+          "soakEntityHint": "AtlasBosses/ZanaElder"
+        },
+        {
+          "key": "null_portals",
+          "name": "Null Portals (captured phase)",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p2"
+          ],
+          "callout": "PROTECT SHAPER - kill propagators",
+          "instruction": "Portals Glyph1..4 (one per restraint stage) spawn minions in waves every ~5.5s; minion summon skill 'TentaclePortalSummonElderMinionLarge' roughly every 12s. Each stage lasts ~18-20s (measured).",
+          "cooldownSec": 5.5,
+          "castSec": 19,
+          "measured": true,
+          "skillIdHint": "*TentaclePortalSummonElderMinion*"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 25,
+          "what": "Captured phase: protect Shaper through 4 restraints (35s each) (measured: Elder untargetable at 25%)",
+          "callout": "PROTECT SHAPER",
+          "measured": true
+        }
+      ],
+      "hpTriggerNote": [],
+      "soakPaths": [
+        "AtlasBosses/ZanaElder"
+      ],
+      "allyPaths": [
+        "AtlasBosses/TheShaperBossElderEncounter"
+      ],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 83,
+        "uber": false,
+        "arenaCenterGrid": [
+          253,
+          253
+        ],
+        "timeline_sec_from_area_enter": {
+          "elder_spawn": 3.5,
+          "elder_attackable": 5.3,
+          "elder_first_skill_ProjectileSpellcast2": 5.4,
+          "elder_siphon_at_67pct": 7.4,
+          "elder_25pct_becomes_untargetable(captured phase)": 13.4,
+          "friendly_shaper_appears": 17.4,
+          "null_portal_stage_1_glyph1": 20.1,
+          "stage_2_glyph2": 39.0,
+          "stage_3_glyph3": 59.3,
+          "stage_4_glyph4": 79.8,
+          "unstable_elder_spawn_attackable": 97.6,
+          "unstable_elder_hp0": 99.0,
+          "zana_bubble_entity_spawn": 99.1,
+          "unstable_elder_gone": 103.1
+        },
+        "restraintStageSec": [
+          18.9,
+          20.3,
+          20.5,
+          17.8
+        ],
+        "nullPortalWaveEverySec": 5.5,
+        "zanaBubble": {
+          "entity": "Metadata/Monsters/AtlasBosses/ZanaElder",
+          "posGrid": [
+            253,
+            203
+          ],
+          "buffs": [
+            "zana_immune_buff",
+            "zana_dont_hurt_me"
+          ]
+        },
+        "note": "Wiki says 35s per restraint; measured ~18-20s at lvl 83 normal. Phase 1 lasted only ~10s (burst), so Elder skills other than ProjectileSpellcast2/Siphon were not seen."
+      },
+      "immuneWindows": [
+        {
+          "hp": 25,
+          "sec": 84.0,
+          "what": "captured phase until the unstable phase (13.4 -> 97.6s)"
+        }
+      ],
+      "stages": [
+        {
+          "name": "Phase 1: Elder",
+          "start": null
+        },
+        {
+          "name": "Captured phase: protect the Shaper",
+          "hint": "Elder untargetable at 25%, null portals, ~4 restraints",
+          "start": {
+            "entity": "TheElder",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Unstable phase: kill the Elder",
+          "hint": "after all restraints",
+          "start": {
+            "spawn": "TheElderUnstable"
+          }
+        },
+        {
+          "name": "FINAL: run into Zana's bubble",
+          "hint": "when the Elder hits 0%",
+          "start": {
+            "spawn": "ZanaElder"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uber_elder",
+      "name": "Uber Elder (Shaper + Elder)",
+      "arena": "Shaper's Realm (staging) -> Absence of Value and Meaning",
+      "areaIds": [
+        "MapWorldsElderArenaUber",
+        "MapWorldsElderArena"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "Maddening Object (Knowledge, Shape, Terror, Emptiness)",
+      "bossPathHints": [
+        "AtlasBosses/TheElder/TheElder",
+        "AtlasBosses/TheShaperBossUberElder"
+      ],
+      "notes": "Same arena as Elder. Invulnerability alternates Elder->Shaper every 25%. Elder cannot be killed (death cutscene at 0%). Volatile Anomalies / Madness Propagators alternate every 20s and create PERMANENT degen pools.",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "0-25% (one boss invulnerable)",
+          "enter": "start",
+          "exit": "25%"
+        },
+        {
+          "id": "i25",
+          "name": "Elder null portals (25% & 75%)",
+          "enter": "25/75%",
+          "exit": "portals handled"
+        },
+        {
+          "id": "i50",
+          "name": "Shaper monster portal (50%)",
+          "enter": "50%",
+          "exit": "portal handled"
+        }
+      ],
+      "skills": [
+        {
+          "key": "anomaly_vs_propagator",
+          "name": "Volatile Anomalies <-> Madness Propagators",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1"
+          ],
+          "callout": "KITE ANOMALY TO EDGE / KILL PROPAGATOR",
+          "instruction": "Alternates every 20s. Anomalies cannot be hit - walk through them at a safe edge. Propagators must be killed before they make permanent eldritch decay.",
+          "cooldownSec": 20,
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "elder_skills",
+          "name": "Elder skills (see Elder)",
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "instruction": "Ring of Death etc. - no Super Siphon in uber.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "shaper_skills",
+          "name": "Shaper skills (see Shaper)",
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "instruction": "Beam + balls; no Shadow Clone / Bullet Hell in uber.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "u_ice1",
+          "name": "Elder: Ice Spears (1)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "ICE SPEARS",
+          "instruction": "",
+          "cooldownSec": 6.7,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderProjectileSpellcast1"
+        },
+        {
+          "key": "u_ice2",
+          "name": "Elder: Ice Spears (2)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "ICE SPEARS",
+          "instruction": "",
+          "cooldownSec": 10.3,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderProjectileSpellcast2"
+        },
+        {
+          "key": "u_ice3",
+          "name": "Elder: Ice Spears (charged)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "ICE SPEARS+",
+          "instruction": "",
+          "cooldownSec": 8.9,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderProjectileSpellcast3456"
+        },
+        {
+          "key": "u_ice7",
+          "name": "Elder: Spellcast 7 burst",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "SPEARS BURST",
+          "instruction": "",
+          "cooldownSec": 3.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderProjectileSpellcast7"
+        },
+        {
+          "key": "u_nova",
+          "name": "Elder: Expanding Nova / Ring of Death",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p1"
+          ],
+          "callout": "STAND IN INNER RING",
+          "instruction": "~45s between novas (2 pairs seen); stay inside the inner ring.",
+          "cooldownSec": 45.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderExpandingNova"
+        },
+        {
+          "key": "u_doom",
+          "name": "Elder: Doom Projectile",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "DOOM PROJECTILE",
+          "instruction": "",
+          "cooldownSec": 24.3,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderDoomProjectile1"
+        },
+        {
+          "key": "u_siphon",
+          "name": "Elder: Siphon (uber)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "SIPHON CONE",
+          "instruction": "",
+          "cooldownSec": 35.1,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderSiphonUber"
+        },
+        {
+          "key": "u_tentacles",
+          "name": "Elder: Slamming Tentacles",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "TENTACLES",
+          "instruction": "",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ElderSlammingTentacles"
+        },
+        {
+          "key": "u_sh_proj",
+          "name": "Shaper: Accelerating Projectiles",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "COLD BALLS",
+          "instruction": "",
+          "cooldownSec": 11.5,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "AtlasBossAcceleratingProjectiles"
+        },
+        {
+          "key": "u_sh_beam",
+          "name": "Shaper: Celestial Beam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "SHAPER BEAM",
+          "instruction": "",
+          "cooldownSec": 14.3,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "AtlasBossCelestialBeam"
+        },
+        {
+          "key": "u_sh_tp",
+          "name": "Shaper: Teleport (uber)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "SHAPER TELEPORT",
+          "instruction": "",
+          "cooldownSec": 25.1,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "TeleportShaperUber"
+        },
+        {
+          "key": "u_sh_slam",
+          "name": "Shaper: Flicker Slam",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p1"
+          ],
+          "callout": "TELEPORT SLAM",
+          "instruction": "",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "AtlasBossFlickerSlam"
+        },
+        {
+          "key": "u_sh_warp",
+          "name": "Shaper: Portal Warp",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1"
+          ],
+          "callout": "SHAPER PORTAL",
+          "instruction": "",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "AtlasBossPortalWarp"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 75,
+          "what": "Elder hidden: null portals ~30s; Shaper stays up",
+          "callout": "NULL PORTALS",
+          "measured": true
+        },
+        {
+          "hp": 50,
+          "what": "Shaper then Elder vulnerable in 0.6-1.6s windows",
+          "callout": "HIT NOW (50%)",
+          "measured": true
+        },
+        {
+          "hp": 25,
+          "what": "Elder hidden (portals) ~30s; Shaper 25->0 then Elder",
+          "callout": "FINAL GATE",
+          "measured": true
+        }
+      ],
+      "hpTriggerNote": [],
+      "uberAreaIds": [
+        "MapWorldsElderArenaUber"
+      ],
+      "detectionNote": "Observed 2026-11-25: Uber Elder runs in area MapWorldsElderArenaUber (area level 84, not 85) for the whole fight; area-level rule alone does not flag it as uber, so the area id is used.",
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaId": "MapWorldsElderArenaUber",
+        "areaLevel": 84,
+        "uber": true,
+        "recordings": [
+          "uber_elder_20261125_161656 (97s)",
+          "..._161835 (51s)",
+          "..._162135 (47s)",
+          "..._162224 (101s)",
+          "..._162435 (132s, full fight)"
+        ],
+        "bugFixed": "Plugin line/arrow went only to the Shaper: the real immunity buffs were unknown. Now InvulnBuffs contain uber_elder_immune_buff, uber_shaper_immune_buff, shaper_immune (+ hidden_monster) and lines are drawn to ALL attackable bosses.",
+        "immunityBuffs": {
+          "Elder": [
+            "uber_elder_immune_buff",
+            "hidden_monster (portal intermission)"
+          ],
+          "Shaper": [
+            "uber_shaper_immune_buff",
+            "shaper_immune (extra, 47.9-74.9s in the long run)"
+          ]
+        },
+        "sharedHp": "Elder and Shaper each have an hp bar; bars drop together 100->75, then Shaper 75->50 followed by Elder 75->50, both 50->25, then Shaper 25->0 and finally Elder 25->0 (Elder never really dies: cutscene at 0).",
+        "vulnerabilityGates_sec_longRun": {
+          "gate1": "19.1-20.5: Elder vulnerable ~0.8s (100->75)",
+          "elder_hidden_null_portals_75pct": "23.8-45.5 (21.7s) - Shaper still shown targetable but immune until 44.5",
+          "gate2": "44.5-45.1 Shaper vulnerable (75->50), 45.1-46.7 Elder vulnerable (75->50)",
+          "gate3": "75.6-76.3 Shaper vulnerable, 76.3-76.6 Elder vulnerable (50->25); Elder hidden 86.6-108.3 (portals at 25%)",
+          "gate4": "107.4 immunity ends: Shaper 25->0 at ~108.1, Elder 25->0 at ~111.2"
+        },
+        "gateIntervalsSec": [
+          26.0,
+          31.2,
+          31.1
+        ],
+        "windowsAreShort": "Each vulnerability window lasts only ~0.3-1.6s at the measured damage; the line to the currently vulnerable boss will blink on/off quickly.",
+        "skillCadenceSec": {
+          "ElderProjectileSpellcast1": 6.7,
+          "ElderProjectileSpellcast2": 10.3,
+          "ElderProjectileSpellcast3456": 8.9,
+          "ElderProjectileSpellcast7": "3.0 (bursts)",
+          "ElderExpandingNova": 45.0,
+          "ElderDoomProjectile1": 24.3,
+          "ElderSiphonUber": 35.1,
+          "AtlasBossAcceleratingProjectiles": 11.5,
+          "AtlasBossCelestialBeam": 14.3,
+          "TeleportShaperUber": 25.1
+        },
+        "entities": {
+          "nullPortals": "Monsters/TentaclePortal/TentaclePortalUberElder",
+          "volatileAnomalies": "Monsters/Anomaly/AnomalyUberElder (+ AnomalyStandalone) - avoid / pop at a safe edge",
+          "zana": "Monsters/AtlasBosses/ZanaUberElder (3 spawns)",
+          "shaperMinions": "Monsters/Spiders/SpiderThorn*ShaperMinion (adds from the Shaper portal)",
+          "tentacleGround": "Monsters/ElderTentacle/ElderTentacleMinionLargeGroundEffectUber"
+        },
+        "rerun2": {
+          "runs": 6,
+          "best": "uber_elder_UBER_20261125_204318 (84s)",
+          "note": "Same structure as the first run: Shaper attackable ~10-12s after intro (hp falls 100->89->75), Elder window right after (75->50), gates between. Celestial Beam every 11s, Accelerating Projectiles every 11-20s, Expanding Nova every 46s, Projectile Spellcast3456 every ~7-10s.",
+          "windowsSec": {
+            "shaper_75": [
+              32.9,
+              34.2
+            ],
+            "shaper_2": [
+              42.0,
+              42.5
+            ],
+            "elder_1": [
+              42.5,
+              43.7
+            ],
+            "shaper_gate": [
+              71.9,
+              74.3
+            ]
+          }
+        }
+      },
+      "dangerPaths": [
+        "Monsters/Anomaly/AnomalyUberElder",
+        "Monsters/Anomaly/AnomalyStandalone"
+      ],
+      "soakPaths": [
+        "AtlasBosses/ZanaUberElder"
+      ],
+      "allyPaths": [],
+      "immuneWindows": [
+        {
+          "hp": 100,
+          "sec": 15.0,
+          "uberSec": 15.0,
+          "what": "Elder hidden at start"
+        },
+        {
+          "hp": 75,
+          "sec": 22.0,
+          "uberSec": 30.6,
+          "what": "Elder hidden: null portals ~31s"
+        },
+        {
+          "hp": 50,
+          "sec": 22.0,
+          "uberSec": 28.2,
+          "what": "gate 2 ~28s"
+        },
+        {
+          "hp": 25,
+          "sec": 22.0,
+          "uberSec": 31.1,
+          "what": "Elder hidden at 25% ~31s"
+        }
+      ],
+      "introSec": 8.6,
+      "stages": [
+        {
+          "name": "Both bosses 100-75%",
+          "start": null
+        },
+        {
+          "name": "75-50%: Elder hidden (null portals)",
+          "hint": "Shaper first, then Elder, ~30s windows",
+          "start": {
+            "hpBelow": 75
+          }
+        },
+        {
+          "name": "50-25%",
+          "hint": "both swap windows again",
+          "start": {
+            "hpBelow": 50
+          }
+        },
+        {
+          "name": "25-0%: Elder hidden, finish Shaper then Elder",
+          "hint": "last gate ~107s",
+          "start": {
+            "hpBelow": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "cortex",
+      "name": "Venarius - Cortex (and Replica Cortex)",
+      "arena": "Cortex",
+      "areaIds": [
+        "Synthesis_MapBoss"
+      ],
+      "uberAreaLevel": 85,
+      "entryItem": "Cortex map / uber Venarius via Uber fragments (verify)",
+      "bossPathHints": [
+        "SynthesisVenariusBoss",
+        "SynthesisGolemBoss",
+        "SynthesisSoulstealerBoss",
+        "FractalGargantuan",
+        "SyntheteMasterpiece",
+        "FractalTitan",
+        "SyntheteNightmare"
+      ],
+      "notes": "4 synthesised bosses in sequence: Fractal Gargantuan -> Synthete Masterpiece -> (intermission with 4 portals) -> Fractal Titan -> Synthete Nightmare.",
+      "phases": [
+        {
+          "id": "gargantuan",
+          "name": "Fractal Gargantuan",
+          "enter": "start",
+          "exit": "death"
+        },
+        {
+          "id": "masterpiece",
+          "name": "Synthete Masterpiece",
+          "enter": "after Gargantuan",
+          "exit": "death"
+        },
+        {
+          "id": "titan",
+          "name": "Fractal Titan",
+          "enter": "after intermission",
+          "exit": "death"
+        },
+        {
+          "id": "nightmare",
+          "name": "Synthete Nightmare",
+          "enter": "after Titan",
+          "exit": "death"
+        }
+      ],
+      "skills": [
+        {
+          "key": "golem_beam",
+          "name": "Golem Beam",
+          "voice": "Light of Salvation!",
+          "kind": "telegraph",
+          "phases": [
+            "gargantuan",
+            "titan"
+          ],
+          "callout": "LONG LASER",
+          "instruction": "Long laser.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "v_turret_slam",
+          "name": "V Turret Slam",
+          "voice": "Wraeclast needs me!",
+          "kind": "spawn",
+          "phases": [
+            "gargantuan",
+            "titan"
+          ],
+          "callout": "TURRET WALLS",
+          "instruction": "Creates two lines of body-blocking turrets.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "projectile_spin",
+          "name": "Projectile Spin Combo",
+          "voice": "Darkness surrounds us!",
+          "kind": "telegraph",
+          "phases": [
+            "gargantuan",
+            "titan"
+          ],
+          "callout": "SPIN BEAMS",
+          "instruction": "Decelerating projectiles then spinning lasers detonate them.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "unstable_energy",
+          "name": "Unstable Energy Phase",
+          "voice": "Haha! Yes! Feed!",
+          "kind": "soak",
+          "phases": [
+            "titan"
+          ],
+          "callout": "POP ORBS, THEN RUN FROM RINGS",
+          "instruction": "Titan absorbs orbs of Unstable Energy; walk through them to detonate safely. Afterwards rings expand ('Obliterate sin!').",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "beam_barrage",
+          "name": "Beam Barrage",
+          "voice": "Be no more.",
+          "kind": "telegraph",
+          "phases": [
+            "masterpiece",
+            "nightmare"
+          ],
+          "callout": "BEAMS",
+          "instruction": "Several lasers in one direction.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "wormhole_slam",
+          "name": "Wormhole Slam",
+          "voice": "Feel the pull of the void!",
+          "kind": "oneshot",
+          "phases": [
+            "masterpiece",
+            "nightmare"
+          ],
+          "callout": "BLACK ORBS - dash before slam",
+          "instruction": "Black orbs chase you; touch = teleported in front of boss, then cone slam. Dash away just before the slam.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "charged_slam",
+          "name": "Charged Slam",
+          "voice": "Sin surrounds you!",
+          "kind": "telegraph",
+          "phases": [
+            "masterpiece",
+            "nightmare"
+          ],
+          "callout": "SLOW AREA - LEAVE",
+          "instruction": "Slowing area then bubble explosion.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "concentrated_beam",
+          "name": "Concentrated Beam Blast",
+          "voice": "Burn away sin!",
+          "kind": "telegraph",
+          "phases": [
+            "masterpiece",
+            "nightmare"
+          ],
+          "callout": "CROSS BEAMS",
+          "instruction": "4 lasers cross; AoE at the crossing point.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "intermission",
+          "name": "Intermission portals",
+          "voice": "In this, the realm of the past, I am King, and you will bow!",
+          "kind": "phase",
+          "phases": [
+            "masterpiece"
+          ],
+          "callout": "ADDS FROM 4 PORTALS",
+          "instruction": "Weaker synthesised monsters from 4 portals.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "venarius_eradicate",
+          "name": "Venarius: Eradicate (map device)",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "gargantuan",
+            "titan"
+          ],
+          "callout": "VENARIUS EVENT",
+          "instruction": "Starts each ~60s Venarius cycle (Eradicate -> Summon1 -> Summon2 -> MapDeviceSummon).",
+          "cooldownSec": 59.2,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionVenariusMapDeviceEradicate",
+          "uberCooldownSec": 61.0
+        },
+        {
+          "key": "venarius_summon1",
+          "name": "Venarius: Summon 1",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "gargantuan",
+            "titan"
+          ],
+          "callout": "BOSS INCOMING",
+          "instruction": "~6s after Eradicate; first Fractal Golem arrives ~3s later.",
+          "cooldownSec": 58.7,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionVenariusBossSummon1",
+          "uberCooldownSec": 61.0
+        },
+        {
+          "key": "venarius_summon2",
+          "name": "Venarius: Summon 2",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "masterpiece",
+            "nightmare"
+          ],
+          "callout": "BOSS INCOMING",
+          "instruction": "~11s after Summon 1; Synthete boss arrives ~2s later.",
+          "cooldownSec": 58.9,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionVenariusBossSummon2",
+          "uberCooldownSec": 61.0
+        },
+        {
+          "key": "venarius_map_device_summon",
+          "name": "Venarius: Map device summon (adds)",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "masterpiece"
+          ],
+          "callout": "ADDS FROM 4 PORTALS",
+          "instruction": "~9s after Summon 2; intermission adds spawn at the 4 portals.",
+          "cooldownSec": 60.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionVenariusMapDeviceSummon",
+          "uberCooldownSec": 61.0
+        },
+        {
+          "key": "venarius_quicksand",
+          "name": "Venarius: Quicksand",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "gargantuan",
+            "titan"
+          ],
+          "callout": "QUICKSAND",
+          "instruction": "Quicksand2 after first golem spawn, Quicksand4 before Titan. Ground hazard.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisVenariusQuicksand*"
+        },
+        {
+          "key": "venarius_pylon",
+          "name": "Venarius: Guardian Pylon",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "masterpiece",
+            "nightmare"
+          ],
+          "callout": "PYLON",
+          "instruction": "Pylon3 before Masterpiece, Pylon5 before Nightmare.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisGolemSpawnGuardianPylon*"
+        },
+        {
+          "key": "g_whip",
+          "name": "Golem: Whip",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "WHIP",
+          "instruction": null,
+          "cooldownSec": 13.4,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionSynthesisGolemWhip"
+        },
+        {
+          "key": "g_rifle_single",
+          "name": "Golem: Shock Rifle (single)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": 13.5,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisBossShockRifleSingle"
+        },
+        {
+          "key": "g_leap",
+          "name": "Golem: Leap Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "LEAP SLAM",
+          "instruction": null,
+          "cooldownSec": 10.5,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisGolemLeapSlam"
+        },
+        {
+          "key": "g_gun",
+          "name": "Golem: Guardian Gun",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": 17.7,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionSynthesisGuardian4Gun"
+        },
+        {
+          "key": "g_rifle_multi",
+          "name": "Golem: Shock Rifle (multi)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "RIFLE VOLLEY",
+          "instruction": null,
+          "cooldownSec": 23.5,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisBossShockRifleMulti"
+        },
+        {
+          "key": "g_vslam",
+          "name": "Golem: V-Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "V SLAM",
+          "instruction": null,
+          "cooldownSec": 23.5,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionAttackSynthesisGolemVSlam"
+        },
+        {
+          "key": "g_rifle_rot",
+          "name": "Golem: Rotating Shock Rifle",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "ROTATING RIFLE",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisBossShockRifleRotating"
+        },
+        {
+          "key": "g_slam",
+          "name": "Golem: Guardian Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisGuardian4Slam"
+        },
+        {
+          "key": "g_bombs",
+          "name": "Golem2: Summon Buff Bombs",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "BUFF BOMBS",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionSynthesisSummonBuffBombs"
+        },
+        {
+          "key": "s_icespear",
+          "name": "Soulstealer: Ice Spear",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": 6.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisFinalBossIceSpear"
+        },
+        {
+          "key": "s_barrage",
+          "name": "Soulstealer: Mass Beam Barrage",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "BEAM BARRAGE",
+          "instruction": null,
+          "cooldownSec": 12.6,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MassBeamBarrage"
+        },
+        {
+          "key": "s_cbeam",
+          "name": "Soulstealer: Concentrated Beam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "CONCENTRATED BEAM",
+          "instruction": null,
+          "cooldownSec": 11.1,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "ConcentratedBeam"
+        },
+        {
+          "key": "s_donut",
+          "name": "Soulstealer: Expanding Donut",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "DONUT - GET INSIDE/OUTSIDE",
+          "instruction": null,
+          "cooldownSec": 14.7,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "CameraLensExpandingDonut"
+        },
+        {
+          "key": "s_wormhole",
+          "name": "Soulstealer: Volatile Wormhole Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "WORMHOLE SLAM",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "VolatileWormholeSlam"
+        },
+        {
+          "key": "s_trigger",
+          "name": "Soulstealer: Trigger Beam",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": null,
+          "instruction": null,
+          "cooldownSec": 5.25,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SynthesisFinalBossTriggerBeam"
+        },
+        {
+          "key": "s2_blackhole",
+          "name": "Soulstealer2: Teleport Blackhole Projectile",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [],
+          "callout": "BLACKHOLES",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "MultiTeleportBlackholeProjectile"
+        },
+        {
+          "key": "s2_laser",
+          "name": "Soulstealer2: Spinning Ground Laser",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SPINNING LASER",
+          "instruction": null,
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "SpinningGroundLaser"
+        }
+      ],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 83,
+        "uber": {
+          "date": "2026-11-25",
+          "areaLevel": 85,
+          "runs": 6,
+          "structure": "Venarius stays untargetable and summons 4 guardians in sequence: Golem (SynthesisGolemBoss) -> Soulstealer (SynthesisSoulstealerBoss) -> Golem 2 (SynthesisGolemBoss2) -> Soulstealer 2 (SynthesisSoulstealerBoss2, last). Each guardian: spawns hidden, becomes attackable ~3s later; killing the last one kills Venarius (hp 0).",
+          "introSec": "Venarius seen -> Golem attackable: 13.7-15.8s",
+          "venariusCycle70s": "EradicateVenarius 37.2 / 107.5, BossSummon1 +5.2, BossSummon2 +23.9, MapDeviceSummon +36.7; cycle length 70.3s (run with slower kill: 114s - cycle waits for the guardian pair)",
+          "gaps": "Golem1 dead -> Soulstealer1 spawn ~6.3s (attackable +2.6s); Soulstealer1 dead -> Golem2 spawn 41-44s (adds/pylons wave); Golem2 dead -> Soulstealer2 spawn ~5.5s",
+          "venariusFloorSkills": "Quicksand (every 5.5-8.8s while a guardian is alive), GolemSpawnGuardianPylon (every 10.1s vs Golem1, 7.1s vs Golem2) - floor hazards to avoid",
+          "attackableWindow": "stayed attackable until killed (9.3s - 40s depending on your DPS); no hp-triggered phases seen",
+          "notes": [
+            "Max 30 stats at skill gaps in the DB come from slow kills, so they hold for long fights too.",
+            "Adds: SynthesisWalker(Ranged)Spawned, Soulstealer(2/4)Spawned, SynthesisDroneSummoned, VolatileCoreSynthesisGolem (summoned each wave).",
+            "Floor objects seen but not yet classified: DarkPot*, TargetMarker1, TeleportMarkerClientInstance (Soulstealer teleports), MonsterStatueCreatorIndicator."
+          ],
+          "rerun": {
+            "runs": "cortex_UBER_..203711 (117s) and ..205217 (117s), both full kills",
+            "guardianKillSec": "2-5s each",
+            "spawnTimer": "Soulstealer1 dead -> Golem2 spawns 44.1-44.2s later (fixed timer); Venarius skill cycle 60-62s when guardians die fast (70s when slow)",
+            "windows": "Golem spawn->attackable ~3s; Eradicate -> Golem attackable 10.6s"
+          }
+        },
+        "arenaCenterGrid": [
+          482,
+          2162
+        ],
+        "intermissionPortalsGrid": [
+          [
+            501,
+            2131
+          ],
+          [
+            463,
+            2193
+          ],
+          [
+            500,
+            2194
+          ],
+          [
+            463,
+            2131
+          ]
+        ],
+        "timeline_sec_from_area_enter": {
+          "venarius_spawn": 25.4,
+          "gargantuan_spawn": 38.8,
+          "gargantuan_attackable": 41.8,
+          "gargantuan_dead": 42.8,
+          "masterpiece_spawn": 49.5,
+          "masterpiece_attackable": 52.2,
+          "masterpiece_dead": 53.4,
+          "intermission_adds": "63.8-93",
+          "titan_spawn": 97.5,
+          "titan_attackable": 100.5,
+          "titan_dead": 102.1,
+          "nightmare_spawn": 108.4,
+          "nightmare_attackable": 111.1,
+          "nightmare_dead": 112.4,
+          "venarius_dead": 129.4
+        },
+        "note": "Bosses are invulnerable (buff hidden_monster) ~3s after spawning. Fight was very short (high dps): most boss skills seen only once - repeat without one-shotting to measure cooldowns."
+      },
+      "skillIdsSeen": {
+        "SynthesisGolemBoss(2)": [
+          "SynthesisGuardian4Slam"
+        ],
+        "SynthesisSoulstealerBoss": [
+          "SynthesisFinalBossIceSpear"
+        ],
+        "SynthesisSoulstealerBoss2": [
+          "SynthesisFinalBossTriggerBeam"
+        ],
+        "adds": [
+          "SynthesisWalkerMortar",
+          "GeometryTriggerSynthesisSoulstealer3",
+          "SynthesisColdRend",
+          "EmptyActionSynthesisSoulstealerArc",
+          "SynthesisSelfFlameblast",
+          "SynthesisIceSpear",
+          "DashToTarget",
+          "SynthesisSoulstealerProjectileLightning",
+          "EmptyActionSynthesisColdCascade",
+          "SynthesisEnergySlice"
+        ]
+      },
+      "introSec": 16.4,
+      "stages": [
+        {
+          "name": "Fractal Gargantuan (Golem)",
+          "hint": "Venarius summons the guardian; Soulstealer next",
+          "start": null
+        },
+        {
+          "name": "Synthete Masterpiece (Soulstealer)",
+          "hint": "Venarius sends adds + quicksand; Golem 2 in 44s (fixed timer)",
+          "start": {
+            "spawn": "SynthesisSoulstealerBoss@"
+          }
+        },
+        {
+          "name": "Fractal Titan (Golem 2)",
+          "hint": "pylons every 7s; Soulstealer 2 after it",
+          "start": {
+            "spawn": "SynthesisGolemBoss2"
+          }
+        },
+        {
+          "name": "Synthete Nightmare (final)",
+          "hint": "last boss - blackholes, spinning laser",
+          "start": {
+            "spawn": "SynthesisSoulstealerBoss2"
+          }
+        }
+      ],
+      "hintNote": "Hints are the real bosses only. The plain 'Synthesis' hint matched every Synthesis map mob (Walker, Soulstealer 3/4) and spammed lines/HUD before the boss room.",
+      "introUberSec": 15.0
+    },
+    {
+      "id": "neglect",
+      "name": "Incarnation of Neglect",
+      "arena": "Moment of Loneliness",
+      "areaIds": [
+        "MapWorldsMemoryBoss2"
+      ],
+      "uberAreaIds": [
+        "MapWorldsMemoryBoss2_Uber"
+      ],
+      "entryItem": "Echo of Loneliness / (uber) 4x Lonely Fragments",
+      "bossPathHints": [
+        "Neglect",
+        "MemoryBoss2"
+      ],
+      "extraEntityHints": [
+        "Statues (activate by standing in marked circle)",
+        "Rune lasers"
+      ],
+      "phases": [
+        {
+          "id": "main",
+          "name": "Main fight",
+          "enter": "start",
+          "exit": "death"
+        }
+      ],
+      "skills": [
+        {
+          "key": "cold_projectiles",
+          "name": "Cold Projectiles",
+          "voice": "Providence. / Invocate. / Erase.",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "3 ORBS",
+          "instruction": "Three cold orbs forward.",
+          "measured": true,
+          "skillIdHint": "IgnoranceBossAcceleratingProjectiles",
+          "cooldownSec": 6.6
+        },
+        {
+          "key": "cold_beam",
+          "name": "Cold Beam",
+          "voice": "Irrevocable thought. / Intangible pain.",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "BEAM SWEEP",
+          "instruction": "3 or 5 sweeping cold beams.",
+          "measured": true,
+          "skillIdHint": "MDIgnoranceBeam*"
+        },
+        {
+          "key": "rune_lasers",
+          "name": "Summon Rune Lasers",
+          "voice": "Patience is a mercy.",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "RUNE LASERS - hide behind statue",
+          "instruction": "Rune lasers (Brittle/Sap). Deactivated statues block them. Patterns: half sweep, full sweep, cascade.",
+          "uber": "Statues REFRACT lasers unless activated.",
+          "measured": true,
+          "skillIdHint": "EASIgnoranceSpawnLasers"
+        },
+        {
+          "key": "staff_slam",
+          "name": "Staff Slam",
+          "voice": "Intolerance. / Negligence.",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "SLAM",
+          "instruction": "Cold AoE slam.",
+          "measured": false,
+          "skillIdHint": "GSIgnoranceIceNovaSlam"
+        },
+        {
+          "key": "charged_slam",
+          "name": "Charged Slam",
+          "voice": "I am not the End.",
+          "kind": "oneshot",
+          "phases": [
+            "main"
+          ],
+          "callout": "BIG SLAM",
+          "instruction": "Large channelled slam AoE.",
+          "measured": true,
+          "skillIdHint": "EDSIgnoranceBossBigBlast"
+        },
+        {
+          "key": "falling_comets",
+          "name": "Falling Comets",
+          "voice": "You cannot hide from fate.",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "COMETS",
+          "instruction": "Comets on marked areas, Brittle.",
+          "measured": true,
+          "skillIdHint": "GTIgnoranceSkyFall"
+        },
+        {
+          "key": "statues",
+          "name": "Statues",
+          "voice": null,
+          "kind": "soak",
+          "phases": [
+            "main"
+          ],
+          "callout": "ACTIVATE STATUES",
+          "instruction": "Stand in the marked circle to activate; they follow you and melee (Maim). Boss can deactivate them.",
+          "measured": false,
+          "skillIdHint": null,
+          "soakEntityHint": "statue marker circle"
+        },
+        {
+          "key": "dodge",
+          "name": "Dodge roll",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "BOSS DODGES",
+          "instruction": "IgnoranceDodgeFwd/Bwd/Left/Right - the boss repositions itself between attacks.",
+          "measured": true,
+          "skillIdHint": "IgnoranceDodge*"
+        },
+        {
+          "key": "u_skyfall",
+          "name": "Sky Fall (uber)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "SKY FALL - MOVE",
+          "instruction": "Uber only: ground-targeted fall at ~+15s after the boss becomes attackable (25.5s / 22.7s).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "GTIgnoranceSkyFallUber"
+        }
+      ],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": {
+          "date": "2026-11-25",
+          "areaId": "MapWorldsMemoryBoss2_Uber",
+          "areaLevel": 85,
+          "runs": 3,
+          "bossEntity": "IgnoranceBossUBER@85 (statues: IgnoranceStatue_UBER)",
+          "introSec": "seen -> attackable 9.4-10.2s (CTS1BossFightStart cast at +2.1..3.2s)",
+          "fast kills only": "27.8s and 47.1s; no hp phases reached (hp falls straight 100->0 in ~25s; boss shows immune only at hp 34.6 / 0 = death or area exit)",
+          "skillOrderAfterAttackable": "EASIgnoranceSpawnLasers +2.7s, MDIgnoranceBeam2 +0..4s, AcceleratingProjectiles every ~3-10s, Dodge* repositioning (Left/Right/Fwd/Bwd), GTIgnoranceSkyFallUber +15s, GSIgnoranceIceNovaSlam +20s, EDSIgnoranceBossBigBlast +13s",
+          "notes": "Fights too short to measure cooldowns or phases; repeat with a weak skill for long data."
+        },
+        "recordings": [
+          "neglect_20261125_160654 (35s: hp 100 -> 34)",
+          "neglect_20261125_160734 (27s: hp 34 -> 0, resumed instance)"
+        ],
+        "timeline_sec_run1": {
+          "fight_start_skill_CTS1BossFightStart": 3.0,
+          "attackable": 11.4,
+          "accelerating_projectiles": [
+            11.4,
+            19.0,
+            25.6
+          ],
+          "cold_beam_MDIgnoranceBeam": 14.9,
+          "sky_fall_comets": 23.6,
+          "big_blast_charged_slam": 27.6,
+          "spawn_lasers": 32.6
+        },
+        "hpAtCast": {
+          "sky_fall": 69.5,
+          "big_blast": 52.6,
+          "spawn_lasers": 34.3
+        },
+        "notes": [
+          "Boss kept its hp across the two entries (34.2 resumed). Both fights were very short.",
+          "Statues: Monsters/AtlasMemory/IgnoranceBoss/IgnoranceStatue_@84 (4 found) - activation mechanic not measured (no F8 marks).",
+          "InvisibleFireMoveDaemonIgnoranceBeam@84: invisible mover entity of the beam skills (life ~2s), not a danger marker.",
+          "Rune lasers were seen once at the very end of run 1 (32.6s) - patterns not captured."
+        ]
+      },
+      "wikiNote": "Wiki: statues around the arena are activated by standing in the marked circle; they follow you and melee (Maim 4s); the boss can deactivate them, deactivated statues block rune lasers (uber: lasers are refracted unless statues are active).",
+      "introSec": 10.2,
+      "uberAreaLevel": 85,
+      "introUberSec": 9.8
+    },
+    {
+      "id": "fear",
+      "name": "Incarnation of Fear",
+      "arena": "Moment of Trauma",
+      "areaIds": [
+        "MapWorldsMemoryBoss1"
+      ],
+      "uberAreaIds": [
+        "MapWorldsMemoryBoss1_Uber"
+      ],
+      "entryItem": "Echo of Trauma / (uber) 4x Traumatic Fragments",
+      "bossPathHints": [
+        "Fear",
+        "MemoryBoss1"
+      ],
+      "phases": [
+        {
+          "id": "main",
+          "name": "Main fight",
+          "enter": "start",
+          "exit": "death"
+        }
+      ],
+      "skills": [
+        {
+          "key": "fist_slam",
+          "name": "Fist Slam",
+          "voice": "Acceptance!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "FIST",
+          "instruction": "Fist slam.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "stomp",
+          "name": "Stomp",
+          "voice": "Vulnerable!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "STOMP (Crushed)",
+          "instruction": "Inflicts Crushed.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "staff_slam",
+          "name": "Staff Slam",
+          "voice": "Lingering pain! / Blinding agony!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "BURNING GROUND",
+          "instruction": "Burning ground + Scorch.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "melee_combo",
+          "name": "Melee Combo",
+          "voice": "Fear! / Wrath! / Scar!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "COMBO + HOMING",
+          "instruction": "Rapid ground strikes then 3 homing projectiles.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "orb_fire",
+          "name": "Create Orb Fire",
+          "voice": "Overwhelming terror! / Consumed by fear!",
+          "kind": "spawn",
+          "phases": [
+            "main"
+          ],
+          "callout": "ORB FIRES",
+          "instruction": "Up to 3 orb fires: fire DoT, -max res, no recovery. Destroy them by baiting the spear throw into them.",
+          "uber": "Orbs rotate tethered to boss by fire beams.",
+          "measured": true,
+          "skillIdHint": "GTZAngerSolarOrbNovaManyOrb"
+        },
+        {
+          "key": "spear_throw",
+          "name": "Spear Throw",
+          "voice": "Fear made her who she is. / We become ourselves at a preordained moment.",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "SPEAR - line up an orb behind you",
+          "instruction": "Tracking line then spear. If aimed through an Orb Fire and you dodge, the orb is destroyed.",
+          "measured": true,
+          "skillIdHint": "MPWZAngerBossSpearThrowOrb*"
+        },
+        {
+          "key": "rapture_beam",
+          "name": "Rapture Beam",
+          "voice": "Rupture of the mind! / Explosive rapture!",
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "TRACKING BEAM",
+          "instruction": "Charge, tracking fire beam + salvos in front. Anger's Intensity DoT.",
+          "measured": true,
+          "skillIdHint": "EASAngerBossGigaBeam"
+        },
+        {
+          "key": "leap",
+          "name": "Leap",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "main"
+          ],
+          "callout": "LEAP",
+          "instruction": "DTTAngerLeap (+ GAAngerLeapAttack), seen at 13.3s.",
+          "measured": true,
+          "skillIdHint": "DTTAngerLeap"
+        }
+      ],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": false,
+        "recording": "fear_20261125_160537",
+        "timeline_sec": {
+          "attackable": 10.6,
+          "orb_fire_first_skill": 10.6,
+          "orb_daemons_spawn": "12.1-12.4",
+          "leap": 13.3,
+          "spear_throw_orb": 15.1,
+          "rapture_beam": 21.5,
+          "dead": 27.5,
+          "orbs_despawn": 28.6
+        },
+        "orbFire": {
+          "entity": "Metadata/Monsters/.../AngerBossOrbDaemon@84",
+          "count": 3,
+          "positionsGrid": [
+            [
+              261,
+              240
+            ],
+            [
+              198,
+              200
+            ],
+            [
+              183,
+              270
+            ]
+          ],
+          "behaviour": "static, not targetable, CurHP 195180; persist until the boss dies (the spear throw did not destroy them in this run)",
+          "playerDebuffOnTouch": "zangerboss_orb_degen (fire DoT, -max res, no recovery)"
+        },
+        "notes": [
+          "Only a 17s fight (boss killed at 27.5s) - most of the skill list not seen. Boss died at hp 46 -> 0 in ~6s.",
+          "Orb Fire is the FIRST skill used, immediately when the boss becomes attackable.",
+          "Skill DoLiterallyNothing flickered ~200 times (empty action) - recorder now rate-limits repeats to 1/s.",
+          "Boss buffs seen: anger_boss_beam, onslaught, champion_planted_banner_regen_aura, no_players_in_range_immunity, hidden_monster."
+        ]
+      },
+      "dangerPaths": [
+        "AngerBossOrbDaemon"
+      ],
+      "wikiNote": "Wiki: Spear Throw aims through an Orb Fire - if you dodge the spear the Orb Fire is destroyed (here the 3 orbs survived).",
+      "introSec": 10.3
+    },
+    {
+      "id": "dread",
+      "name": "Incarnation of Dread",
+      "arena": "Moment of Reverence",
+      "areaIds": [
+        "MapWorldsMemoryBoss3"
+      ],
+      "uberAreaIds": [
+        "MapWorldsMemoryBoss3_Uber"
+      ],
+      "entryItem": "Echo of Reverence / (uber) 4x fragments",
+      "bossPathHints": [
+        "Dread",
+        "MemoryBoss3"
+      ],
+      "extraEntityHints": [
+        "Red Rose",
+        "Blue Rose",
+        "Lightning portals",
+        "Cold portals"
+      ],
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Phase 1",
+          "enter": "start",
+          "exit": "75%"
+        },
+        {
+          "id": "rose1",
+          "name": "Rose Phase 1 (75%)",
+          "enter": "75%",
+          "exit": "both roses delivered"
+        },
+        {
+          "id": "rose_n",
+          "name": "Further rose phases (wiki truncated - measure)",
+          "enter": "50%/25%?",
+          "exit": "?"
+        }
+      ],
+      "skills": [
+        {
+          "key": "cascade_slam",
+          "name": "Cascade Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "STOMP (Crushed)",
+          "instruction": "Front legs stomp, Crushed 4s.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "volatile_orbs",
+          "name": "Volatile Orbs",
+          "voice": "In the depths of her mind... she wholly reforged him. / In the darkest part of your mind... there is untold power.",
+          "kind": "spawn",
+          "phases": [
+            "p1"
+          ],
+          "callout": "ORBS -> POOLS",
+          "instruction": "4 purple orbs accelerate at you, leave Benevolent Ground (fire+chaos DoT). Removed in rose phases.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "double_front_slam",
+          "name": "Double Front Slam",
+          "voice": "Unbridled reverie. / Consequence.",
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "2x SLAM + BEAM",
+          "instruction": "Two ice slams, cold beam on 2nd (Freeze/Brittle).",
+          "measured": true,
+          "skillIdHint": "GABenevolenceBossDoubleFrontSlam"
+        },
+        {
+          "key": "teleport_slam",
+          "name": "Teleport Slam",
+          "voice": "Means to an end.",
+          "kind": "oneshot",
+          "phases": [
+            "p1"
+          ],
+          "callout": "LEAVE MARKER",
+          "instruction": "Vanishes, big circle at your position, crashes (more dmg at centre). Also used to reposition to centre before each rose phase.",
+          "measured": true,
+          "skillIdHint": "EAABenevolenceTeleSlam"
+        },
+        {
+          "key": "centipede_barrage",
+          "name": "Centipede Barrage",
+          "voice": "Influence and power. / Hubris unyielding.",
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "LIGHTNING SPRAY",
+          "instruction": "Cone of lightning tendrils then two sprays. Shock + Sap.",
+          "measured": true,
+          "skillIdHint": "MPSBenevolenceBossCentipedeBarage"
+        },
+        {
+          "key": "rose_phase",
+          "name": "Rose Phase (Lightning & Cold portals)",
+          "voice": "Frozen in time and space.",
+          "kind": "soak",
+          "phases": [
+            "rose1"
+          ],
+          "callout": "FETCH RED + BLUE ROSE -> boss",
+          "instruction": "Boss immune in centre. 3 lightning portals (nova) + 2 cold portals (rotate 45deg cw). Pick up Red Rose (less dmg taken, +30% MS) or Blue Rose (more dmg taken, -30% MS) and bring to boss, then the other. Picking both without delivering one = explode on yourself.",
+          "measured": true,
+          "skillIdHint": "EASBenevolenceBossHarnessMemory",
+          "soakEntityHint": "Red/Blue Rose pickups (they have a trail pointing at the player)",
+          "castSec": 30
+        },
+        {
+          "key": "bullet_hell",
+          "name": "Bullet Hell (rose phase portals)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "rose1",
+            "rose_n"
+          ],
+          "callout": "PORTALS FIRING",
+          "instruction": "EASBenevolenceBossBulletHellStartA/B/C, ~5-11s into each rose phase.",
+          "measured": true,
+          "skillIdHint": "EASBenevolenceBossBulletHellStart*"
+        },
+        {
+          "key": "eyebeam",
+          "name": "Eyebeam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1"
+          ],
+          "callout": "EYEBEAM",
+          "instruction": "MPSBenevolenceBossEyebeamBlast, first seen at 2.6s.",
+          "measured": true,
+          "skillIdHint": "MPSBenevolenceBossEyebeamBlast"
+        },
+        {
+          "key": "tele_slam",
+          "name": "Tele Slam",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [],
+          "callout": "TELE SLAM",
+          "instruction": "Uber: Dread teleports and slams (28s average, 20-28s).",
+          "cooldownSec": 28.0,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EAABenevolenceTeleSlam"
+        }
+      ],
+      "todo": "Wiki text truncated; remaining rose phases and later skills must be captured.",
+      "hpTriggers": [
+        {
+          "hp": 80,
+          "uberHp": 90,
+          "what": "Rose phase 1 (lightning+cold portals), measured 80.0",
+          "callout": "ROSE PHASE",
+          "measured": true
+        },
+        {
+          "hp": 50,
+          "uberHp": 60,
+          "what": "Rose phase 2 (cold+fire portals), measured 49.9",
+          "callout": "ROSE PHASE",
+          "measured": true
+        },
+        {
+          "hp": 25,
+          "uberHp": 30,
+          "what": "Rose phase 3 (fire+chaos portals), measured 24.9",
+          "callout": "ROSE PHASE",
+          "measured": true
+        }
+      ],
+      "hpTriggerNote": [],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "areaLevel": 84,
+        "uber": {
+          "date": "2026-11-25",
+          "areaLevel": 85,
+          "runs": 3,
+          "best": "dread_UBER_20261125_205531 (142s, full kill)",
+          "timelineSec": {
+            "attackable": 19.3,
+            "rosePhase1": [
+              22.1,
+              43.9,
+              "hp 90%"
+            ],
+            "rosePhase2": [
+              48.4,
+              77.5,
+              "hp 59.5%"
+            ],
+            "rosePhase3": [
+              79.8,
+              126.9,
+              "hp 29.2%"
+            ],
+            "dead": 128.2
+          },
+          "rosePhaseLenSec": [
+            21.8,
+            29.1,
+            47.1
+          ],
+          "bulletHell": "EASBenevolenceBossBulletHellStartA/B/C at 34.5/64.6/94.8 (every 30.2s, inside the rose phases)",
+          "teleSlamCooldownSec": 28.1,
+          "chaosBalls": "BenevolenceBossChaosBall x4 right after the 90% immune (22.8-25.0s), detonate (SpawnSuicideExplosion) at 26.4-31.9s",
+          "pickupBuffs": "phase1: collectable1 40.8 + collectable2 43.3; phase2: c2 72.8 + c1 74.3; phase3: c1 102.1, c2 126.4; boss attackable 0.6-3s after the last one",
+          "visuals": "comet_marker.ao/comet_impact.ao (comets), chaos_blast(_telegraph).ao, solar_orb_indicator.ao, chaos_orb_explosion.ao; rose itself NOT seen as an effect"
+        },
+        "recordings": [
+          "dread_20261125_155850 (short)",
+          "dread_20261125_155918 (47s)",
+          "dread_20261125_160009 (142s, full fight, 14 F8 marks)"
+        ],
+        "rosePhases_sec": {
+          "1": {
+            "untargetable": 16.2,
+            "hp": 80.0,
+            "attackableAgain": 46.4,
+            "durationSec": 30.2
+          },
+          "2": {
+            "untargetable": 61.2,
+            "hp": 49.9,
+            "attackableAgain": 91.3,
+            "durationSec": 30.1
+          },
+          "3": {
+            "untargetable": 94.9,
+            "hp": 24.9,
+            "attackableAgain": 121.2,
+            "durationSec": 26.3
+          },
+          "dead": 124.1
+        },
+        "thresholdsMeasured": "Rose phases start at hp 80 / 50 / 25 % (wiki says 75/50/25). Each phase lasted 26-30s because the player fetched the roses.",
+        "skillsPerPhase": {
+          "before_phase1": [
+            "MPSBenevolenceBossEyebeamBlast 2.6s",
+            "EAABenevolenceTeleSlam 8.3s",
+            "GABenevolenceBossDoubleFrontSlam 12.8s"
+          ],
+          "phase1": [
+            "EAABenevolenceTeleSlam 23.4s (reposition to centre)",
+            "EASBenevolenceBossBulletHellStartA 27.9s"
+          ],
+          "phase2": [
+            "MPSBenevolenceBossCentipedeBarage 55.3s",
+            "EASBenevolenceBossHarnessMemory 61.1s (starts the rose phase)",
+            "EAABenevolenceTeleSlam 67.8s",
+            "EASBenevolenceBossBulletHellStartB 72.5s"
+          ],
+          "phase3": [
+            "EAABenevolenceTeleSlam 96.4s",
+            "EASBenevolenceBossBulletHellStartC 102.7s"
+          ]
+        },
+        "entities": {
+          "BenevolenceBossChaosBall": "adds near arena at fight start (suicide explosion skill BenevolenceBossChaosBallSpawnSuicideExplosion), seen 1-5s",
+          "BenevolenceBossEmberTendrilDaemon": "present 75-96s (phase 2 -> 3), probably the fire tendril/beam source",
+          "Terrain/EndGame/MapAtlasMemoryBoss3/Objects/PostGenerationBlocker": "static terrain blocker (ignore)"
+        },
+        "notes": [
+          "Roses and the rose-phase portals were NOT identified: no distinct entity path appears only inside the rose windows. They may use generic paths (MiscellaneousObjects/Doodad, Effects/Effect) - need component/animation level analysis or the F8 marks (14 marks written at 19-121s).",
+          "Object cap (150) was hit in 185 of 1330 snapshots - raise MaxSnapshotObjects (up to 600) for the uber runs."
+        ],
+        "roses": {
+          "playerBuffs": {
+            "benevolenceboss_collectable1_debuff": "rose #1 in hand (first pick-up of a rose phase)",
+            "benevolenceboss_collectable2_debuff": "rose #2 in hand"
+          },
+          "pickups_sec_and_playerGrid": {
+            "phase2": [
+              [
+                81.8,
+                "rose1",
+                [
+                  284,
+                  284
+                ]
+              ],
+              [
+                90.2,
+                "rose2",
+                [
+                  238,
+                  240
+                ]
+              ]
+            ],
+            "phase3": [
+              [
+                111.8,
+                "rose1",
+                [
+                  296,
+                  291
+                ]
+              ],
+              [
+                120.4,
+                "rose2",
+                null
+              ]
+            ]
+          },
+          "note": "Rose entities themselves were not found (no object vanished at the player position when the debuff appeared); the player buff names are the reliable signal. Phase 1 (16-46s) shows no rose buffs."
+        }
+      },
+      "wikiNote": "Wiki: rose phases - collect the Red or Blue Rose (trail points at you), bring it next to the boss, then the other; holding both without delivering one makes them explode on you (Scorch/Sap/Brittle/Hinder 4s).",
+      "immuneWindows": [
+        {
+          "hp": 80,
+          "sec": 30.0,
+          "what": "rose phase 1 (uber median 24s, 20-39)",
+          "uberSec": 24.0
+        },
+        {
+          "hp": 50,
+          "sec": 30.0,
+          "what": "rose phase 2 (uber median 29s, 18-48)",
+          "uberSec": 29.0
+        },
+        {
+          "hp": 25,
+          "sec": 27.0,
+          "what": "rose phase 3 (uber median 23s, 20-47)",
+          "uberSec": 23.0
+        }
+      ],
+      "introSec": 16.7,
+      "stages": [
+        {
+          "name": "Phase 1",
+          "start": null
+        },
+        {
+          "name": "Rose phase 1: pick up the roses, then reach the boss",
+          "hint": "uber ~24s; bullet hell every 30s; boss attackable 0.6-3s after the last pickup",
+          "start": {
+            "entity": "BenevolenceBoss",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Phase 2",
+          "start": {
+            "entity": "BenevolenceBoss",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Rose phase 2",
+          "start": {
+            "entity": "BenevolenceBoss",
+            "event": "immune",
+            "count": 2
+          },
+          "hint": "uber ~29s"
+        },
+        {
+          "name": "Phase 3",
+          "start": {
+            "entity": "BenevolenceBoss",
+            "event": "attackable",
+            "count": 3
+          }
+        },
+        {
+          "name": "Rose phase 3",
+          "start": {
+            "entity": "BenevolenceBoss",
+            "event": "immune",
+            "count": 3
+          },
+          "hint": "uber ~23s (up to 47s)"
+        },
+        {
+          "name": "Final phase",
+          "start": {
+            "entity": "BenevolenceBoss",
+            "event": "attackable",
+            "count": 4
+          },
+          "hint": "kill: uber dies ~1.5s after returning to 30%"
+        }
+      ],
+      "pickupHeuristic": false,
+      "soakPaths": [
+        "AtlasMemory/AngerBoss/BenevolenceBossRed",
+        "AtlasMemory/IgnoranceBoss/BenevolenceBossBlue"
+      ],
+      "soakNote": "UNCONFIRMED rose candidates: Red/Blue unique monsters (BenevolenceBossRed/Blue) that appear in pairs at the start of each rose phase (uber: 35.0s, 65.2s, 95.5s). Player buffs benevolenceboss_collectable1/2 follow 0.6-3s before the boss becomes attackable again. Evidence: collectable2 pickups happened within 3-5 grid units of a Red spawn (3 of 3 rose phases).",
+      "soakAllowDead": true,
+      "introUberSec": 19.3
+    },
+    {
+      "id": "apex_atziri",
+      "name": "Atziri / Uber Atziri",
+      "arena": "The Apex of Sacrifice / Vaults of Atziri",
+      "areaIds": [
+        "MapAtziri1",
+        "MapWorldsVaalPyramidUnique",
+        "MapAtlasVaalPyramidUnique_"
+      ],
+      "uberAreaLevel": 85,
+      "status": "stub - not researched yet",
+      "skills": []
+    },
+    {
+      "id": "delve_abyss_lich",
+      "name": "Kurgal, the Blackblooded (Delve: Lich's Tomb)",
+      "arena": "Abyssal Sanctum (Azurite Mine node 'The Lich's Tomb', depth 90+); area id Delve_Main covers every Delve node - manual scan only",
+      "areaIds": [],
+      "manualOnly": true,
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "ReligiousTemplar/AbyssLichBoss3"
+      ],
+      "dangerPaths": [
+        "InvisibleFire/DelveAbyssLichTargetMarker",
+        "ReligiousTemplar/AbyssLichBoss/AbyssLichObelisk"
+      ],
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Initial phase (green, 100 -> 50%)",
+          "enter": "boss attackable",
+          "exit": "50% hp: darkness phase"
+        },
+        {
+          "id": "darkness",
+          "name": "Darkness phase (untargetable, spawns Abyssal monsters that give flask charges)",
+          "enter": "hp 50%",
+          "exit": "~45s later (measured 17.1 -> 62.1s), fight resumes"
+        },
+        {
+          "id": "p1b",
+          "name": "Second half of the initial phase (50 -> 0%)",
+          "enter": "boss attackable again",
+          "exit": "hp 0: revives"
+        },
+        {
+          "id": "empowered",
+          "name": "Empowered phase (purple, revives at full life)",
+          "enter": "revive animation (hp bar back to 100%)",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [
+        {
+          "hp": 50,
+          "what": "Darkness phase: boss untargetable ~45s, abyssal monsters spawn (flask charges); crystal totems give light",
+          "callout": "DARKNESS PHASE",
+          "measured": true
+        },
+        {
+          "hp": 3,
+          "what": "Boss 'dies' and revives at full life (purple empowered phase)",
+          "callout": "REVIVE SOON",
+          "measured": true
+        }
+      ],
+      "skills": [
+        {
+          "key": "spawn_object",
+          "name": "Intro object spawn (unknown)",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1"
+          ],
+          "callout": "ABYSS OBJECT",
+          "instruction": "First skill, ~2.4s after the boss becomes attackable.",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveAbyssSpawnObject"
+        },
+        {
+          "key": "reflection",
+          "name": "Reflecting Beam",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1",
+            "p1b"
+          ],
+          "callout": "REFLECTING BEAM",
+          "instruction": "Wiki: fires a laser at a crystal totem and zig-zags between the inner/outer rings (physical hit + DoT). Seen as DelveAbyssReflection (phase 1) and DelveAbyssReflection3 (63.2s).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveAbyssReflection"
+        },
+        {
+          "key": "reflection3",
+          "name": "Reflecting Beam (variant 3)",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1b"
+          ],
+          "callout": "REFLECTION 3",
+          "instruction": "",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveAbyssReflection3"
+        },
+        {
+          "key": "summon_obelisk",
+          "name": "Summon Obelisk",
+          "voice": null,
+          "kind": "spawn",
+          "phases": [
+            "p1",
+            "obelisks"
+          ],
+          "callout": "OBELISK - STAY OUT OF THE CIRCLES",
+          "instruction": "Wiki: creates a stone pillar N/E/S/W surrounded by three glowing circles; Detonate Obelisk later fires a beam into the pillar and all pillars explode at once (large AoE around pillar + circles). Safe: arena centre or corners outside the circles. Player note: the obelisks are the target of the boss beam damage - harmless if you keep out of the circles.",
+          "cooldownSec": 58.2,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveLichSummonObelisk"
+        },
+        {
+          "key": "ground_laser",
+          "name": "Ground Laser",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "p1",
+            "p1b"
+          ],
+          "callout": "GROUND LASER",
+          "instruction": "Wiki: ground-targeted beam that slowly follows the player for up to 7s. Markers: InvisibleFire/DelveAbyssLichTargetMarker (~3s).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveLichGroundLaser"
+        },
+        {
+          "key": "projectile_purple",
+          "name": "Default attack (empowered): 2 volleys of 3 projectiles",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "empowered"
+          ],
+          "callout": "PURPLE ORBS",
+          "instruction": "",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "DelveAbyssLichProjectilePurple"
+        },
+        {
+          "key": "laser_arm_sweep",
+          "name": "Arm Laser (empowered)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "empowered"
+          ],
+          "callout": "ARM LASER - FIND THE GAP",
+          "instruction": "Wiki: two lasers sweep from both arms, ~20 degree gap in front (physical -> lightning/chaos), immediately followed by Arm Front Pulse (heavy pulse in front).",
+          "cooldownSec": null,
+          "castSec": null,
+          "measured": true,
+          "skillIdHint": "EmptyActionDelveAbyssLaserArmSweep"
+        },
+        {
+          "key": "detonate_obelisk",
+          "name": "Detonate Obelisk",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "p1",
+            "p1b"
+          ],
+          "callout": "OBELISKS EXPLODE - OUT OF CIRCLES",
+          "instruction": "Pillars glow green, then detonate simultaneously. Skill id not seen separately in the recording (wiki only).",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "arm_front_pulse",
+          "name": "Arm Front Pulse (empowered)",
+          "voice": null,
+          "kind": "oneshot",
+          "phases": [
+            "empowered"
+          ],
+          "callout": "FRONT PULSE",
+          "instruction": "Follows the Arm Laser immediately (wiki). Not seen as a separate skill id.",
+          "measured": false,
+          "skillIdHint": null
+        },
+        {
+          "key": "totem_ground_laser",
+          "name": "Totem Ground Laser (empowered)",
+          "voice": null,
+          "kind": "telegraph",
+          "phases": [
+            "empowered"
+          ],
+          "callout": "TOTEM LASERS",
+          "instruction": "Crystal totems fire short-range ground beams in random directions (still active for a moment after Kurgal dies).",
+          "measured": false,
+          "skillIdHint": null
+        }
+      ],
+      "measuredRun": {
+        "date": "2026-11-25",
+        "area": "Delve_Main",
+        "areaLevel": 83,
+        "recording": "manual_Delve_Main_20261125_170123 (82s, manual scan with F9)",
+        "boss": "Metadata/Monsters/ReligiousTemplar/AbyssLichBoss3@83",
+        "timeline_sec": {
+          "attackable": 3.8,
+          "spawn_object": 3.7,
+          "reflection": 5.0,
+          "summon_obelisk": 7.9,
+          "obelisk_spawn": 8.2,
+          "ground_laser": 9.2,
+          "untargetable_at_hp50": 17.1,
+          "attackable_again": 62.1,
+          "reflection3": 63.2,
+          "second_obelisk": 66.1,
+          "hp_reset_to_100": 67.4,
+          "attackable_final": 73.4,
+          "projectile_purple": 73.4,
+          "laser_arm_sweep": 74.5,
+          "dead": 75.6
+        },
+        "obeliskPhase": {
+          "bossUntargetableSec": 45.0,
+          "note": "Boss untargetable 17.1-62.1s at 50%; obelisks appeared at 8, 16, 36, 40, 42, 66, 67s; player activity in this phase was not annotated (no F8 marks)."
+        },
+        "entities": {
+          "obelisk": "Monsters/ReligiousTemplar/AbyssLichBoss/AbyssLichObelisk@83 (never targetable; hp 100 -> 0 at 69.5s)",
+          "targetMarkers": "Monsters/InvisibleFire/DelveAbyssLichTargetMarker@83 (34 spawns, 3.1s avg life)",
+          "arenaLight": "Terrain/Leagues/Delve/Objects/DelveLightAbyssBoss",
+          "adds": "MineBatAbyssDelve, SkeletonMeleeBlackAbyssDelve, FlameBearerAbyssDelve, ParasiticSquidAbyssDelve (all @83)"
+        },
+        "bossBuffs": [
+          "hidden_monster (intro)",
+          "delve_monster_light_weakness_buff",
+          "onslaught"
+        ],
+        "notes": [
+          "Player: no F8 marks were needed - snapshots every 100 ms give the same information.",
+          "Obelisks: wiki says pillars + circles that explode; player says the boss beam goes to them for damage. Both agree: stay out of the circles, otherwise ignorable.",
+          "Darkness phase = the 45s untargetable window: nothing to do but kill the spawned abyssal monsters (flask charges)."
+        ],
+        "wikiMatch": "Recording matches Kurgal: 50% darkness phase (45s untargetable), 'death' at hp ~3% then hp bar back to 100% = purple revive, DelveAbyssLichProjectilePurple / ArmSweep only after the revive.",
+        "summonObeliskTiming": "Summon Obelisk is cast twice: once in the first half (7.9 / 11.0 / 22.1s) and once ~4.5s after the darkness phase ends, 1.5s before the boss 'dies' and revives (85.4s -> revive 86.9s). The second cast is therefore a 'revive in ~1.5s' cue; the bar is hidden by default."
+      },
+      "source": "poewiki.net/wiki/Kurgal,_the_Blackblooded (matched to our recording: darkness phase at 50%, revive in purple empowered phase, obelisks, reflecting beam, ground laser, arm laser)",
+      "defaultOff": [
+        "dpath:InvisibleFire/DelveAbyssLichTargetMarker",
+        "dpath:ReligiousTemplar/AbyssLichBoss/AbyssLichObelisk",
+        "skill:summon_obelisk"
+      ],
+      "immuneWindows": [
+        {
+          "hp": 50,
+          "sec": 45.0,
+          "what": "darkness phase (measured 45.0s twice)"
+        },
+        {
+          "hp": 100,
+          "sec": 6.0,
+          "what": "revive into empowered phase (measured 6.0s)"
+        }
+      ],
+      "stages": [
+        {
+          "name": "Initial phase (green, 100-50%)",
+          "start": null
+        },
+        {
+          "name": "Darkness phase (45s, kill spawned monsters)",
+          "hint": "boss untargetable at 50%",
+          "start": {
+            "entity": "AbyssLichBoss3",
+            "event": "immune",
+            "count": 1
+          }
+        },
+        {
+          "name": "Second half (50-0%)",
+          "hint": "obelisks + ground laser",
+          "start": {
+            "entity": "AbyssLichBoss3",
+            "event": "attackable",
+            "count": 2
+          }
+        },
+        {
+          "name": "Revive (6s immune)",
+          "hint": "Summon Obelisk 1.5s before",
+          "start": {
+            "entity": "AbyssLichBoss3",
+            "event": "immune",
+            "count": 2
+          }
+        },
+        {
+          "name": "EMPOWERED phase (purple)",
+          "hint": "arm lasers, purple volleys",
+          "start": {
+            "entity": "AbyssLichBoss3",
+            "event": "attackable",
+            "count": 3
+          }
+        }
+      ]
+    }
+  ],
+  "phase2_candidates": [
+    "Conquerors: Baran (AtlasExilesBoss1, uber ...Uber), Veritania (2), Al-Hezmin (3), Drox (4) - arenas Crusader's Sanctum / Redeemer's Eyrie / Hunter's Ambush / Warlord's Keep",
+    "Elder Guardians (MavenElderGuardian1-4 + normal), Shaper Guardians",
+    "The Black Star / The Infinite Hunger (siege)",
+    "League bosses: Zorath, Saresh, Velka, Coven Queen",
+    "Uber Lab (Izaro) / Trialmaster / Delirium / Breachlords / Oriath Delirium"
+  ]
+}

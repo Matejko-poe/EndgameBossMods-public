@@ -1,0 +1,543 @@
+{
+  "source": "poewiki.net cargo 'monsters' table (metadata_id, skill_ids, damage/health multiplier) - 2026-11-25",
+  "note": "metadata paths are prefixed with 'Metadata/Monsters/'. 'skills' are internal skill ids = what Actor.CurrentAction.Skill.Name should return. dmgMult/hpMult are monster multipliers (poedb 'Damage%' / 'Life%' = x100). Gauntlet/Standalone/Mirage/Apparition variants omitted. VERIFY by Recorder.",
+  "monsters": {
+    "maven": [
+      {
+        "meta": "MavenBoss/TheMaven",
+        "role": "boss",
+        "dmgMult": 1.5,
+        "hpMult": 17.55,
+        "skills": [
+          "TeleportMaven",
+          "TeleportMavenToCentre",
+          "MavenProjectile",
+          "MavenLaserBarrageMoveDaemon1..6",
+          "MavenEASLaserBarrage",
+          "MavenMemoryGame",
+          "MavenMemoryGame2",
+          "MavenMemoryGame3",
+          "MavenEASCannon",
+          "MavenEASCircleSlam",
+          "MavenCircleSlam",
+          "MavenCannonColdProjectile",
+          "MavenSuperFireProjectile",
+          "MavenSuperFireProjectileImpact",
+          "MavenCollapseVolatiles"
+        ]
+      },
+      {
+        "meta": "MavenBoss/TheMavenEnraged_",
+        "role": "boss-final",
+        "dmgMult": 1.5,
+        "hpMult": 32.4,
+        "skills": [
+          "(same as TheMaven)",
+          "MavenRotatingBeams"
+        ]
+      },
+      {
+        "meta": "MavenBoss/MavenBrainBoss",
+        "role": "nucleus",
+        "dmgMult": 1.5,
+        "hpMult": 36,
+        "skills": [
+          "MavenBrainChargeBeam",
+          "MavenBrainIonCannon",
+          "MavenBrainBeamBlast",
+          "MavenBrainProjectileBlast",
+          "MavenBrainLargeProjectileBarrage",
+          "MavenBrainSmallProjectileBarrage",
+          "MavenBrainDeceleratingProjectile",
+          "MavenBrainDeceleratingProjectile2",
+          "MavenBrainDeceleratingProjectile3",
+          "MavenBrainProjectileBarrageExplode",
+          "MavenBrainBeamVolatileExplode",
+          "MavenBrainIonCannonVolatileExplode"
+        ]
+      }
+    ],
+    "exarch": [
+      {
+        "meta": "AtlasInvaders/CleansingMonsters/CleansingBoss",
+        "role": "boss",
+        "dmgMult": 2.6,
+        "hpMult": 14.3,
+        "skills": [
+          "MeleeAtAnimationSpeedFireUnique",
+          "EASCleansingBossBugBarrage",
+          "MMSCleansingBossBugBarrage",
+          "EASCleansingBossMurderLantern",
+          "GSCleansingBossLanternExplosion",
+          "GSCleansingBossLanternExplosionUber",
+          "DTTCleansingBossDashSlash",
+          "GACleansingBossDashSlash",
+          "CleansingFireWall",
+          "CleansingFireWall2..5",
+          "SummonMovingFlameWall",
+          "PushMovingFlameWall",
+          "SSMUberExarchMinotaur"
+        ]
+      }
+    ],
+    "eater": [
+      {
+        "meta": "AtlasInvaders/ConsumeMonsters/ConsumeBoss",
+        "role": "boss",
+        "dmgMult": 3.0,
+        "hpMult": 14,
+        "skills": [
+          "MeleeAtAnimationSpeedUnique",
+          "DTTConsumeBossDash",
+          "DTTConsumeBossDashSlam",
+          "GSConsumeBossDashSlam",
+          "GSConsumeBossSlam",
+          "GSConsumeBossDisintegrateBeam",
+          "GSConsumeBossDisintegrateBeamTriggered",
+          "EASConsumeBossUberBeam",
+          "EASConsumeBossOmegaTentacles",
+          "GTConsumeBossTentacleDonut",
+          "GTConsumeBossTentacleDonutUber",
+          "GTConsumeBossTentaclePattern1..5",
+          "GTConsumeBossTentaclePatternUber",
+          "GTConsumeBossTentacleRuckusUber",
+          "GAConsumeBossTentacleSlam",
+          "GAConsumeBossTentacleSlamSmall",
+          "GAConsumeBossTentacleSlamRetract",
+          "GAConsumeBossTentacleSlamEmerge",
+          "SOConsumeBossBigTentacle",
+          "SOConsumeBossBigTentacle2",
+          "SOConsumeBossBigTentacleUber",
+          "ConsumeBossDoomLaser",
+          "EASConsumeBossSummonStalkerOrbs",
+          "GSTangleUltimateNuke",
+          "SSMAtlasInvadersConsumeBossTentacles",
+          "SSMAtlasInvadersConsumeBossMegaTentacles",
+          "EASConsumeBossBonked"
+        ]
+      }
+    ],
+    "sirus": [
+      {
+        "meta": "AtlasExiles/AtlasExile5",
+        "role": "boss",
+        "dmgMult": 1.5,
+        "hpMult": 24,
+        "skills": [
+          "AtlasExileOrionSpammableBeamBlast",
+          "AtlasExileOrionSpammableBeamBlastFinal",
+          "AtlasExileOrionSpammableBeamBlastUber",
+          "AtlasExileOrionSpammableBeamBlastUberFinal",
+          "AtlasExileOrionSpammableBeam{Physical,Cold,Fire,Lightning}{1,2,3}",
+          "AtlasExileOrionCorridorBlast",
+          "AtlasExileOrionCircleMazeBlast",
+          "AtlasExileOrionCircleMazeBlast2..5",
+          "TeleportOrion",
+          "AtlasOrionTeleportToCentre",
+          "EmptyActionSpellOrionMultiBeam",
+          "EmptyActionSpellOrionMultiBeam2",
+          "AtlasExileOrionCloneBeam",
+          "EmptyActionSpellOrionCloneBeam",
+          "EmptyActionSpellOrionCloneBeamUber",
+          "AtlasExileOrionSpawnClones",
+          "AtlasExilesOrionCreateClones",
+          "AtlasExileOrionBeamBomb",
+          "AtlasExileOrionBeamBombUber",
+          "AtlasExilesOrionGeometrySpellOrionDoodadObliterations",
+          "AtlasExilesOrionMeteorArena",
+          "AtlasOrionMeteorGroundEffect"
+        ]
+      },
+      {
+        "meta": "AtlasExiles/AtlasExile5Apparition",
+        "role": "projection (chair / geysers / meteors / beam sweep)",
+        "dmgMult": 1.5,
+        "hpMult": 24,
+        "skills": [
+          "AtlasOrionBeamSweep",
+          "AtlasOrionMeteor",
+          "AtlasExileOrionSpawnGeysers",
+          "AtlasExilesOrionGeyserCascade",
+          "AtlasExilesOrionGeyserWave",
+          "AtlasExileOrionGeyserImpact",
+          "AtlasExileOrionGeyserImpactInitial",
+          "AtlasExilesOrionMeteorRectangle",
+          "AtlasExileOrionSpawnVolatile",
+          "GeometryTriggerAtlasExileOrionCarpet",
+          "AtlasExilesOrionCarpetWave",
+          "AtlasExileOrionCarpetProjectileImpact",
+          "AtlasExileOrionCarpetVolatileExplode"
+        ]
+      },
+      {
+        "meta": "AtlasExiles/AtlasExile5Throne",
+        "role": "throne (storm phase)",
+        "skills": []
+      }
+    ],
+    "shaper": [
+      {
+        "meta": "AtlasBosses/TheShaperBoss",
+        "role": "boss",
+        "dmgMult": 2.0,
+        "hpMult": 25.6,
+        "skills": [
+          "ShaperMelee",
+          "AtlasBossCelestialBeam",
+          "AtlasBossAcceleratingProjectiles",
+          "AtlasBossRetreat",
+          "AtlasBossTeleportPlayer",
+          "AtlasBossFlickerSlam",
+          "AtlasBossPortalWarp",
+          "AtlasBulletHell",
+          "ShaperSummonFragment",
+          "AtlasBulletHellUberPhase1",
+          "AtlasBulletHellUberPhase2",
+          "AtlasBulletHellUberPhase3"
+        ]
+      }
+    ],
+    "elder": [
+      {
+        "meta": "AtlasBosses/TheElder/TheElder",
+        "role": "boss",
+        "dmgMult": 2.0,
+        "hpMult": 18.6,
+        "skills": [
+          "Melee",
+          "ElderSiphon",
+          "ElderSuperSiphon",
+          "ElderSlammingTentacles",
+          "ElderExpandingNova",
+          "ElderDoomProjectile1",
+          "ElderProjectileSpellcast1",
+          "ElderProjectileSpellcast2",
+          "ElderProjectileSpellcast2Triggered",
+          "ElderProjectileSpellcast3456",
+          "ElderProjectileSpellcast7"
+        ]
+      },
+      {
+        "meta": "AtlasBosses/TheElder/TheElderStandalone_",
+        "role": "standalone mirage (Madness Propagator source)",
+        "skills": [
+          "SSMStandaloneElderMadnessPropagator"
+        ]
+      },
+      {
+        "meta": "AtlasBosses/TheElder/TheElderUnstable",
+        "role": "boss (phase 3, unstable)",
+        "dmgMult": 2.0,
+        "hpMult": 9.4,
+        "skills": []
+      },
+      {
+        "meta": "AtlasBosses/TheShaperBossElderEncounter",
+        "role": "ALLY Shaper (captured phase) - not a target",
+        "dmgMult": 0.5,
+        "hpMult": 0.67,
+        "skills": []
+      },
+      {
+        "meta": "AtlasBosses/ZanaElder",
+        "role": "Zana bubble (soak target at the end)",
+        "skills": []
+      },
+      {
+        "meta": "TentaclePortal/TentaclePortalElderGlyph1_ .. Glyph4_",
+        "role": "null portals, stage 1-4 (captured phase)",
+        "skills": [
+          "TentaclePortalSummonElderMinionLarge",
+          "TentaclePortalSummonElderMinionSmall",
+          "TentaclePortalWalkEmerge"
+        ]
+      },
+      {
+        "meta": "ElderTentacle/ElderTentacleMinion{Small,Large}ElderNonPortal(Unstable)",
+        "role": "Madness Propagator minions",
+        "skills": [
+          "ElderTentacleMinionProjectileSmall"
+        ]
+      }
+    ],
+    "uber_elder": [
+      {
+        "meta": "AtlasBosses/TheElder/TheElderUber",
+        "role": "boss",
+        "dmgMult": 2.0,
+        "hpMult": 16.48,
+        "skills": [
+          "ElderSiphonUber",
+          "EmptyActionSpellElderUber",
+          "(plus Elder set)"
+        ]
+      },
+      {
+        "meta": "AtlasBosses/TheShaperBossUberElder",
+        "role": "boss",
+        "dmgMult": 2.0,
+        "hpMult": 16.48,
+        "skills": [
+          "ShaperMelee",
+          "AtlasBossCelestialBeam",
+          "AtlasBossAcceleratingProjectiles",
+          "AtlasBossFlickerSlam",
+          "AtlasBossPortalWarp",
+          "AtlasBulletHell",
+          "TeleportShaperUber",
+          "AtlasBulletHellUberElder"
+        ]
+      }
+    ],
+    "cortex": [
+      {
+        "meta": "LeagueSynthesis/SynthesisGolemBoss",
+        "role": "Fractal Gargantuan",
+        "dmgMult": 1.34,
+        "hpMult": 6.66,
+        "skills": [
+          "SynthesisGolemBossWhipLeft",
+          "SynthesisGolemBossWhipRight",
+          "SynthesisGuardian4BeamGun",
+          "SynthesisGolemLeapSlam",
+          "EmptyActionAttackSynthesisGolemVSlam",
+          "SpawnObjectSynthesisGolemVTurretLeft",
+          "SpawnObjectSynthesisGolemVTurretRight",
+          "SynthesisBossShockRifleSingle",
+          "SynthesisBossShockRifleMulti",
+          "SynthesisBossShockRifleRotating",
+          "SynthesisGolemRotateZap",
+          "SynthesisGuardian4Quicksand"
+        ]
+      },
+      {
+        "meta": "LeagueSynthesis/SynthesisGolemBoss2",
+        "role": "Fractal Titan",
+        "dmgMult": 1.34,
+        "hpMult": 6.66,
+        "skills": [
+          "(Gargantuan set)",
+          "SynthesisGolemExpandingPulse",
+          "SynthesisExpandingPowerBall",
+          "EmptyActionSynthesisSummonBuffBombs"
+        ]
+      },
+      {
+        "meta": "LeagueSynthesis/SynthesisSoulstealerBoss",
+        "role": "Synthete Masterpiece",
+        "dmgMult": 2.01,
+        "hpMult": 8.1,
+        "skills": [
+          "SynthesisFinalBossIceSpear",
+          "VolatileWormholeSlam",
+          "CameraLensExpandingDonut",
+          "RectangleMortarWithRotatingOrbs",
+          "SynthesisFinalBossTriggerBeam",
+          "MassBeamBarrage",
+          "ConcentratedBeam",
+          "TeleportSynthesisFinalBoss"
+        ]
+      },
+      {
+        "meta": "LeagueSynthesis/SynthesisSoulstealerBoss2",
+        "role": "Synthete Nightmare",
+        "dmgMult": 2.01,
+        "hpMult": 8.1,
+        "skills": [
+          "(Masterpiece set)",
+          "MultiTeleportBlackholeProjectile",
+          "SpinningGroundLaser",
+          "SynthesisBossSpinningLaserSlam"
+        ]
+      },
+      {
+        "meta": "LeagueSynthesis/SynthesisVenariusBoss",
+        "role": "Venarius (narrator/summoner)",
+        "dmgMult": 2.0,
+        "hpMult": 4,
+        "skills": [
+          "SynthesisGolemSpawnGuardianPylon",
+          "SynthesisVenariusQuicksand",
+          "EmptyActionVenariusBossSummon1",
+          "EmptyActionVenariusBossSummon2"
+        ]
+      }
+    ],
+    "neglect": [
+      {
+        "meta": "AtlasMemory/IgnoranceBoss/IgnoranceBoss",
+        "role": "boss",
+        "dmgMult": 3.0,
+        "hpMult": 20,
+        "skills": [
+          "MeleeAtAnimationSpeedBoss",
+          "IgnoranceBossAcceleratingProjectiles",
+          "MDIgnoranceBeam",
+          "MDIgnoranceBeam2",
+          "MDIgnoranceBeam3",
+          "EASIgnoranceSpawnLasers",
+          "GSIgnoranceLaserBeam",
+          "GSIgnoranceLaserBeam2",
+          "GSIgnoranceBeamDamage",
+          "GSIgnoranceIceNovaSlam",
+          "EDSIgnoranceBossBigBlast",
+          "GTIgnoranceSkyFall",
+          "GSIgnoranceSkyFallImpact",
+          "IgnoranceDodgeFwd",
+          "IgnoranceDodgeBwd",
+          "IgnoranceDodgeLeft",
+          "IgnoranceDodgeRight"
+        ]
+      },
+      {
+        "meta": "AtlasMemory/IgnoranceBoss/IgnoranceBossUBER",
+        "role": "boss-uber",
+        "dmgMult": 3.0,
+        "hpMult": 14.4,
+        "skills": [
+          "(boss set)",
+          "GTIgnoranceSkyFallUber",
+          "GSIgnoranceSkyFallImpactUber",
+          "MPSIgnoranceBossReflectedBeamProjCold",
+          "MPSIgnoranceBossReflectedBeamProjLightning",
+          "IgnoranceBossAcceleratingProjectilesTriggered"
+        ]
+      },
+      {
+        "meta": "AtlasMemory/IgnoranceBoss/BenevolenceBossBlue",
+        "role": "weaker blue copy (uber Dread rose phase)",
+        "dmgMult": 3.0,
+        "hpMult": 6,
+        "skills": []
+      }
+    ],
+    "fear": [
+      {
+        "meta": "AtlasMemory/AngerBoss",
+        "role": "boss",
+        "dmgMult": 4.0,
+        "hpMult": 20,
+        "skills": [
+          "MeleeAtAnimationSpeedUnique",
+          "GAZAngerGroundslamUnarmed",
+          "GAZAngerBurningGroundSlam",
+          "CGEAngerSlamBurningGround",
+          "GAZAngerStomp",
+          "GAStompDetonateWaveEG",
+          "GAAngerBigStomp",
+          "EAAAngerBigStomp",
+          "GSZAngerSolarOrbNova",
+          "GTZAngerSolarOrbNova",
+          "GTZAngerSolarOrbNovaFewOrb",
+          "GTZAngerSolarOrbNovaManyOrb",
+          "SOZAngerSolarOrbNova",
+          "GSAngerBossOrbShatter",
+          "MPWZAngerBossSpearThrowOrb",
+          "MPWZAngerBossSpearThrowOrbLowLife",
+          "GAEGAngerAimLine",
+          "MDAngerFissureSlam",
+          "MPWAngerFissureSlam",
+          "GAAngerFissureSlam",
+          "GAAngerFissureSlamTrail",
+          "DTTAngerLeap",
+          "GAAngerLeapAttack",
+          "AngerBossGigaBeam",
+          "EASAngerBossGigaBeam",
+          "GTAngerBossBarrageLeft",
+          "GTAngerBossBarrageRight",
+          "MMSAngerBossBeamBarrage"
+        ]
+      },
+      {
+        "meta": "AtlasMemory/AngerBossUBER",
+        "role": "boss-uber",
+        "dmgMult": 3.8,
+        "hpMult": 14.4,
+        "skills": [
+          "(boss set)",
+          "GSAngerBossOrbBeamDamage",
+          "MDAngerFissureSlamUBER",
+          "MPWZAngerBossSpearThrowOrbUBER",
+          "MPWZAngerBossSpearThrowOrbLowLifeUBER"
+        ]
+      },
+      {
+        "meta": "AtlasMemory/AngerBoss/BenevolenceBossRed",
+        "role": "weaker red copy (uber Dread rose phase)",
+        "dmgMult": 4.0,
+        "hpMult": 5.2,
+        "skills": []
+      }
+    ],
+    "dread": [
+      {
+        "meta": "AtlasMemory/BenevolenceBoss",
+        "role": "boss",
+        "dmgMult": 3.2,
+        "hpMult": 20,
+        "skills": [
+          "MeleeAtAnimationSpeedUnique",
+          "BenevolenceAltMelee",
+          "GABenevolenceBossCascadeSlam",
+          "GABenevolenceBossDoubleFrontSlam",
+          "GABenevolenceTeleSlam",
+          "EAABenevolenceTeleSlam",
+          "MPSBenevolenceBossCentipedeBarage",
+          "MPSBenevolenceBossCentipedeBarageLarge",
+          "GTBenevolenceBossCentipedeBarage",
+          "GTBenevolenceBossCentipedeBarageSingle",
+          "TBBenevolenceBossCentipedeBarage",
+          "MPSBenevolenceBossEyebeamBlast",
+          "GSBenevolenceBossEyebeamBlast",
+          "GSBenevolenceBossEyebeamIceBlast",
+          "SSMBenevolenceBossChaosProjectile",
+          "SSMBenevolenceBossChaosPortal",
+          "MPSBenevolenceBossLightningPortal",
+          "MPSBenevolenceBossLightningProjectile",
+          "MPSBenevolenceBossFireProjectile",
+          "MPSBenevolenceBossColdProjectile",
+          "MPSBenevolenceBossChaosProjectile",
+          "BenevolenceBossColdGroundEffectLocation",
+          "GSBenevolenceBossFusionBlast",
+          "GSBenevolenceBossShrinkingFireNova",
+          "GSBenevolenceBossTantacleWave",
+          "SOBenevolenceBossEmberTendrils",
+          "EASBenevolenceBossHarnessMemory",
+          "EASBenevolenceBossBulletHellStartA",
+          "EASBenevolenceBossBulletHellStartB",
+          "EASBenevolenceBossBulletHellStartC",
+          "BenevolenceBossCelestialBeam"
+        ]
+      },
+      {
+        "meta": "AtlasMemory/BenevolenceBossUBER",
+        "role": "boss-uber",
+        "dmgMult": 3.2,
+        "hpMult": 14.4,
+        "skills": [
+          "(boss set)"
+        ]
+      }
+    ],
+    "delve_abyss_lich": [
+      {
+        "meta": "ReligiousTemplar/AbyssLichBoss3",
+        "role": "boss (Delve Abyssal Lich)",
+        "skills": [
+          "DelveAbyssSpawnObject",
+          "DelveAbyssReflection",
+          "DelveAbyssReflection3",
+          "DelveLichSummonObelisk",
+          "DelveLichGroundLaser",
+          "DelveAbyssLichProjectilePurple",
+          "EmptyActionDelveAbyssLaserArmSweep"
+        ]
+      },
+      {
+        "meta": "ReligiousTemplar/AbyssLichBoss/AbyssLichObelisk",
+        "role": "ALLY/obelisk (untargetable helper object, not a boss)",
+        "skills": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,1270 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ExileCore;
+using ExileCore.PoEMemory;
+using ExileCore.PoEMemory.Components;
+using ExileCore.PoEMemory.MemoryObjects;
+using ExileCore.Shared.Enums;
+using ExileCore.Shared.Helpers;
+using Vector2N = System.Numerics.Vector2;
+using Vector3N = System.Numerics.Vector3;
+
+namespace EndgameBossMods;
+
+/// <summary>
+/// One plugin for every endgame encounter. Auto-activates from Area.Id (+ area level for uber),
+/// confirms the boss from entity paths, shows DBM-style timers/callouts, draws guide lines
+/// (player -> boss, player -> soak object) and records everything for the measuring walkthrough.
+/// </summary>
+public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSettings>
+{
+    private const float GridToWorld = 250f / 23f;
+    private const float CameraAngle = 38.7f * MathF.PI / 180f;
+    private static readonly float CameraAngleCos = MathF.Cos(CameraAngle);
+    private static readonly float CameraAngleSin = MathF.Sin(CameraAngle);
+
+    private BossDatabase _db = new();
+    private readonly Recorder _rec = new();
+
+    // Active encounter
+    private EncounterDef _enc;
+    private bool _uber;
+    private string _areaId = "";
+    private int _areaLevel;
+    private List<string> _bossPaths = new();
+
+    // Tracked entities
+    private readonly Dictionary<uint, Entity> _bosses = new();
+    private readonly Dictionary<uint, string> _lastSkill = new();
+    private readonly Dictionary<(uint, string), double> _lastSkillWrite = new();
+    private readonly Dictionary<uint, int> _lastHpStep = new();
+    private readonly Dictionary<uint, (string Path, double SpawnT)> _spawned = new();
+    private readonly Dictionary<string, int> _spawnCountByPath = new();
+    private readonly HashSet<string> _lastBuffs = new();
+    private double _nextBuffPoll;
+    private double _nextSnap;
+    private double _previewUntil;
+    // stage / start / end tracking
+    private readonly Dictionary<string, int> _evCount = new();
+    private readonly HashSet<string> _seenSpawn = new();
+    private int _stageIdx;
+    private double _stageChangedAt;
+    private float _fightHp = 100f;
+    private double _firstBossSeen;
+    private bool _ended;
+    private double _endedAt, _deadSince;
+    private bool _testMode;
+    private double _testStart;
+    private readonly Dictionary<uint, (double T0, float Hp)> _immuneSince = new();
+    private readonly HashSet<uint> _wasAttackable = new();
+    private readonly List<(string Boss, float Hp, double Dur)> _immuneHistory = new();
+    private readonly System.Diagnostics.Stopwatch _hudClock = System.Diagnostics.Stopwatch.StartNew();
+    private double Now => _hudClock.Elapsed.TotalSeconds;
+    private bool _manualScan;   // started with the scan hotkey (any area: Delve architects, unknown bosses ...)
+    private double _nextScan;
+    private class ActiveTimer { public string Label; public double Start; public double Duration; public string Kind; public string Key; }
+    private readonly List<ActiveTimer> _active = new();
+    private bool _scanMode;     // exploring an area that is not in the database (Settings.ScanUnknownBosses)
+    private bool _engaged;
+
+    // Timers learned/measured at runtime: skill -> (last cast time, interval list)
+    private class SkillStat { public double LastCast = double.NegativeInfinity; public int Count; public double IntervalSum; public string Callout; public float? DbCooldown; public string Voice; public bool Armed; }
+    private readonly Dictionary<string, SkillStat> _stats = new();
+    private string _currentCallout = "";
+    private double _calloutUntil;
+
+    // Cached for Render
+    private Vector3N _playerPos;
+    private Vector2N _playerGrid;
+    private Render _playerRender;
+    private bool? _largeMap;
+    private Vector2N _mapCenter;
+    private float _mapScale;
+    private readonly List<(Vector3N Pos, string Label, bool Soak, bool Attackable)> _targets = new();
+    private readonly List<(string Skill, string Boss, float Hp)> _bossInfo = new();
+    private readonly List<Vector3N> _dangers = new();
+
+    // Attackable-target tracking (real Sirus among clones, Elder vs Shaper, ...)
+    private readonly Dictionary<uint, bool> _lastAttackable = new();
+    private readonly Dictionary<uint, HashSet<string>> _lastBossBuffs = new();
+    private readonly Queue<(double T, float Hp)> _hpHistory = new();
+    private uint _focusId;
+    private string _attackNowLabel = "";
+    private string _attackNextLabel = "";
+
+    public EndgameBossMods() { Name = "Endgame Boss Mods"; }
+
+    /// <summary>Saved settings written by an older build can contain null for these nodes (they used to be plain strings).</summary>
+    private void EnsureSettingNodes()
+    {
+        Settings.ForceEncounterId ??= new ExileCore.Shared.Nodes.TextNode("");
+        Settings.DisabledEncounters ??= new ExileCore.Shared.Nodes.TextNode("");
+        Settings.ViewedEncounterId ??= new ExileCore.Shared.Nodes.TextNode("");
+        Settings.EncounterOptions ??= new ExileCore.Shared.Nodes.TextNode("{}");
+        if (string.IsNullOrWhiteSpace(Settings.EncounterOptions.Value)) Settings.EncounterOptions.Value = "{}";
+        Settings.ForceEncounterId.Value ??= "";
+        Settings.DisabledEncounters.Value ??= "";
+        Settings.ViewedEncounterId.Value ??= "";
+    }
+
+    public override bool Initialise()
+    {
+        EnsureSettingNodes();
+        _db = BossDatabase.Load(DirectoryFullName, s => LogMessage(s));
+        // plugin enabled/reloaded while already inside an arena: start tracking without needing a zone change
+        try { if (GameController.InGame) AreaChange(GameController.Area.CurrentArea); } catch { }
+        return true;
+    }
+
+    private string RecordingsDir => Path.Combine(DirectoryFullName, "Recordings");
+
+    public override void AreaChange(AreaInstance area)
+    {
+        var resumeManualScan = _manualScan;   // scan started with the hotkey survives zone changes (Delve: stairs/portal into the arena)
+        _rec.Close();
+        _enc = null; _uber = false; _scanMode = false; _manualScan = false; _active.Clear();
+        _bosses.Clear(); _lastSkill.Clear(); _lastHpStep.Clear(); _spawned.Clear();
+        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
+        _currentCallout = "";
+
+        _areaId = area?.Area?.Id ?? "";
+        _areaLevel = area?.RealLevel ?? 0;
+        LogMessage($"[EndgameBossMods] Area changed: id='{_areaId}' level={_areaLevel} name='{area?.Area?.Name}'");
+
+        // manual selection from the GUI wins over auto-detection (useful when an area id is unknown/wrong)
+        EnsureSettingNodes();
+        var forceId = Settings.ForceEncounterId.Value ?? "";
+        var forced = forceId == "" ? null : _db.Encounters.FirstOrDefault(e => e.Id == forceId);
+        var enc = forced ?? _db.FindByAreaId(_areaId);
+        if (enc == null)
+        {
+            if (resumeManualScan) ToggleManualScan();   // keep scanning in the new zone
+            return;
+        }
+        if ((Settings.DisabledEncounters.Value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Contains(enc.Id)) return;
+
+        _enc = enc;
+        _uber = Settings.UberMode.Value switch
+        {
+            1 => false,
+            2 => true,
+            _ => enc.IsUberArea(_areaId, _areaLevel)
+        };
+        _bossPaths = _db.BossPaths(enc);
+        foreach (var s in enc.Skills)
+            _stats[s.Key] = new SkillStat { Callout = s.Callout, DbCooldown = CooldownFor(s), Voice = s.Voice };
+
+        if (Settings.RecorderEnable.Value)
+            _rec.Open(RecordingsDir, enc.Id, _areaId, _areaLevel, _uber);
+        LogMessage($"[EndgameBossMods] Activated: {enc.Name}{(_uber ? " (UBER)" : "")} area={_areaId} lvl={_areaLevel}");
+    }
+
+    /// <summary>Cooldown for a skill: in uber an explicit uberCooldownSec wins (0 or less = no fixed cooldown, no bar).</summary>
+    private float? CooldownFor(SkillDef s) => _uber && s.UberCooldownSec.HasValue ? (s.UberCooldownSec > 0 ? s.UberCooldownSec : null) : s.CooldownSec;
+
+    /// <summary>During a manual scan: when a monster matches a manualOnly encounter (e.g. the Delve Abyssal Lich) switch to it, so its timers/bars/hp triggers appear.</summary>
+    private void TryAttachEncounter(Entity e)
+    {
+        if (!_manualScan || _enc == null || !_enc.Id.StartsWith("manual_")) return;
+        var path = e.Path ?? "";
+        foreach (var enc in _db.Encounters)
+        {
+            if (!enc.ManualOnly) continue;
+            var paths = _db.BossPaths(enc);
+            if (!paths.Any(pp => path.Contains(pp, StringComparison.Ordinal))) continue;
+            _enc = enc; _bossPaths = paths; _stats.Clear();
+            foreach (var sk in enc.Skills)
+                _stats[sk.Key] = new SkillStat { Callout = sk.Callout, DbCooldown = CooldownFor(sk), Voice = sk.Voice };
+            LogMessage($"[EndgameBossMods] Manual scan matched encounter '{enc.Name}'");
+            return;
+        }
+    }
+
+    private bool IsBossEntity(Entity e)
+    {
+        if (IsBossPath(e.Path)) return true;
+        if (!_scanMode || e.Type != EntityType.Monster || !e.IsAlive || !e.IsHostile) return false;
+        if (e.Rarity == MonsterRarity.Unique) return true;
+        if (!_manualScan) return false;
+        // manual scan (Delve architects, league bosses ...): rares close to you and anything called Architect/Boss
+        var path = e.Path ?? "";
+        if (path.Contains("Architect", StringComparison.OrdinalIgnoreCase) || path.Contains("Boss", StringComparison.OrdinalIgnoreCase)) return true;
+        return e.Rarity == MonsterRarity.Rare && DistanceToPlayer(e) < Settings.ManualScanRareRadius.Value;
+    }
+
+    /// <summary>Scan hotkey / GUI button: start or stop recording the current fight in ANY area (not only database encounters).</summary>
+    private void ToggleManualScan()
+    {
+        if (_manualScan)
+        {
+            _rec.Close(); _manualScan = false; _scanMode = false; _enc = null; _bosses.Clear(); _active.Clear();
+            LogMessage("[EndgameBossMods] Manual scan stopped");
+            return;
+        }
+        if (_enc != null && !_scanMode)
+        {
+            LogMessage($"[EndgameBossMods] '{_enc.Name}' is a known encounter and is already being recorded");
+            return;
+        }
+        if (_scanMode)   // auto scan was waiting for a unique monster - make it manual and start now
+        {
+            _manualScan = true; _engaged = true; ScanOpenIfNeeded();
+            return;
+        }
+        var area = GameController.Area.CurrentArea;
+        var safe = new string((_areaId ?? "").Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray());
+        _enc = new EncounterDef { Id = "manual_" + safe, Name = "Manual scan: " + (area?.Area?.Name ?? _areaId), AreaIds = new List<string> { _areaId } };
+        _uber = _areaLevel >= 85;
+        _bossPaths = new List<string>();
+        _scanMode = true; _manualScan = true; _engaged = true; _nextSnap = 0;
+        if (Settings.RecorderEnable.Value) _rec.Open(RecordingsDir, _enc.Id, _areaId, _areaLevel, _uber);
+        LogMessage($"[EndgameBossMods] Manual scan STARTED in '{_areaId}' (lvl {_areaLevel})");
+    }
+
+    private void ScanOpenIfNeeded()
+    {
+        if (!_scanMode || _rec.IsOpen || !Settings.RecorderEnable.Value) return;
+        _rec.Open(RecordingsDir, _enc.Id, _areaId, _areaLevel, _uber);
+        LogMessage($"[EndgameBossMods] SCAN: boss found in '{_areaId}' - recording started");
+    }
+
+    private bool IsBossPath(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return false;
+        foreach (var p in _bossPaths)
+            if (path.Contains(p, StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    public override void EntityAdded(Entity entity)
+    {
+        if (_enc == null || entity == null) return;
+        var path = entity.Path;
+        if (string.IsNullOrEmpty(path)) return;
+        if (entity.Type == EntityType.Monster && _seenSpawn.Count < 400) _seenSpawn.Add(path);
+
+        if (entity.Type == EntityType.Monster && IsBossEntity(entity))
+        {
+            _bosses[entity.Id] = entity;
+            ScanOpenIfNeeded();
+            TryAttachEncounter(entity);
+            _rec.Write("spawn", new { id = entity.Id, path, kind = "boss", pos = Pos(entity) });
+            return;
+        }
+
+        if (!Settings.RecordGroundObjects.Value || !_rec.IsOpen) return;
+        if (entity.Type is EntityType.Player or EntityType.Npc or EntityType.WorldItem) return;
+
+        // Cap per-path spam (summary is written when the area changes via counts below)
+        _spawnCountByPath.TryGetValue(path, out var n);
+        _spawnCountByPath[path] = n + 1;
+        if (n >= 40) return;
+
+        var d = DistanceToPlayer(entity);
+        if (d > Settings.GroundObjectMaxDistance.Value && entity.Type != EntityType.Monster) return;
+
+        _spawned[entity.Id] = (path, _rec.T);
+        _rec.NoteSpawn(path);
+        _rec.Write("spawn", new { id = entity.Id, path, type = entity.Type.ToString(), rarity = entity.Rarity.ToString(), pos = Pos(entity), dist = Math.Round(d, 1), hostile = entity.IsHostile });
+    }
+
+    public override void EntityRemoved(Entity entity)
+    {
+        if (_enc == null || entity == null) return;
+        if (_bosses.Remove(entity.Id))
+            _rec.Write("despawn", new { id = entity.Id, path = entity.Path, kind = "boss" });
+        else if (_spawned.Remove(entity.Id, out var s))
+        {
+            _rec.Write("despawn", new { id = entity.Id, path = s.Path, life = Math.Round(_rec.T - s.SpawnT, 2) });
+            _rec.NoteDespawn(s.Path, _rec.T - s.SpawnT);
+        }
+    }
+
+    private static object Pos(Entity e) => new { x = Math.Round(e.GridPosNum.X, 1), y = Math.Round(e.GridPosNum.Y, 1) };
+
+    private float DistanceToPlayer(Entity e) =>
+        Vector2N.Distance(e.GridPosNum, GameController.Player.GridPosNum);
+
+    public override Job Tick()
+    {
+        if (!Settings.Enable.Value || !GameController.InGame)
+            return null;
+        if (Settings.ScanKey.PressedOnce()) ToggleManualScan();
+        if (Settings.TestKey.PressedOnce()) ToggleTestMode();
+        if (_enc == null)
+            return null;
+
+        var player = GameController.Player;
+        _playerPos = player.PosNum;
+        _playerGrid = player.GridPosNum;
+        _playerRender = player.GetComponent<Render>();
+        UpdateMapState();
+
+        // Re-scan bosses in case EntityAdded was missed
+        if (_bosses.Count == 0 || _bosses.Values.All(b => !b.IsValid) || (_scanMode && Now >= _nextScan))
+        {
+            _nextScan = Now + 0.5;
+            foreach (var m in GameController.EntityListWrapper.ValidEntitiesByType[EntityType.Monster])
+                if (IsBossEntity(m) && (_bosses.ContainsKey(m.Id) || _bosses.Count < 40)) { _bosses[m.Id] = m; ScanOpenIfNeeded(); TryAttachEncounter(m); }
+        }
+
+        _bossInfo.Clear();
+        _targets.Clear();
+        var now = Now;
+
+        foreach (var boss in _bosses.Values.ToList())
+        {
+            if (!boss.IsValid) continue;
+            var skillName = "";
+            try { skillName = boss.GetComponent<Actor>()?.CurrentAction?.Skill?.Name ?? ""; } catch { }
+
+            var hp = boss.GetComponent<Life>()?.HPPercentage ?? 1f;
+            _rec.NoteBossSeen();
+            if (_firstBossSeen == 0 && boss.IsValid) _firstBossSeen = now;
+            _bossInfo.Add((skillName, boss.Path, hp));
+            var attackable = IsAttackable(boss);
+            UpdateImmune(boss, attackable, hp, now);
+            var hadState = _lastAttackable.TryGetValue(boss.Id, out var wasA);
+            if (!hadState || wasA != attackable)
+            {
+                // not events: a boss first seen already immune, and a boss that simply died (hp 0)
+                if ((hadState || attackable) && (attackable || (boss.IsAlive && hp > 0.005f)))
+                {
+                    var evKey = EvName(boss) + ":" + (attackable ? "attackable" : "immune");
+                    _evCount[evKey] = _evCount.GetValueOrDefault(evKey) + 1;
+                }
+                _lastAttackable[boss.Id] = attackable;
+                _rec.Write("attackable", new { id = boss.Id, boss = ShortName(boss.Path), attackable, hp = Math.Round(hp * 100, 1) });
+                _rec.NoteAttackable(ShortName(boss.Path), attackable, hp);
+            }
+            if (boss.IsAlive) _targets.Add((boss.PosNum, ShortName(boss.Path) + (attackable ? "  << ATTACK" : ""), false, attackable));
+            RecordBossBuffs(boss);
+
+            // hp step recording (every 5%)
+            var step = (int)MathF.Floor(hp * 20f);
+            if (!_lastHpStep.TryGetValue(boss.Id, out var ls) || ls != step)
+            {
+                _lastHpStep[boss.Id] = step;
+                _rec.Write("hp", new { id = boss.Id, path = ShortName(boss.Path), hp = Math.Round(hp * 100, 1) });
+                _rec.NoteHp(ShortName(boss.Path), hp * 100f);
+            }
+
+            // skill transitions
+            _lastSkill.TryGetValue(boss.Id, out var prev);
+            // same skill id flickering on/off (e.g. DoLiterallyNothing fires ~15x/s) is recorded at most once per second
+            var spamKey = (boss.Id, skillName);
+            var isSpam = !string.IsNullOrEmpty(skillName) && _lastSkillWrite.TryGetValue(spamKey, out var lastW) && now - lastW < 1.0;
+            if (!string.IsNullOrEmpty(skillName) && skillName != prev && !isSpam)
+            {
+                _lastSkillWrite[spamKey] = now;
+                _rec.Write("skill", new
+                {
+                    id = boss.Id, boss = ShortName(boss.Path), skill = skillName,
+                    hp = Math.Round(hp * 100, 1), dist = Math.Round(DistanceToPlayer(boss), 1),
+                    pos = Pos(boss), playerPos = new { x = Math.Round(_playerGrid.X, 1), y = Math.Round(_playerGrid.Y, 1) }
+                });
+                _rec.NoteSkill(ShortName(boss.Path), skillName, hp, DistanceToPlayer(boss));
+                OnSkillStart(skillName, now);
+            }
+            _lastSkill[boss.Id] = skillName;
+        }
+
+        UpdateStage(now);
+        UpdateEnded(now);
+        UpdateFocus(now);
+        ScanDangers();
+        TakeSnapshot(now, player);
+
+        // soak objects (paths come from bosses.json soakPaths after the Recorder run)
+        if (Settings.LineToSoak.Value && _enc.SoakPaths.Count > 0 && Opt(_enc.Id, "soak"))
+        {
+            foreach (var kind in new[] { EntityType.Effect, EntityType.MiscellaneousObjects, EntityType.IngameIcon, EntityType.Monster })
+            {
+                IEnumerable<Entity> list;
+                try { list = GameController.EntityListWrapper.ValidEntitiesByType[kind]; } catch { continue; }
+                foreach (var e in list)
+                {
+                    var p = e.Path;
+                    if (string.IsNullOrEmpty(p)) continue;
+                    foreach (var sp in _enc.SoakPaths)
+                        if (p.Contains(sp, StringComparison.Ordinal))
+                        {
+                            // handled/activated spheres have CurHP 0, except for encounters that list their soak monsters as always valid
+                            if (kind == EntityType.Monster && !e.IsAlive && !_enc.SoakAllowDead) break;
+                            if (_soakLogged.Add(e.Id))
+                                LogMessage($"[EndgameBossMods] soak object {ShortName(p)} id={e.Id} alive={e.IsAlive} targetable={e.IsTargetable} hidden={e.IsHidden} dist={DistanceToPlayer(e):F0}");
+                            _targets.Add((e.PosNum, ShortName(p), true, false)); break;
+                        }
+                }
+            }
+        }
+
+        // Dread "pick up the rose": the rose entity is not identified yet, so while no boss is attackable we draw a line to the
+        // nearest TARGETABLE interactable object (not portals/doors/doodads). Every candidate is also written to the recording
+        // ("pickupcand") so its real path can be put into soakPaths afterwards.
+        if (_enc.PickupHeuristic && Settings.LineToSoak.Value && Opt(_enc.Id, "soak") && !_bosses.Values.Any(b => b.IsValid && IsAttackable(b)))
+        {
+            foreach (var kind in PickupTypes)
+            {
+                IEnumerable<Entity> list;
+                try { list = GameController.EntityListWrapper.ValidEntitiesByType[kind]; } catch { continue; }
+                foreach (var e in list)
+                {
+                    if (!e.IsValid || !e.IsTargetable || e.IsHidden) continue;
+                    var p = e.Path;
+                    if (string.IsNullOrEmpty(p) || PickupExclude.Any(x => p.Contains(x, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (_pickupSeen.Add(e.Id))
+                        _rec.Write("pickupcand", new { id = e.Id, path = p, kind = kind.ToString(), x = Math.Round(e.GridPosNum.X, 1), y = Math.Round(e.GridPosNum.Y, 1), d = Math.Round(DistanceToPlayer(e), 0) });
+                    _targets.Add((e.PosNum, "ROSE? " + ShortName(p), true, false));
+                }
+            }
+        }
+
+        // player buff diff
+        if (Settings.RecordPlayerBuffs.Value && _rec.IsOpen && now >= _nextBuffPoll)
+        {
+            _nextBuffPoll = now + 0.1;
+            try
+            {
+                var cur = new HashSet<string>();
+                var buffs = player.GetComponent<Buffs>()?.BuffsList;
+                if (buffs != null) foreach (var b in buffs) if (!string.IsNullOrEmpty(b.Name)) cur.Add(b.Name);
+                foreach (var n in cur) if (!_lastBuffs.Contains(n)) _rec.Write("buff+", new { name = n });
+                foreach (var n in _lastBuffs) if (!cur.Contains(n)) _rec.Write("buff-", new { name = n });
+                _lastBuffs.Clear(); foreach (var n in cur) _lastBuffs.Add(n);
+            }
+            catch { }
+        }
+
+        // manual marker (press while the boss does something we should look at)
+        if (Settings.MarkKey.PressedOnce() && _rec.IsOpen)
+        {
+            var nearby = new List<object>();
+            foreach (var kv in _spawned.Take(30)) nearby.Add(new { kv.Key, kv.Value.Path });
+            _rec.Write("mark", new
+            {
+                playerPos = new { x = Math.Round(_playerGrid.X, 1), y = Math.Round(_playerGrid.Y, 1) },
+                boss = _bossInfo.Select(b => new { b.Skill, hp = Math.Round(b.Hp * 100, 1) }),
+                recentSpawns = nearby
+            });
+            LogMessage("[EndgameBossMods] mark written");
+        }
+        return null;
+    }
+
+    /// <summary>Match a started boss skill against the DB, update timers/callout.</summary>
+    private void OnSkillStart(string skillName, double now)
+    {
+        foreach (var def in _enc.Skills)
+        {
+            if (!def.MatchesSkill(skillName)) continue;
+            if (!_stats.TryGetValue(def.Key, out var st)) continue;
+            if (st.Count > 0) st.IntervalSum += now - st.LastCast;
+            st.LastCast = now; st.Count++; st.Armed = true;
+            var skillOn = Opt(_enc.Id, "skill:" + def.Key);
+            if (!string.IsNullOrEmpty(def.Callout) && skillOn && Opt(_enc.Id, "callouts")) { _currentCallout = def.Callout; _calloutUntil = now + (def.CastSec ?? 4f); }
+            if (def.CastSec is > 0f && Settings.ShowBars.Value && skillOn && Opt(_enc.Id, "bars"))
+            {
+                _active.RemoveAll(a => a.Key == def.Key);
+                _active.Add(new ActiveTimer { Key = def.Key, Label = string.IsNullOrEmpty(def.Callout) ? def.Name : def.Callout, Start = now, Duration = def.CastSec.Value, Kind = def.Kind ?? "" });
+            }
+            return;
+        }
+    }
+
+
+    /// <summary>
+    /// A boss we can actually damage right now: alive, targetable, not hidden, no hidden_monster buff.
+    /// Sirus clones / the invulnerable half of Elder+Shaper should fail one of these. Exact invulnerability
+    /// buff names are logged by RecordBossBuffs - add them to InvulnBuffs after the walkthrough.
+    /// </summary>
+    private static readonly string[] InvulnBuffs =
+    {
+        "hidden_monster", "monster_invulnerable", "invulnerable",
+        // measured on Uber Elder (2026-11-25): who is immune right now
+        "uber_elder_immune_buff", "uber_shaper_immune_buff", "shaper_immune",
+        // measured on Sirus: no player nearby -> immune
+        "no_players_in_range_immunity"
+    };
+
+    private static bool IsAttackable(Entity boss)
+    {
+        try
+        {
+            if (!boss.IsAlive || !boss.IsTargetable || boss.IsHidden) return false;
+            var buffs = boss.GetComponent<Buffs>();
+            if (buffs != null)
+                foreach (var b in InvulnBuffs)
+                    if (buffs.HasBuff(b)) return false;
+            return true;
+        }
+        catch { return false; }
+    }
+
+    private void RecordBossBuffs(Entity boss)
+    {
+        if (!_rec.IsOpen) return;
+        try
+        {
+            var cur = new HashSet<string>();
+            var list = boss.GetComponent<Buffs>()?.BuffsList;
+            if (list != null) foreach (var b in list) if (!string.IsNullOrEmpty(b.Name)) cur.Add(b.Name);
+            if (!_lastBossBuffs.TryGetValue(boss.Id, out var prev)) prev = _lastBossBuffs[boss.Id] = new HashSet<string>();
+            foreach (var n in cur) if (!prev.Contains(n)) { _rec.Write("bossbuff+", new { id = boss.Id, boss = ShortName(boss.Path), name = n }); _rec.NoteBossBuff(ShortName(boss.Path), n, true); }
+            foreach (var n in prev) if (!cur.Contains(n)) { _rec.Write("bossbuff-", new { id = boss.Id, boss = ShortName(boss.Path), name = n }); _rec.NoteBossBuff(ShortName(boss.Path), n, false); }
+            prev.Clear(); foreach (var n in cur) prev.Add(n);
+        }
+        catch { }
+    }
+
+    /// <summary>Pick the boss to hit (nearest attackable), keep ~10s of its HP for a DPS estimate, name the "next" one.</summary>
+    private void UpdateFocus(double now)
+    {
+        _attackNowLabel = ""; _attackNextLabel = "";
+        Entity focus = null; var best = float.MaxValue;
+        foreach (var b in _bosses.Values)
+        {
+            if (!b.IsValid || !IsAttackable(b)) continue;
+            var d = DistanceToPlayer(b);
+            if (d < best) { best = d; focus = b; }
+        }
+        if (focus == null) { _focusId = 0; _hpHistory.Clear(); }
+        else
+        {
+            if (_focusId != focus.Id) { _focusId = focus.Id; _hpHistory.Clear(); }
+            _attackNowLabel = string.Join(" + ", _bosses.Values.Where(b => b.IsValid && IsAttackable(b)).Select(b => ShortName(b.Path)).Distinct());
+            var hp = focus.GetComponent<Life>()?.HPPercentage ?? 1f;
+            _hpHistory.Enqueue((now, hp));
+            while (_hpHistory.Count > 1 && now - _hpHistory.Peek().T > 10) _hpHistory.Dequeue();
+        }
+
+        // "next": a living boss that is currently NOT attackable (other half of Elder/Shaper, ...)
+        var other = _bosses.Values.FirstOrDefault(b => b.IsValid && b.IsAlive && b.Id != _focusId && !IsAttackable(b));
+        if (other != null) _attackNextLabel = ShortName(other.Path);
+    }
+
+    /// <summary>Fraction of max HP lost per second on the focus boss over ~10s (null if not enough data).</summary>
+    private float? HpPerSecond()
+    {
+        if (_hpHistory.Count < 2) return null;
+        var first = _hpHistory.Peek(); var last = _hpHistory.Last();
+        var dt = last.T - first.T;
+        if (dt < 3) return null;
+        var rate = (first.Hp - last.Hp) / (float)dt;
+        return rate > 0.0005f ? rate : null;
+    }
+
+
+    /// <summary>
+    /// Periodic full-state sample (default every 250 ms): player vitals + position, every boss (pos, rotation, hp, es,
+    /// skill, animation, targetable/attackable) and every nearby non-player object (beams, orbs, portals, puddles, adds)
+    /// with position/rotation/animation id. This is what lets us reconstruct a fight afterwards without pausing it.
+    /// </summary>
+    private void TakeSnapshot(double now, Entity player)
+    {
+        if (!_rec.IsOpen || now < _nextSnap) return;
+        // Two-speed recording: while you are still clearing / walking to the boss we sample slowly with few objects;
+        // the moment a boss is close, damaged or casting we switch to the fast rate and stay there.
+        if (!_engaged)
+        {
+            foreach (var b in _bosses.Values)
+            {
+                if (!b.IsValid) continue;
+                var hpNow = b.GetComponent<Life>()?.HPPercentage ?? 1f;
+                if (DistanceToPlayer(b) < Settings.EngageDistance.Value || hpNow < 0.999f || !string.IsNullOrEmpty(SafeSkill(b)))
+                {
+                    _engaged = true;
+                    _rec.Write("engaged", new { boss = ShortName(b.Path), dist = Math.Round(DistanceToPlayer(b), 1), hp = Math.Round(hpNow * 100, 1) });
+                    LogMessage($"[EndgameBossMods] Fight engaged ({ShortName(b.Path)}) - fast recording");
+                    break;
+                }
+            }
+        }
+        _nextSnap = now + (_engaged ? Settings.SnapshotIntervalMs.Value : Settings.PreFightIntervalMs.Value) / 1000.0;
+
+        try
+        {
+            var life = player.GetComponent<Life>();
+            var me = new
+            {
+                x = Math.Round(_playerGrid.X, 1), y = Math.Round(_playerGrid.Y, 1),
+                hp = life?.CurHP, hpMax = life?.MaxHP, es = life?.CurES, esMax = life?.MaxES, mana = life?.CurMana,
+                alive = player.IsAlive,
+                skill = SafeSkill(player)
+            };
+
+            var bosses = new List<object>();
+            foreach (var b in _bosses.Values)
+            {
+                if (!b.IsValid) continue;
+                var bl = b.GetComponent<Life>();
+                bosses.Add(new
+                {
+                    id = b.Id, n = ShortName(b.Path),
+                    x = Math.Round(b.GridPosNum.X, 1), y = Math.Round(b.GridPosNum.Y, 1),
+                    rot = Math.Round(b.GetComponent<Positioned>()?.Rotation ?? 0f, 2),
+                    hp = bl?.CurHP, hpMax = bl?.MaxHP, es = bl?.CurES, esMax = bl?.MaxES,
+                    skill = SafeSkill(b), anim = SafeAnim(b),
+                    tgt = b.IsTargetable, hid = b.IsHidden, atk = IsAttackable(b),
+                    d = Math.Round(DistanceToPlayer(b), 1)
+                });
+            }
+
+            var objs = new List<object>();
+            var radius = Math.Max(Settings.SnapshotRadius.Value, Settings.GroundObjectMaxDistance.Value);   // either slider widens the scan (they were easy to mix up)
+            var cap = _engaged ? Settings.MaxSnapshotObjects.Value : 25;
+            var otherMonsters = 0;
+            foreach (var kind in SnapshotTypes)
+            {
+                IEnumerable<Entity> list;
+                try { list = GameController.EntityListWrapper.ValidEntitiesByType[kind]; } catch { continue; }
+                foreach (var e in list)
+                {
+                    if (!e.IsValid || _bosses.ContainsKey(e.Id)) continue;
+                    var d = DistanceToPlayer(e);
+                    if (d > radius) continue;
+                    if (kind == EntityType.Monster && !e.IsAlive) continue;
+                    if (kind == EntityType.Monster) otherMonsters++;
+                    if (kind == EntityType.Effect) LogEffectVisual(e, d);
+                    if (objs.Count >= cap) continue;
+                    objs.Add(new
+                    {
+                        id = e.Id, p = e.Path, k = (int)kind,
+                        x = Math.Round(e.GridPosNum.X, 1), y = Math.Round(e.GridPosNum.Y, 1),
+                        rot = Math.Round(e.GetComponent<Positioned>()?.Rotation ?? 0f, 2),
+                        a = SafeAnim(e), d = Math.Round(d, 0),
+                        tg = kind == EntityType.Monster || kind == EntityType.Effect ? (bool?)null : e.IsTargetable
+                    });
+                }
+            }
+            _rec.Write("snap", new { me, bosses, objs, monstersNear = otherMonsters, objsTruncated = objs.Count >= cap });
+        }
+        catch { }
+    }
+
+    private readonly HashSet<uint> _pickupSeen = new();
+    private readonly HashSet<uint> _soakLogged = new();
+    private static readonly EntityType[] PickupTypes = { EntityType.MiscellaneousObjects, EntityType.Chest, EntityType.Npc, EntityType.Shrine };
+    private static readonly string[] PickupExclude =
+    {
+        "AreaTransition", "Portal", "Door", "ForceField", "StairBlocker", "ArenaMiddle", "Doodad", "TargetMarker", "Waypoint", "Stash",
+        "Rhoa", "NPC/Info", "PostGenerationBlocker", "Hideout", "Mapdevice", "MapDevice", "Checkpoint"
+    };
+
+    private readonly HashSet<string> _effectVisSeen = new();
+    /// <summary>
+    /// Effects all share a generic path (Effects/Effect, ServerEffect...). Their real look is the animated base object, so the first time each
+    /// (effect path, visual) pair is seen we write an "effectvis" record - this is how roses, orbs and other pick-up visuals can be identified.
+    /// </summary>
+    private void LogEffectVisual(Entity e, double dist)
+    {
+        try
+        {
+            if (_effectVisSeen.Count > 600) return;
+            var bao = e.GetComponent<Animated>()?.BaseAnimatedObjectEntity;
+            var vis = bao?.Path;
+            if (string.IsNullOrEmpty(vis)) return;
+            if (!_effectVisSeen.Add(e.Path + "|" + vis)) return;
+            _rec.Write("effectvis", new { id = e.Id, path = e.Path, vis, x = Math.Round(e.GridPosNum.X, 1), y = Math.Round(e.GridPosNum.Y, 1), d = Math.Round(dist, 0) });
+        }
+        catch { }
+    }
+
+    private static readonly EntityType[] SnapshotTypes =
+    {
+        EntityType.Monster, EntityType.MiscellaneousObjects, EntityType.IngameIcon, EntityType.Terrain, EntityType.Daemon, EntityType.Effect
+    };
+
+    private static string SafeSkill(Entity e)
+    {
+        try { return e.GetComponent<Actor>()?.CurrentAction?.Skill?.Name; } catch { return null; }
+    }
+
+    /// <summary>Animation: Actor animation for monsters, AnimationController id (like SimonSaysWhat tiles) for animated effects.</summary>
+    private static object SafeAnim(Entity e)
+    {
+        try
+        {
+            var actor = e.GetComponent<Actor>();
+            if (actor != null) return actor.Animation.ToString();
+            var bao = e.GetComponent<Animated>()?.BaseAnimatedObjectEntity;
+            var ac = bao?.GetComponent<AnimationController>();
+            return ac != null ? ac.CurrentAnimationId : null;
+        }
+        catch { return null; }
+    }
+
+
+    /// <summary>Objects to avoid (drowning orbs, storm zones ...) listed in the encounter's dangerPaths.</summary>
+    private void ScanDangers()
+    {
+        _dangers.Clear();
+        if (!Settings.DrawDanger.Value || _enc == null || _enc.DangerPaths.Count == 0 || !Opt(_enc.Id, "danger")) return;
+        foreach (var kind in new[] { EntityType.Monster, EntityType.Effect, EntityType.MiscellaneousObjects })
+        {
+            IEnumerable<Entity> list;
+            try { list = GameController.EntityListWrapper.ValidEntitiesByType[kind]; } catch { continue; }
+            foreach (var e in list)
+            {
+                var p = e.Path;
+                if (string.IsNullOrEmpty(p)) continue;
+                if (kind == EntityType.Monster && !e.IsAlive) continue;   // handled/dead objects are harmless
+                foreach (var dp in _enc.DangerPaths)
+                    if (p.Contains(dp, StringComparison.Ordinal) && Opt(_enc.Id, "dpath:" + dp)) { _dangers.Add(e.PosNum); break; }
+            }
+        }
+    }
+
+    private void DrawDangers(ImDrawListPtr dl, Camera camera)
+    {
+        if (_dangers.Count == 0) return;
+        var col = Settings.DangerColor.Value.ToImgui();
+        var radiusWorld = Settings.DangerRadius.Value * GridToWorld;
+        var near = false;
+        foreach (var pos in _dangers)
+        {
+            if (Vector3N.Distance(pos, _playerPos) < radiusWorld + 3 * GridToWorld) near = true;
+            if (Settings.DrawInWorld.Value)
+            {
+                var prev = Vector2N.Zero;
+                for (int i = 0; i <= 24; i++)
+                {
+                    var a = 2f * MathF.PI * i / 24f;
+                    var scr = camera.WorldToScreen(pos + new Vector3N(MathF.Cos(a) * radiusWorld, MathF.Sin(a) * radiusWorld, 0));
+                    if (i > 0 && prev != Vector2N.Zero && scr != Vector2N.Zero) dl.AddLine(prev, scr, col, 2.5f);
+                    prev = scr;
+                }
+            }
+            if (Settings.DrawOnMap.Value && _largeMap != null && _playerRender != null)
+                dl.AddCircle(WorldToMap(pos), 4f, col, 12, 2f);
+        }
+        if (near)
+        {
+            var rect = GameController.Window.GetWindowRectangle();
+            const string warn = "DANGER - MOVE AWAY";
+            var size = ImGui.CalcTextSize(warn);
+            var tp = new Vector2N(rect.Width / 2f - size.X / 2f, rect.Height * 0.30f);
+            dl.AddRectFilled(tp - new Vector2N(10, 5), tp + size + new Vector2N(10, 5), 0xCC000000, 6f);
+            dl.AddText(tp, 0xFFFF40FF, warn);
+        }
+    }
+
+
+    // ---------- per-encounter display options (edited in the plugin window) ----------
+    private Dictionary<string, Dictionary<string, bool>> _opts = new();
+    private string _optsRaw = "";
+
+    private void LoadOpts()
+    {
+        var raw = Settings.EncounterOptions?.Value ?? "{}";
+        if (raw == _optsRaw) return;
+        _optsRaw = raw;
+        try { _opts = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, bool>>>(raw) ?? new(); }
+        catch { _opts = new(); }
+    }
+
+    /// <summary>Is a display element ON for this encounter? User choice wins, otherwise the database default (defaultOff).</summary>
+    private bool Opt(string encId, string token)
+    {
+        LoadOpts();
+        if (_opts.TryGetValue(encId, out var d) && d.TryGetValue(token, out var v)) return v;
+        var enc = _enc != null && _enc.Id == encId ? _enc : _db.Encounters.FirstOrDefault(e => e.Id == encId);
+        return enc == null || !enc.DefaultOff.Contains(token);
+    }
+
+    private void SetOpt(string encId, string token, bool on)
+    {
+        LoadOpts();
+        if (!_opts.TryGetValue(encId, out var d)) _opts[encId] = d = new();
+        d[token] = on;
+        Settings.EncounterOptions.Value = Newtonsoft.Json.JsonConvert.SerializeObject(_opts);
+        _optsRaw = Settings.EncounterOptions.Value;
+    }
+
+
+    // ---------- stages / end of the encounter ----------
+    private bool StageMet(StageStart st)
+    {
+        if (st == null) return true;
+        if (!string.IsNullOrEmpty(st.Spawn) && !_seenSpawn.Any(p => p.Contains(st.Spawn, StringComparison.Ordinal))) return false;
+        if (!string.IsNullOrEmpty(st.Entity) && !string.IsNullOrEmpty(st.Event) &&
+            _evCount.GetValueOrDefault(st.Entity + ":" + st.Event) < Math.Max(1, st.Count)) return false;
+        if (st.HpBelow.HasValue && _fightHp > st.HpBelow.Value) return false;
+        return true;
+    }
+
+    private void UpdateStage(double now)
+    {
+        if (_enc.Stages.Count == 0) return;
+        var hps = _bosses.Values.Where(b => b.IsValid && b.IsAlive && _wasAttackable.Contains(b.Id))
+                                .Select(b => (b.GetComponent<Life>()?.HPPercentage ?? 1f) * 100f).ToList();
+        _fightHp = hps.Count > 0 ? hps.Min() : 100f;
+        while (_stageIdx + 1 < _enc.Stages.Count && StageMet(_enc.Stages[_stageIdx + 1].Start))
+        {
+            _stageIdx++;
+            _stageChangedAt = now;
+            // timers of the previous stage are no longer valid: hidden until the skill is cast again
+            foreach (var st in _stats.Values) st.Armed = false;
+            _active.Clear();
+            _currentCallout = "";
+            _rec.Write("stage", new { idx = _stageIdx, name = _enc.Stages[_stageIdx].Name });
+        }
+    }
+
+    /// <summary>Encounter over: every boss that was ever attackable is dead (and the last stage was reached). Everything is cleared.</summary>
+    private void UpdateEnded(double now)
+    {
+        if (_ended) return;
+        var relevant = _bosses.Values.Where(b => _wasAttackable.Contains(b.Id)).ToList();
+        var anyAlive = relevant.Any(b => b.IsValid && b.IsAlive);
+        var finalReached = _enc.Stages.Count == 0 || _stageIdx >= _enc.Stages.Count - 1;
+        if (relevant.Count > 0 && !anyAlive && finalReached)
+        {
+            if (_deadSince == 0) _deadSince = now;
+            else if (now - _deadSince > 2.0)
+            {
+                _ended = true; _endedAt = now;
+                _active.Clear(); _immuneSince.Clear(); _currentCallout = "";
+                foreach (var st in _stats.Values) st.Armed = false;
+                _rec.Write("ended", new { stage = _stageIdx });
+            }
+        }
+        else _deadSince = 0;
+    }
+
+    private void DrawEndedHud(ImDrawListPtr dl, SharpDX.RectangleF rect)
+    {
+        var el = Now - _endedAt;
+        if (el > 8) return;     // after a few seconds nothing is shown any more
+        var cx = rect.Width * Settings.HudX.Value;
+        var y = rect.Height * Settings.HudY.Value;
+        var text = $"{_enc.Name.Split('(')[0].Trim()}: ENCOUNTER ENDED";
+        var size = ImGui.CalcTextSize(text);
+        var pos = new Vector2N(cx - size.X / 2f, y);
+        dl.AddRectFilled(pos - new Vector2N(10, 4), pos + size + new Vector2N(10, 4), 0xCC206020, 5f);
+        dl.AddText(pos, 0xFFFFFFFF, text);
+    }
+
+    // ---------- immunity countdown ----------
+    private void UpdateImmune(Entity boss, bool attackable, float hp, double now)
+    {
+        if (attackable)
+        {
+            _wasAttackable.Add(boss.Id);
+            if (_immuneSince.Remove(boss.Id, out var s) && now - s.T0 > 1.0) _immuneHistory.Add((ShortName(boss.Path), s.Hp, now - s.T0));
+            return;
+        }
+        if (!boss.IsAlive || hp <= 0.005f) { _immuneSince.Remove(boss.Id); return; }
+        if (_wasAttackable.Contains(boss.Id) && !_immuneSince.ContainsKey(boss.Id)) _immuneSince[boss.Id] = (now, hp);
+    }
+
+    /// <summary>Expected length of the current immunity: measured window from the database, else what we saw earlier in this fight at a similar hp.</summary>
+    /// <summary>Boss name for stage rules: no level suffix and no "UBER" tail, so one rule set serves the normal and the uber entity (BenevolenceBoss / BenevolenceBossUBER).</summary>
+    private static string EvName(Entity boss)
+    {
+        var n = ShortName(boss.Path).Split('@')[0];
+        return n.EndsWith("UBER", StringComparison.Ordinal) ? n[..^4] : n;
+    }
+
+    private double? ImmuneEstimate(string bossName, float hp)
+    {
+        var hpPct = hp * 100f;
+        var w = _enc.ImmuneWindows.Where(x => Math.Abs(x.Hp - hpPct) < 15f).OrderBy(x => Math.Abs(x.Hp - hpPct)).FirstOrDefault();
+        if (w != null) return _uber && w.UberSec.HasValue ? w.UberSec.Value : w.Sec;
+        var h = _immuneHistory.Where(x => x.Boss == bossName && Math.Abs(x.Hp - hp) < 0.15f).OrderBy(x => Math.Abs(x.Hp - hp)).Cast<(string Boss, float Hp, double Dur)?>().FirstOrDefault();
+        return h?.Dur;
+    }
+
+    // ---------- bars ----------
+    private void DrawBarList(ImDrawListPtr dl, SharpDX.RectangleF rect, List<Bar> bars)
+    {
+        var cx = rect.Width * Settings.BarsX.Value;
+        var y = rect.Height * Settings.BarsY.Value;
+        var bw = Settings.BarWidth.Value; var bh = Settings.BarHeight.Value;
+        var ty = (bh - ImGui.GetFontSize()) / 2f;
+        foreach (var b in bars)
+        {
+            var left = cx - bw / 2f;
+            var frac = (float)Math.Clamp(b.Remain / Math.Max(b.Total, 0.001), 0.0, 1.0);
+            if (b.Hp) frac = 1f - frac;      // hp bars fill up while approaching the threshold
+            if (b.Up) frac = 1f;
+            var color = b.Fill;
+            if (!b.Hp && !b.Up && b.Remain < 5) color = b.Remain < 2 ? 0xFF2020E0 : 0xFF20C0F0;   // yellow < 5s, red < 2s
+            dl.AddRectFilled(new Vector2N(left, y), new Vector2N(left + bw, y + bh), 0xB0000000, 3f);
+            dl.AddRectFilled(new Vector2N(left, y), new Vector2N(left + bw * frac, y + bh), (color & 0x00FFFFFF) | 0xC0000000, 3f);
+            dl.AddRect(new Vector2N(left, y), new Vector2N(left + bw, y + bh), 0xFF000000, 3f);
+            dl.AddText(new Vector2N(left + 8, y + ty), 0xFFFFFFFF, b.Label);
+            var rs = ImGui.CalcTextSize(b.Right ?? "");
+            dl.AddText(new Vector2N(left + bw - rs.X - 8, y + ty), 0xFFFFFFFF, b.Right ?? "");
+            y += bh + 4;
+        }
+    }
+
+    /// <summary>Sample bars shown while the plugin window is open and no fight is active (position/size preview).</summary>
+    private void DrawPreviewBars(ImDrawListPtr dl, SharpDX.RectangleF rect)
+    {
+        var t = Now;
+        string F(double r) => r.ToString("F1");
+        var r1 = 12 - t % 12; var r2 = 30 - t % 30; var r3 = 4 - t % 4; var r4 = 60 - t % 60;
+        var bars = new List<Bar>
+        {
+            new Bar { Label = "Sample: BOSS IMMUNE", Remain = r2, Total = 30, Right = F(r2), Fill = 0xFFC060C0, Immune = true },
+            new Bar { Label = "Sample: cast timer (urgent)", Remain = r3, Total = 4, Right = F(r3), Fill = 0xFF2040FF },
+            new Bar { Label = "Sample: ability cooldown", Remain = r1, Total = 12, Right = F(r1), Fill = 0xFFB07030 },
+            new Bar { Label = "Sample: spawn cycle", Remain = r4, Total = 60, Right = F(r4), Fill = 0xFFB07030 },
+            new Bar { Hp = true, Label = "@50%  SAMPLE HP TRIGGER", Remain = 12, Total = 40, Right = "~8s", Fill = 0xFF30A0FF }
+        };
+        DrawBarList(dl, rect, bars);
+        var txt = "PREVIEW - move with BarsX / BarsY, size with BarWidth / BarHeight";
+        var size = ImGui.CalcTextSize(txt);
+        dl.AddText(new Vector2N(rect.Width * Settings.BarsX.Value - size.X / 2f, rect.Height * Settings.BarsY.Value - size.Y - 6), 0xFF40D0FF, txt);
+    }
+
+    public void MarkPreview() => _previewUntil = Now + 0.5;
+
+    public void ToggleTestMode()
+    {
+        _testMode = !_testMode;
+        _testStart = Now;
+        LogMessage($"[EndgameBossMods] Test indicators {(_testMode ? "ON" : "OFF")}");
+    }
+
+    /// <summary>
+    /// TEST MODE (like /dbm test): a looping fake fight so bars, title, ATTACK line and the centre alert can be placed and sized
+    /// anywhere (also outside boss zones). While it runs the real HUD is hidden; switch it off with the same key / button.
+    /// </summary>
+    private void DrawTestHud(ImDrawListPtr dl, SharpDX.RectangleF rect)
+    {
+        var t = Now - _testStart;
+        var cx = rect.Width * Settings.HudX.Value;
+        var y = rect.Height * Settings.HudY.Value;
+        void Line(string text, uint color)
+        {
+            var size = ImGui.CalcTextSize(text);
+            var pos = new Vector2N(cx - size.X / 2f, y);
+            dl.AddRectFilled(pos - new Vector2N(8, 3), pos + size + new Vector2N(8, 3), 0xAA000000, 4f);
+            dl.AddText(pos, color, text);
+            y += size.Y + 8;
+        }
+
+        Line($"TEST ENCOUNTER  [UBER]   * TEST MODE ({Settings.TestKey.Value} = stop)", 0xFF40D0FF);
+        Line("STAGE 2/5: Nucleus phase", 0xFF40D0FF);
+        Line("NEXT: Maven phase 2   (after the Nucleus window)", 0xFFB0B0B0);
+        Line("ATTACK: TestBossA + TestBossB   NEXT: TestBossC", 0xFF50FF50);
+
+        // centre alert: blinks for 3s out of every 7s
+        var cyc = t % 7.0;
+        if (cyc < 3.0)
+        {
+            const string alert = "MEMORY GAME IN 2.5s";
+            var blink = ((int)(t * 4)) % 2 == 0;
+            var size = ImGui.CalcTextSize(alert);
+            var pos = new Vector2N(cx - size.X / 2f, rect.Height * 0.32f);
+            var scale = Settings.CalloutScale.Value;
+            var pad = new Vector2N(14f * scale, 6f * scale);
+            dl.AddRectFilled(pos - pad, pos + size + pad, blink ? 0xCC1010A0 : 0xCC000000, 8f);
+            dl.AddRect(pos - pad, pos + size + pad, 0xFF00E0FF, 8f, 2f, ImDrawFlags.None);
+            foreach (var off in new[] { new Vector2N(1, 0), new Vector2N(-1, 0), new Vector2N(0, 1), new Vector2N(0, -1), Vector2N.Zero })
+                dl.AddText(pos + off, 0xFF00E0FF, alert);
+        }
+        else
+        {
+            const string hint = "(centre alert appears here for 3s every 7s)";
+            var size = ImGui.CalcTextSize(hint);
+            dl.AddText(new Vector2N(cx - size.X / 2f, rect.Height * 0.32f), 0xAAAAAAAA, hint);
+        }
+
+        string F(double r) => r.ToString("F1");
+        var r1 = 8 - t % 8; var r2 = 30 - t % 30; var r3 = 3 - t % 3; var r4 = 45 - t % 45; var r5 = 20 - t % 20;
+        var bars = new List<Bar>
+        {
+            new Bar { Label = "Test encounter: FIGHT STARTS", Remain = 15 - t % 15, Total = 15, Right = F(15 - t % 15), Fill = 0xFF40C040 },
+            new Bar { Label = "TestBossA  IMMUNE", Remain = r2, Total = 30, Right = F(r2), Fill = 0xFFC060C0, Immune = true },
+            new Bar { Label = "Cast: Big Slam", Remain = r3, Total = 3, Right = F(r3), Fill = 0xFF2040FF },
+            new Bar { Label = "Cooldown: Beam Barrage", Remain = r1, Total = 8, Right = F(r1), Fill = 0xFFB07030 },
+            new Bar { Label = "Cooldown: Summon Adds", Remain = r5, Total = 20, Right = F(r5), Fill = 0xFFB07030 },
+            new Bar { Label = "Phase change: Darkness", Remain = r4, Total = 45, Right = F(r4), Fill = 0xFFE08020 },
+            new Bar { Hp = true, Label = "@50%  DARKNESS PHASE", Remain = 12, Total = 40, Right = "~8s", Fill = 0xFF30A0FF }
+        };
+        y = rect.Height * Settings.BarsY.Value;   // bars are positioned independently of the title
+        DrawBarList(dl, rect, bars);
+    }
+
+
+    private static string ShortName(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "";
+        var i = path.LastIndexOf('/');
+        return i >= 0 ? path[(i + 1)..] : path;
+    }
+
+    private void UpdateMapState()
+    {
+        var ui = GameController.IngameState.IngameUi;
+        var small = ui.Map.SmallMiniMap;
+        if (small.IsValid && small.IsVisibleLocal)
+        {
+            _mapCenter = small.GetClientRectCache.Center.ToVector2Num();
+            _largeMap = false; _mapScale = small.MapScale;
+        }
+        else if (ui.Map.LargeMap.IsVisibleLocal)
+        {
+            _mapCenter = ui.Map.LargeMap.MapCenter;
+            _largeMap = true; _mapScale = ui.Map.LargeMap.MapScale;
+        }
+        else _largeMap = null;
+    }
+
+    public override void Render()
+    {
+        var preview = Settings.PreviewBars.Value && Now < _previewUntil;
+        if (!Settings.Enable.Value || !GameController.InGame || (_enc == null && !preview && !_testMode)) return;
+
+        var camera = GameController.IngameState.Camera;
+        var rect = GameController.Window.GetWindowRectangle() with { Location = new SharpDX.Vector2(0, 0) };
+
+        ImGui.SetNextWindowSize(new Vector2N(rect.Width, rect.Height));
+        ImGui.SetNextWindowPos(new Vector2N(rect.Left, rect.Top));
+        ImGui.Begin("endgamebossmods_overlay",
+            ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoMove |
+            ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoSavedSettings |
+            ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoBringToFrontOnFocus | ImGuiWindowFlags.NoBackground);
+        var dl = ImGui.GetWindowDrawList();
+
+        if (_testMode)
+        {
+            DrawTestHud(dl, rect);
+            ImGui.End();
+            return;
+        }
+
+        if (_enc == null)
+        {
+            DrawPreviewBars(dl, rect);
+            ImGui.End();
+            return;
+        }
+
+        if (_ended)
+        {
+            DrawEndedHud(dl, rect);
+            ImGui.End();
+            return;
+        }
+
+        DrawGuideLines(dl, camera);
+        DrawDangers(dl, camera);
+        DrawHud(dl, rect);
+
+        ImGui.End();
+    }
+
+    private void DrawGuideLines(ImDrawListPtr dl, Camera camera)
+    {
+        if (_playerRender == null) return;
+        var thick = Settings.LineThickness.Value;
+
+        // nearest alive boss
+        (Vector3N Pos, string Label, bool Soak, bool Attackable)? nearestBoss = null;
+        var best = float.MaxValue;
+        // attackable bosses win over non-attackable ones; fall back to the nearest boss
+        var bossTargets = _targets.Where(t => !t.Soak).ToList();
+        var pool = bossTargets.Any(t => t.Attackable) ? bossTargets.Where(t => t.Attackable) : bossTargets;
+        foreach (var t in pool)
+        {
+            var d = Vector3N.Distance(t.Pos, _playerPos);
+            if (d < best) { best = d; nearestBoss = t; }
+        }
+
+        if (Settings.LineToBoss.Value && nearestBoss.HasValue && Opt(_enc.Id, "lines"))
+        {
+            DrawLine(dl, camera, _playerPos, nearestBoss.Value.Pos,
+                nearestBoss.Value.Attackable ? Settings.AttackLineColor.Value.ToImgui() : Settings.BossLineColor.Value.ToImgui(),
+                thick, nearestBoss.Value.Label);
+            // every OTHER attackable boss too (Elder + Shaper: both lines, nearest one thicker)
+            foreach (var t in bossTargets.Where(t => t.Attackable && t.Pos != nearestBoss.Value.Pos))
+                DrawLine(dl, camera, _playerPos, t.Pos, Settings.AttackLineColor.Value.ToImgui(), MathF.Max(1.5f, thick * 0.6f), t.Label);
+        }
+
+        if (Settings.LineToSoak.Value && Opt(_enc.Id, "soak"))
+        {
+            var soaks = _targets.Where(t => t.Soak).OrderBy(t => Vector3N.Distance(t.Pos, _playerPos)).ToList();
+            for (int i = 0; i < soaks.Count; i++)
+                DrawLine(dl, camera, _playerPos, soaks[i].Pos, Settings.SoakLineColor.Value.ToImgui(), i == 0 ? thick : 1.5f, i == 0 ? "SOAK " + soaks[i].Label : null);
+        }
+    }
+
+    private void DrawLine(ImDrawListPtr dl, Camera camera, Vector3N from, Vector3N to, uint color, float thickness, string label)
+    {
+        if (Settings.DrawInWorld.Value)
+        {
+            var a = camera.WorldToScreen(from);
+            var b = camera.WorldToScreen(to);
+            if (a != Vector2N.Zero && b != Vector2N.Zero)
+            {
+                dl.AddLine(a, b, color, thickness);
+                dl.AddCircleFilled(b, 6f, color);
+                if (!string.IsNullOrEmpty(label)) dl.AddText(b + new Vector2N(8, -8), 0xFFFFFFFF, label);
+            }
+        }
+
+        if (Settings.DrawOnMap.Value && _largeMap != null)
+        {
+            var a = WorldToMap(from);
+            var b = WorldToMap(to);
+            dl.AddLine(a, b, color, thickness);
+        }
+    }
+
+    // world (numerics, world units) -> minimap position, same projection as SimonSaysWhat
+    private Vector2N WorldToMap(Vector3N world)
+    {
+        var grid = new Vector2N(world.X / GridToWorld, world.Y / GridToWorld);
+        var delta = grid - _playerGrid;
+        var playerHeight = -_playerRender.UnclampedHeight;
+        var terrain = GameController.IngameState.Data.GetTerrainHeightAt(grid);
+        var deltaZ = (playerHeight + terrain) * PoeMapExtension.WorldToGridConversion;
+        return _mapCenter + _mapScale * Vector2N.Multiply(
+            new Vector2N(delta.X - delta.Y, deltaZ - (delta.X + delta.Y)),
+            new Vector2N(CameraAngleCos, CameraAngleSin));
+    }
+
+    // DBM-style HUD: title, big centre alert, ATTACK line, stack of shrinking timer bars (cast timers, cooldowns, hp triggers)
+    private class Bar { public string Label; public double Remain; public double Total; public string Right; public uint Fill; public bool Hp; public bool Immune; public bool Up; }
+
+    private void DrawHud(ImDrawListPtr dl, SharpDX.RectangleF rect)
+    {
+        var cx = rect.Width * Settings.HudX.Value;
+        var y = rect.Height * Settings.HudY.Value;
+        var now = Now;
+
+        void Line(string text, uint color)
+        {
+            var size = ImGui.CalcTextSize(text);
+            var pos = new Vector2N(cx - size.X / 2f, y);
+            dl.AddRectFilled(pos - new Vector2N(8, 3), pos + size + new Vector2N(8, 3), 0xAA000000, 4f);
+            dl.AddText(pos, color, text);
+            y += size.Y + 8;
+        }
+
+        if (Settings.ShowPhaseInfo.Value)
+        {
+            var title = $"{_enc.Name}{(_uber ? "  [UBER]" : "")}";
+            if (_manualScan) title += $"   * SCANNING {TimeSpan.FromSeconds(_rec.IsOpen ? _rec.T : 0):mm\\:ss}  ({Settings.ScanKey.Value} = stop)";
+            else if (_scanMode && !_rec.IsOpen) title += "   (scan: waiting for a unique monster)";
+            Line(title, _manualScan ? 0xFF40D0FF : 0xFFFFFFFF);
+        }
+
+        if (_enc.Stages.Count > 0 && Opt(_enc.Id, "stage"))
+        {
+            var cur = _enc.Stages[Math.Min(_stageIdx, _enc.Stages.Count - 1)];
+            Line($"STAGE {_stageIdx + 1}/{_enc.Stages.Count}: {cur.Name}", 0xFF40D0FF);
+            if (_stageIdx + 1 < _enc.Stages.Count)
+            {
+                var nx = _enc.Stages[_stageIdx + 1];
+                Line($"NEXT: {nx.Name}" + (string.IsNullOrEmpty(nx.Hint) ? "" : $"   ({nx.Hint})"), 0xFFB0B0B0);
+            }
+        }
+
+        if (!string.IsNullOrEmpty(_attackNowLabel))
+            Line($"ATTACK: {_attackNowLabel}" + (string.IsNullOrEmpty(_attackNextLabel) ? "" : $"   NEXT: {_attackNextLabel}"), 0xFF50FF50);
+
+        // ---- big centre alert (DBM "special warning") ----
+        if (Settings.ShowCallouts.Value && Opt(_enc.Id, "callouts") && now < _calloutUntil && !string.IsNullOrEmpty(_currentCallout))
+        {
+            var blink = ((int)(now * 4)) % 2 == 0;
+            // (no font-scale API in this ImGui binding): wide banner + 'bold' text drawn with a 1px offset
+            var scale = Settings.CalloutScale.Value;
+            var size = ImGui.CalcTextSize(_currentCallout);
+            var pos = new Vector2N(cx - size.X / 2f, rect.Height * 0.32f);
+            var pad = new Vector2N(14f * scale, 6f * scale);
+            dl.AddRectFilled(pos - pad, pos + size + pad, blink ? 0xCC1010A0 : 0xCC000000, 8f);
+            dl.AddRect(pos - pad, pos + size + pad, 0xFF00E0FF, 8f, 2f, ImDrawFlags.None);
+            foreach (var off in new[] { new Vector2N(1, 0), new Vector2N(-1, 0), new Vector2N(0, 1), new Vector2N(0, -1), Vector2N.Zero })
+                dl.AddText(pos + off, 0xFF00E0FF, _currentCallout);
+        }
+
+        var barsOn = Settings.ShowBars.Value && Opt(_enc.Id, "bars");
+        if (!barsOn) goto debug;
+
+        // ---- collect bars ----
+        var bars = new List<Bar>();
+        _active.RemoveAll(a => now - a.Start > a.Duration + 0.5);
+        foreach (var a in _active)
+        {
+            var remain = a.Duration - (now - a.Start);
+            var phase = a.Kind == "phase" || a.Kind == "oneshot";
+            bars.Add(new Bar { Label = a.Label, Remain = remain, Total = a.Duration, Right = remain > 0 ? remain.ToString("F1") : "NOW",
+                               Fill = phase ? 0xFF2040FF : 0xFFE08020 });
+        }
+        if (Settings.ShowTimers.Value)
+        {
+            foreach (var def in _enc.Skills)
+            {
+                if (!_stats.TryGetValue(def.Key, out var st) || st.Count == 0 || !st.Armed) continue;
+                if (_active.Any(a => a.Key == def.Key) || !Opt(_enc.Id, "skill:" + def.Key)) continue;
+                var cd = st.DbCooldown ?? (st.Count >= 2 ? (float?)(st.IntervalSum / (st.Count - 1)) : null);
+                if (cd == null || cd.Value < 3f) continue;
+                var remain = cd.Value - (now - st.LastCast);
+                if (remain <= -1) continue;   // a finished timer disappears instead of lingering
+                bars.Add(new Bar { Label = def.Name + (st.DbCooldown == null ? " ~" : ""), Remain = remain, Total = cd.Value,
+                                   Right = remain > 0 ? remain.ToString("F1") : "READY?", Fill = 0xFFB07030 });
+            }
+        }
+        // encounter start: boss seen (it starts talking) but not attackable yet
+        if (Opt(_enc.Id, "intro") && (_uber && _enc.IntroUberSec.HasValue ? _enc.IntroUberSec : _enc.IntroSec) is > 3f && _wasAttackable.Count == 0 && _firstBossSeen > 0)
+        {
+            var introTotal = (_uber && _enc.IntroUberSec.HasValue ? _enc.IntroUberSec.Value : _enc.IntroSec.Value);
+            var rem = introTotal - (now - _firstBossSeen);
+            if (rem > -3)
+                bars.Add(new Bar { Label = $"{_enc.Name.Split('(')[0].Trim()}: FIGHT STARTS", Remain = rem, Total = introTotal, Fill = 0xFF40C040,
+                                   Right = rem > 0 ? rem.ToString("F1") : "NOW" });
+        }
+
+        // immunity countdown: boss that WAS attackable and is now immune/untargetable
+        if (Opt(_enc.Id, "immune"))
+        {
+            foreach (var kv in _immuneSince)
+            {
+                if (!_bosses.TryGetValue(kv.Key, out var ib) || !ib.IsValid) continue;
+                var name = ShortName(ib.Path); var el = now - kv.Value.T0;
+                var est = ImmuneEstimate(name, kv.Value.Hp);
+                if (est.HasValue)
+                    bars.Add(new Bar { Label = $"{name.Split('@')[0]}  IMMUNE", Remain = est.Value - el, Total = est.Value, Fill = 0xFFC060C0, Immune = true,
+                                       Right = est.Value - el > 0 ? (est.Value - el).ToString("F1") : "SOON" });
+                else
+                    bars.Add(new Bar { Label = $"{name.Split('@')[0]}  IMMUNE (no estimate yet)", Remain = el + 9000, Total = 1, Fill = 0xFFC060C0, Immune = true, Up = true, Right = $"+{el:F0}s" });
+            }
+        }
+        bars = bars.OrderBy(b => b.Remain).Take(Settings.MaxBars.Value).ToList();
+
+        // hp triggers: shown as bars that fill as the boss approaches the threshold
+        if (Settings.ShowUpcoming.Value && _enc.HpTriggers.Count > 0 && Opt(_enc.Id, "hp"))
+        {
+            var focusHp = _hpHistory.Count > 0 ? _hpHistory.Last().Hp * 100f : (float?)null;
+            var rate = HpPerSecond();
+            foreach (var tr in _enc.HpTriggers)
+            {
+                var trig = _uber && tr.UberHp.HasValue ? tr.UberHp.Value : tr.Hp;
+                if (focusHp == null || focusHp.Value <= trig || focusHp.Value - trig > 40f) continue;
+                var eta = rate.HasValue ? (focusHp.Value - trig) / (rate.Value * 100f) : (double?)null;
+                bars.Add(new Bar { Hp = true, Label = $"@{trig:F0}%  {tr.Callout ?? tr.What}", Remain = focusHp.Value - trig, Total = 40,
+                                   Right = eta.HasValue ? $"~{eta.Value:F0}s" : $"{focusHp.Value:F0}%", Fill = 0xFF30A0FF });
+                if (!Settings.ShowAllUpcoming.Value) break;
+            }
+        }
+
+        DrawBarList(dl, rect, bars);
+
+        debug:
+        if (Settings.DebugOverlay.Value)
+        {
+            Line($"enc={_enc.Id} area={_areaId} lvl={_areaLevel} bosses={_bosses.Count} rec={(_rec.IsOpen ? _rec.T.ToString("F0") + "s" : "off")}", 0xFFAAAAAA);
+            foreach (var b in _bossInfo.Take(6)) Line($"{ShortName(b.Boss)}: skill='{b.Skill}' hp={b.Hp * 100:F0}%", 0xFFAAAAAA);
+        }
+    }
+
+    public override void OnUnload() => _rec.Close();
+}
