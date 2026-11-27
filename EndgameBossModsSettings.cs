@@ -55,15 +55,15 @@ public class EndgameBossModsSettings : ISettings
     public HotkeyNodeV2 MarkKey { get; set; } = new HotkeyNodeV2(Keys.F8);
     public ToggleNode RecordPlayerBuffs { get; set; } = new(true);
     public ToggleNode RecordGroundObjects { get; set; } = new(true);
-    public RangeNode<float> GroundObjectMaxDistance { get; set; } = new(250f, 20f, 400f);
+    public RangeNode<float> GroundObjectMaxDistance { get; set; } = new(334f, 20f, 400f);
     /// <summary>Full-state sample period. 100-250 ms gives near-continuous data; the file is written on a background thread.</summary>
     public RangeNode<int> SnapshotIntervalMs { get; set; } = new(100, 100, 1000);
     /// <summary>Slow sample period used until a boss is near/damaged/casting (map clearing, walking to the boss).</summary>
     public RangeNode<int> PreFightIntervalMs { get; set; } = new(1000, 250, 5000);
     /// <summary>Grid distance to a boss at which fast recording starts.</summary>
-    public RangeNode<float> EngageDistance { get; set; } = new(130f, 30f, 400f);
-    public RangeNode<float> SnapshotRadius { get; set; } = new(250f, 30f, 400f);
-    public RangeNode<int> MaxSnapshotObjects { get; set; } = new(150, 20, 600);
+    public RangeNode<float> EngageDistance { get; set; } = new(333f, 30f, 400f);
+    public RangeNode<float> SnapshotRadius { get; set; } = new(332f, 30f, 400f);
+    public RangeNode<int> MaxSnapshotObjects { get; set; } = new(600, 20, 600);
     // Encounter selection (GUI)
     /// <summary>"" = auto-detect from area id. Otherwise treat every area as this encounter.</summary>
     public TextNode ForceEncounterId { get; set; } = new("");
