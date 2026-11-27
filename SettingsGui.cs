@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Threading.Tasks;
 using ExileCore;
 using Vector4N = System.Numerics.Vector4;
 
@@ -57,6 +61,61 @@ public partial class EndgameBossMods
         var open = ImGui.CollapsingHeader(title, defaultOpen ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None);
         ImGui.PopStyleColor(3);
         return open;
+    }
+
+
+    // ---- logs: open folder / one ZIP file to send ----
+    private volatile string _zipStatus = "";
+    private volatile bool _zipBusy;
+
+    private void OpenRecordingsFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(RecordingsDir);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{RecordingsDir}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) { _zipStatus = "Could not open the folder: " + ex.Message; }
+    }
+
+    /// <summary>Packs the recordings into ONE zip in Recordings/exports (runs in the background; files being written are read with sharing).</summary>
+    private void CreateLogsZip(bool full)
+    {
+        if (_zipBusy) return;
+        _zipBusy = true; _zipStatus = "Creating ZIP ...";
+        var dir = RecordingsDir;
+        Task.Run(() =>
+        {
+            try
+            {
+                var exports = Path.Combine(dir, "exports");
+                Directory.CreateDirectory(exports);
+                var name = $"EndgameBossMods_{(full ? "full" : "summaries")}_{DateTime.Now:yyyyMMdd_HHmmss}.zip";
+                var zipPath = Path.Combine(exports, name);
+                var files = Directory.GetFiles(dir, full ? "*.*" : "*.summary.json", SearchOption.TopDirectoryOnly)
+                                     .Where(f => f.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".summary.json", StringComparison.OrdinalIgnoreCase))
+                                     .Where(f => full || f.EndsWith(".summary.json", StringComparison.OrdinalIgnoreCase))
+                                     .ToList();
+                if (files.Count == 0) { _zipStatus = "No recordings found in " + dir; return; }
+                using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+                {
+                    var n = 0;
+                    foreach (var f in files)
+                    {
+                        _zipStatus = $"Creating ZIP ... {++n}/{files.Count}";
+                        var entry = zip.CreateEntry(Path.GetFileName(f), CompressionLevel.Optimal);
+                        using var es = entry.Open();
+                        using var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                        fs.CopyTo(es);
+                    }
+                }
+                var mb = new FileInfo(zipPath).Length / 1048576.0;
+                _zipStatus = $"ZIP ready: {name}  ({files.Count} files, {mb:F1} MB)  -> folder 'exports'";
+                try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{zipPath}\"") { UseShellExecute = true }); } catch { }
+            }
+            catch (Exception ex) { _zipStatus = "ZIP failed: " + ex.Message; }
+            finally { _zipBusy = false; }
+        });
     }
 
     private void DrawSectionedSettings()
@@ -132,6 +191,15 @@ public partial class EndgameBossMods
             SlF("Ground object max distance", Settings.GroundObjectMaxDistance);
             SlI("Max objects per snapshot", Settings.MaxSnapshotObjects);
             Hot("Mark hotkey (optional)", Settings.MarkKey);
+            ImGui.Separator();
+            TC(new Vector4N(1f, 0.55f, 0.55f, 1f), "Logs - one file to send");
+            if (ImGui.Button("Open recordings folder")) OpenRecordingsFolder();
+            ImGui.SameLine();
+            if (ImGui.Button(_zipBusy ? "working ..." : "ZIP: summaries only (small)")) CreateLogsZip(false);
+            ImGui.SameLine();
+            if (ImGui.Button(_zipBusy ? "working ..." : "ZIP: everything (large)")) CreateLogsZip(true);
+            if (!string.IsNullOrEmpty(_zipStatus)) TW(_zipStatus);
+            TD("Summaries (.summary.json) are tens-hundreds of KB per fight and hold the casts, timings, hp thresholds and spawns - usually enough. 'Everything' adds the full 100 ms recordings (tens of MB each).");
         }
 
         if (Section("5. MANUAL SCAN - unknown bosses / events (Delve architects ...)", new Vector4N(1f, 0.6f, 0.15f, 1f)))
