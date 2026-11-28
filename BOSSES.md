@@ -1,5 +1,5 @@
 # Endgame boss database (PoE 1, 3.30) – DRAFT v0
-> **Newer data: see MEASURED.md (generated from the live walkthrough) and README.md. This file is the first wiki-based draft.**
+> **Newer data: see MEASURED.md (generated from the live walkthrough) and ASSUMPTIONS.md. This file is the first wiki-based draft.**
 
 Sources: poewiki.net (boss pages, `areas`/`monsters` Cargo tables), poedb.tw/us/Pinnacle_boss (Damage%/Life%).
 Status: **wiki-derived, nothing measured in-game yet.** Every number below is a wiki number (taken at the wiki's reference area level) – the Recorder will replace them with live measurements.
