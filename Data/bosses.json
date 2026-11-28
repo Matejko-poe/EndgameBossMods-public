@@ -1089,7 +1089,8 @@
           "measured": false,
           "skillIdHint": "DTTConsumeBossDashSlam",
           "timing": "unknown",
-          "uberTiming": "unknown"
+          "uberTiming": "unknown",
+          "castSec": 3.25
         },
         {
           "key": "tentacle_slam",
@@ -1113,7 +1114,8 @@
             "mean": 20.6,
             "min": 12.8,
             "max": 29.7
-          }
+          },
+          "castSec": 3.0
         },
         {
           "key": "lightning_beam",
@@ -1136,7 +1138,8 @@
             "mean": 15.0,
             "min": 7.6,
             "max": 22.3
-          }
+          },
+          "castSec": 6.0
         },
         {
           "key": "doom_phase",
@@ -1220,7 +1223,9 @@
       "hpTriggerNote": [
         "Doom Phase thresholds - MEASURE"
       ],
-      "soakPaths": [],
+      "soakPaths": [
+        "ConsumeMonsters/ConsumeBossMavenOrbMarkers"
+      ],
       "measuredRun": {
         "date": "2026-11-25",
         "areaLevel": 84,
@@ -1332,7 +1337,19 @@
             "count": 2
           }
         }
-      ]
+      ],
+      "soakStateName": "active",
+      "soakStateValues": [
+        2
+      ],
+      "soakAllowDead": true,
+      "soakStyles": {
+        "ConsumeBossMavenOrbMarkers": {
+          "color": "#4DCCFF",
+          "label": "DOOM SPHERE"
+        }
+      },
+      "soakNote": "Doom spheres = ConsumeBossMavenOrbMarkers (source: syrairc/BossMods EaterOfWorlds.cs). StateMachine state 'active': 2 = armed (go in), 1 = already done; charging takes ~0.53s. Friend's constants (unverified by us): Hunger (DTTConsumeBossDashSlam) delay 3.25s, Beam lock after 2.0s and ends at 6.0s, Writhing Mass slam delay 3.0s, horror orb wave every ~30s, Doom fail after ~20s (we measured 14-18s)."
     },
     {
       "id": "sirus",
@@ -4828,20 +4845,20 @@
       ],
       "pickupHeuristic": false,
       "soakPaths": [
-        "AtlasMemory/AngerBoss/BenevolenceBossRed",
-        "AtlasMemory/IgnoranceBoss/BenevolenceBossBlue"
+        "AtlasMemories/BenevolenceBoss/Arena/Collectable1",
+        "AtlasMemories/BenevolenceBoss/Arena/Collectable2"
       ],
-      "soakNote": "UNCONFIRMED rose candidates: Red/Blue unique monsters (BenevolenceBossRed/Blue) that appear in pairs at the start of each rose phase (uber: 35.0s, 65.2s, 95.5s). Player buffs benevolenceboss_collectable1/2 follow 0.6-3s before the boss becomes attackable again. Evidence: collectable2 pickups happened within 3-5 grid units of a Red spawn (3 of 3 rose phases).",
+      "soakNote": "Roses = entities Metadata/Monsters/AtlasMemories/BenevolenceBoss/Arena/Collectable1 and Collectable2 (EntityType None, components Positioned/Animated/StateMachine/Render). Found in a recording shared by a friend (syrairc/BossMods logs): Collectable2 spawned at 8.6s (despawn 18.5s), Collectable1 at 18.6s (despawn 29.6s) etc.; a StateMachine state 'delete' precedes the despawn. Colours: collectable2 pickups matched the red unique monster in our recordings, so 1 = blue, 2 = red (unverified). The earlier red/blue monster guess was dropped.",
       "soakAllowDead": true,
       "introUberSec": 19.3,
       "soakStyles": {
-        "BenevolenceBossRed": {
-          "color": "#FF3030",
-          "label": "RED ROSE"
-        },
-        "BenevolenceBossBlue": {
+        "Collectable1": {
           "color": "#3C8CFF",
-          "label": "BLUE ROSE"
+          "label": "ROSE 1 (blue)"
+        },
+        "Collectable2": {
+          "color": "#FF3030",
+          "label": "ROSE 2 (red)"
         }
       }
     },
@@ -7306,6 +7323,47 @@
             "count": 2
           },
           "hint": "finish her"
+        }
+      ]
+    },
+    {
+      "id": "delve_ahuatotli",
+      "name": "Ahuatotli, the Blind (Delve: Vaal City)",
+      "arena": "Azurite Mine Vaal City node (area id Delve_Main) - attaches automatically when the boss appears",
+      "areaIds": [],
+      "manualOnly": true,
+      "uberAreaLevel": null,
+      "bossPathHints": [
+        "LeagueDelve/VaalCityBoss@"
+      ],
+      "source": "syrairc/BossMods Ahuatotli.cs (entity path + hazard visuals); NOT recorded by us yet",
+      "phases": [
+        {
+          "id": "p1",
+          "name": "Single phase (unknown)",
+          "enter": "boss attackable",
+          "exit": "death"
+        }
+      ],
+      "hpTriggers": [],
+      "immuneWindows": [],
+      "introSec": null,
+      "skills": [],
+      "dangerVisuals": [
+        "blood_bomb/marker",
+        "blood_magic_strike/marker/doompit"
+      ],
+      "dangerNote": "Hazard visuals used by the friend's plugin: blood_bomb/marker (blast markers), blood_magic_strike/marker/doompit (explosion pits); SpiritBombProjectile and DelveBloodMeteor projectiles show their landing spot in Positioned.TravelTarget.",
+      "measuredRun": {
+        "date": null,
+        "notes": [
+          "No recording yet - record this boss to measure it."
+        ]
+      },
+      "stages": [
+        {
+          "name": "Fight",
+          "start": null
         }
       ]
     }

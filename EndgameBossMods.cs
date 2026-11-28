@@ -412,7 +412,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         // soak objects (paths come from bosses.json soakPaths after the Recorder run)
         if (Settings.LineToSoak.Value && _enc.SoakPaths.Count > 0 && Opt(_enc.Id, "soak"))
         {
-            foreach (var kind in new[] { EntityType.Effect, EntityType.MiscellaneousObjects, EntityType.IngameIcon, EntityType.Monster })
+            foreach (var kind in new[] { EntityType.Effect, EntityType.MiscellaneousObjects, EntityType.IngameIcon, EntityType.Monster, EntityType.None })
             {
                 IEnumerable<Entity> list;
                 try { list = GameController.EntityListWrapper.ValidEntitiesByType[kind]; } catch { continue; }
@@ -425,6 +425,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
                         {
                             // handled/activated spheres have CurHP 0, except for encounters that list their soak monsters as always valid
                             if (kind == EntityType.Monster && !e.IsAlive && !_enc.SoakAllowDead) break;
+                            if (!string.IsNullOrEmpty(_enc.SoakStateName) && !SoakStateOk(e)) break;
                             if (_soakLogged.Add(e.Id))
                                 LogMessage($"[EndgameBossMods] soak object {ShortName(p)} id={e.Id} alive={e.IsAlive} targetable={e.IsTargetable} hidden={e.IsHidden} dist={DistanceToPlayer(e):F0}");
                             if (_enc.SoakAllowDead) _soakMem[e.Id] = (e.PosNum, ShortName(p), Now);
@@ -703,6 +704,20 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
     }
 
     private readonly HashSet<uint> _soakLogged = new();
+
+    /// <summary>True when the entity's StateMachine has the configured soak state with one of the configured values.</summary>
+    private bool SoakStateOk(Entity e)
+    {
+        try
+        {
+            var sm = e.GetComponent<StateMachine>();
+            if (sm?.States == null) return false;
+            foreach (var st in sm.States)
+                if (st.Name == _enc.SoakStateName && _enc.SoakStateValues.Contains(st.Value)) return true;
+        }
+        catch { }
+        return false;
+    }
     private static readonly EntityType[] PickupTypes = { EntityType.MiscellaneousObjects, EntityType.Chest, EntityType.Npc, EntityType.Shrine };
     private static readonly string[] PickupExclude =
     {
@@ -731,7 +746,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
 
     private static readonly EntityType[] SnapshotTypes =
     {
-        EntityType.Monster, EntityType.MiscellaneousObjects, EntityType.IngameIcon, EntityType.Terrain, EntityType.Daemon, EntityType.Effect
+        EntityType.Monster, EntityType.MiscellaneousObjects, EntityType.IngameIcon, EntityType.Terrain, EntityType.Daemon, EntityType.Effect, EntityType.None
     };
 
     private static string SafeSkill(Entity e)

@@ -67,3 +67,7 @@ If you feel like it: run the plugin during your boss fights (recording is on by 
 
 Measured so far (2026-11): Maven (normal + uber), Sirus (normal + uber), Uber Elder, Cortex (uber), Dread (uber), Neglect (uber, short), Catarina/Ziggurat, Saresh, Kurgal, Aul, Shaper, Elder, Exarch, Eater, Fear (partial).
 Open items: Dread rose confirmation in game (red/blue unique monsters), Eater's real Doom spheres, Sirus clone phase, Exarch runes, Cortex skull/void-sand hazards, Nightmare maps other than Ziggurat.
+
+## Credits
+
+Boss logs and hazard/entity findings (Dread roses, Eater doom spheres, Delve boss visuals) were shared by **syrairc** (https://github.com/syrairc/BossMods) - thank you! Only facts (entity paths, constants) were taken; the code is independent.
