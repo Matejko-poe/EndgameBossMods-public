@@ -74,6 +74,18 @@ public class StageDef
     [JsonProperty("start")] public StageStart Start { get; set; }
 }
 
+public class TravelDef
+{
+    [JsonProperty("path")] public string Path { get; set; }
+    /// <summary>"landing" = circle at the target + ring that fills until the impact; "lane" = line along the whole flight path.</summary>
+    [JsonProperty("style")] public string Style { get; set; } = "landing";
+    /// <summary>Landing radius in grid units (landing style).</summary>
+    [JsonProperty("radius")] public float? Radius { get; set; }
+    /// <summary>Seconds from first sighting to the impact (fills the ring); 0 = no ring.</summary>
+    [JsonProperty("delay")] public float Delay { get; set; }
+    [JsonProperty("label")] public string Label { get; set; }
+}
+
 public class SoakStyle
 {
     [JsonProperty("color")] public string Color { get; set; }
@@ -124,6 +136,8 @@ public class EncounterDef
     [JsonProperty("dangerPaths")] public List<string> DangerPaths { get; set; } = new();
     /// <summary>Effects share generic paths, so hazards made of effects are matched by the name of their visual (".ao" file), case-insensitive substring, e.g. "voidsand".</summary>
     /// <summary>Danger paths that are only drawn as small dots (already active objects), not as big circles.</summary>
+    /// <summary>Projectile-like entities whose flight path is known in advance (Positioned.TravelStart/TravelTarget): draw where they land ("landing") or the lane they fly along ("lane").</summary>
+    [JsonProperty("travelPaths")] public List<TravelDef> TravelPaths { get; set; } = new();
     [JsonProperty("dangerDots")] public List<string> DangerDots { get; set; } = new();
     [JsonProperty("dangerVisuals")] public List<string> DangerVisuals { get; set; } = new();
 

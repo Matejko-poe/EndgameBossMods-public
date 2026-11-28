@@ -129,7 +129,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         _rec.Close();
         _enc = null; _uber = false; _scanMode = false; _manualScan = false; _active.Clear();
         _bosses.Clear(); _lastSkill.Clear(); _lastHpStep.Clear(); _spawned.Clear();
-        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _visCache.Clear(); _prevHp = -1; _soakMem.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
+        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _travel.Clear(); _travelFirst.Clear(); _travelLogged.Clear(); _visCache.Clear(); _prevHp = -1; _soakMem.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
         _currentCallout = "";
 
         _areaId = area?.Area?.Id ?? "";
@@ -406,6 +406,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         UpdateEnded(now);
         UpdateFocus(now);
         ScanDangers();
+        ScanTravel(now);
         RecordHit(player, now);
         TakeSnapshot(now, player);
 
@@ -790,6 +791,95 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
                         if (_enc.DangerDots.Contains(dp)) _dots.Add(e.PosNum); else _dangers.Add(e.PosNum);
                         break;
                     }
+            }
+        }
+    }
+
+
+    // ---- projectile flight paths (Positioned.TravelStart / TravelTarget) ----
+    private readonly List<(Vector3N From, Vector3N To, TravelDef Def, double Age)> _travel = new();
+    private readonly Dictionary<uint, double> _travelFirst = new();
+    private readonly HashSet<uint> _travelLogged = new();
+
+    private void ScanTravel(double now)
+    {
+        _travel.Clear();
+        if (_enc == null || _enc.TravelPaths.Count == 0) { return; }
+        var draw = Settings.DrawDanger.Value && Opt(_enc.Id, "danger");
+        if (!draw && !_rec.IsOpen) return;
+        foreach (var kind in new[] { EntityType.None, EntityType.Effect, EntityType.Monster, EntityType.MiscellaneousObjects })
+        {
+            IEnumerable<Entity> list;
+            try { list = GameController.EntityListWrapper.ValidEntitiesByType[kind]; } catch { continue; }
+            foreach (var e in list)
+            {
+                if (!e.IsValid) continue;
+                var p = e.Path;
+                if (string.IsNullOrEmpty(p)) continue;
+                foreach (var tp in _enc.TravelPaths)
+                {
+                    if (!p.Contains(tp.Path, StringComparison.Ordinal)) continue;
+                    Positioned pos;
+                    try { pos = e.GetComponent<Positioned>(); } catch { break; }
+                    if (pos == null) break;
+                    var target = pos.TravelTarget; var start = pos.TravelStart;
+                    if (target.LengthSquared() < 1f) break;
+                    if (!_travelFirst.ContainsKey(e.Id)) _travelFirst[e.Id] = now;
+                    if (_rec.IsOpen && _travelLogged.Add(e.Id) && _travelLogged.Count < 400)
+                        _rec.Write("travel", new { id = e.Id, path = ShortName(p), from = new { x = Math.Round(start.X / GridToWorld, 1), y = Math.Round(start.Y / GridToWorld, 1) }, to = new { x = Math.Round(target.X / GridToWorld, 1), y = Math.Round(target.Y / GridToWorld, 1) } });
+                    if (draw && Opt(_enc.Id, "dpath:" + tp.Path))
+                        _travel.Add((e.PosNum, new Vector3N(target.X, target.Y, e.PosNum.Z), tp, now - _travelFirst[e.Id]));
+                    break;
+                }
+            }
+        }
+        if (_travelFirst.Count > 2000) _travelFirst.Clear();
+    }
+
+    private void WorldCircle(ImDrawListPtr dl, Camera camera, Vector3N centre, float radiusWorld, uint col, float thick)
+    {
+        var prev = Vector2N.Zero;
+        for (int i = 0; i <= 24; i++)
+        {
+            var a = 2f * MathF.PI * i / 24f;
+            var scr = camera.WorldToScreen(centre + new Vector3N(MathF.Cos(a) * radiusWorld, MathF.Sin(a) * radiusWorld, 0));
+            if (i > 0 && prev != Vector2N.Zero && scr != Vector2N.Zero) dl.AddLine(prev, scr, col, thick);
+            prev = scr;
+        }
+    }
+
+    private void DrawTravel(ImDrawListPtr dl, Camera camera)
+    {
+        if (_travel.Count == 0) return;
+        var col = Settings.DangerColor.Value.ToImgui();
+        foreach (var (from, to, def, age) in _travel)
+        {
+            var landing = !string.Equals(def.Style, "lane", StringComparison.OrdinalIgnoreCase);
+            if (Settings.DrawInWorld.Value)
+            {
+                var a = camera.WorldToScreen(from);
+                var b = camera.WorldToScreen(to);
+                if (a != Vector2N.Zero && b != Vector2N.Zero)
+                {
+                    dl.AddLine(a, b, (col & 0x00FFFFFF) | (landing ? 0x80000000u : 0xC0000000u), landing ? 1.5f : 3.5f);
+                    if (!landing) dl.AddCircleFilled(a, 5f, col);
+                }
+                if (landing && b != Vector2N.Zero)
+                {
+                    var rw = (def.Radius ?? Settings.DangerRadius.Value) * GridToWorld;
+                    WorldCircle(dl, camera, to, rw, col, 2.5f);
+                    if (def.Delay > 0.2f)
+                        WorldCircle(dl, camera, to, rw * (float)Math.Clamp(age / def.Delay, 0.05, 1.0), 0xFFFFFFFF, 2f);   // ring fills until the impact
+                    if (!string.IsNullOrEmpty(def.Label)) dl.AddText(b + new Vector2N(8, -8), 0xFFFFFFFF, def.Label);
+                }
+                else if (!landing && b != Vector2N.Zero && !string.IsNullOrEmpty(def.Label))
+                    dl.AddText(b + new Vector2N(6, -8), 0xFFFFFFFF, def.Label);
+            }
+            if (Settings.DrawOnMap.Value && _largeMap != null && _playerRender != null)
+            {
+                var ma = WorldToMap(from); var mb = WorldToMap(to);
+                dl.AddLine(ma, mb, col, 1.5f);
+                dl.AddCircle(mb, 4f, col, 12, 2f);
             }
         }
     }
@@ -1335,6 +1425,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
 
         DrawGuideLines(dl, camera);
         DrawDangers(dl, camera);
+        DrawTravel(dl, camera);
         DrawHud(dl, rect);
 
         ImGui.End();

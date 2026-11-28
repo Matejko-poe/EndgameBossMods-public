@@ -1024,7 +1024,15 @@
             "count": 3
           }
         }
-      ]
+      ],
+      "travelPaths": [
+        {
+          "path": "Projectiles/CleansingFireWall",
+          "style": "lane",
+          "label": "FIREBALL LANE"
+        }
+      ],
+      "travelNote": "Fires of a Thousand Suns: the fireball projectiles (Metadata/Projectiles/CleansingFireWall, ~970 per fight) fly in straight lanes; the lane line is drawn from the ball to its target (Positioned.TravelTarget). Source: syrairc/BossMods SearingExarch.cs."
     },
     {
       "id": "eater",
@@ -7365,7 +7373,24 @@
           "name": "Fight",
           "start": null
         }
-      ]
+      ],
+      "travelPaths": [
+        {
+          "path": "SpiritBombProjectile",
+          "style": "landing",
+          "radius": 27.6,
+          "delay": 2.3,
+          "label": "SPIRIT BOMB"
+        },
+        {
+          "path": "DelveBloodMeteor",
+          "style": "landing",
+          "radius": 11.0,
+          "delay": 0,
+          "label": "METEOR"
+        }
+      ],
+      "travelNote": "Landing spots from Positioned.TravelTarget. Radii converted from the friend's plugin (world units / 10.87): spirit bomb ~300 -> 27.6 grid, meteor ~120 -> 11 grid; spirit bomb impact ~2.3s after the projectile appears."
     }
   ],
   "phase2_candidates": [

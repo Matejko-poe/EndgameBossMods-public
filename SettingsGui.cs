@@ -271,10 +271,10 @@ public partial class EndgameBossMods
         Opt2("Timer bars", "bars"); ImGui.SameLine(); Opt2("Immune countdown", "immune"); ImGui.SameLine(); Opt2("HP trigger bars", "hp");
         Opt2("Centre alerts", "callouts"); ImGui.SameLine(); Opt2("Lines to boss", "lines"); ImGui.SameLine(); Opt2("Soak lines", "soak");
         Opt2("Danger circles", "danger"); ImGui.SameLine(); Opt2("Stage line", "stage"); ImGui.SameLine(); Opt2("Fight-start bar", "intro");
-        if (enc.DangerPaths.Count > 0 || enc.DangerVisuals.Count > 0)
+        if (enc.DangerPaths.Count > 0 || enc.DangerVisuals.Count > 0 || enc.TravelPaths.Count > 0)
         {
             TD("Danger objects (each can be hidden separately):");
-            foreach (var dp in enc.DangerPaths.Concat(enc.DangerVisuals)) { ImGui.Indent(); Opt2(dp, "dpath:" + dp); ImGui.Unindent(); }
+            foreach (var dp in enc.DangerPaths.Concat(enc.DangerVisuals).Concat(enc.TravelPaths.Select(t => t.Path))) { ImGui.Indent(); Opt2(dp, "dpath:" + dp); ImGui.Unindent(); }
         }
         TD("Per ability: tab 'Abilities' -> column Show.");
 

@@ -6,7 +6,7 @@ It activates by itself when you enter an endgame boss arena and shows what is ha
 - **Stage line** (`STAGE x/n` + `NEXT`), **fight-start countdown** and **timer bars** (cast timers, reliable cooldowns, immunity windows, hp-threshold bars)
 - **Centre alerts** (the big flashing banner) for the mechanic that was just cast or is about to happen
 - **Guide lines** to every boss you can attack *right now* (real Sirus among clones, Elder vs Shaper, ...) and to soak objects (Dread roses, Eater spheres) - in the world and on the map
-- **Danger markers** for floor hazards (circles for hazards that are about to hurt, small dots for objects that are already active)
+- **Danger markers** for floor hazards (circles for hazards that are about to hurt, small dots for objects that are already active) and **projectile prediction**: where bombs/meteors will land and which lane fireballs fly along (read from the projectile's travel target)
 - A built-in **fight recorder** (100 ms snapshots) that is used to measure everything in the database
 
 Every number in `Data/bosses.json` comes from recorded fights (or, where marked, from the wiki). If a timing is random, the plugin does not pretend otherwise: uncertain "next cast" timers are hidden by default.
