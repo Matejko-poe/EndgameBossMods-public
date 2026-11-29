@@ -84,6 +84,12 @@ public class TravelDef
     /// <summary>Seconds from first sighting to the impact (fills the ring); 0 = no ring.</summary>
     [JsonProperty("delay")] public float Delay { get; set; }
     [JsonProperty("label")] public string Label { get; set; }
+    /// <summary>"safelane" style: arena bounds (grid units) and lane spacing; lane slot = round((coord - arenaMin) / step).</summary>
+    [JsonProperty("arenaMin")] public float ArenaMin { get; set; }
+    [JsonProperty("arenaMax")] public float ArenaMax { get; set; }
+    [JsonProperty("step")] public float Step { get; set; }
+    /// <summary>Half width of a ball in grid units (default 4.1 = 45 world units).</summary>
+    [JsonProperty("ballRadius")] public float BallRadius { get; set; } = 4.1f;
 }
 
 public class SoakStyle

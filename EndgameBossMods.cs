@@ -129,7 +129,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         _rec.Close();
         _enc = null; _uber = false; _scanMode = false; _manualScan = false; _active.Clear();
         _bosses.Clear(); _lastSkill.Clear(); _lastHpStep.Clear(); _spawned.Clear();
-        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _travel.Clear(); _travelFirst.Clear(); _travelLogged.Clear(); _visCache.Clear(); _prevHp = -1; _soakMem.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
+        _spawnCountByPath.Clear(); _lastBuffs.Clear(); _lastAttackable.Clear(); _lastBossBuffs.Clear(); _hpHistory.Clear(); _focusId = 0; _engaged = false; _immuneSince.Clear(); _wasAttackable.Clear(); _immuneHistory.Clear(); _evCount.Clear(); _seenSpawn.Clear(); _pickupSeen.Clear(); _travel.Clear(); _laneBalls.Clear(); _safeSpot = null; _travelFirst.Clear(); _travelLogged.Clear(); _visCache.Clear(); _prevHp = -1; _soakMem.Clear(); _soakLogged.Clear(); _effectVisSeen.Clear(); _stageIdx = 0; _firstBossSeen = 0; _ended = false; _endedAt = 0; _deadSince = 0; _nextSnap = 0; _stats.Clear(); _targets.Clear(); _bossInfo.Clear();
         _currentCallout = "";
 
         _areaId = area?.Area?.Id ?? "";
@@ -803,7 +803,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
 
     private void ScanTravel(double now)
     {
-        _travel.Clear();
+        _travel.Clear(); _laneBalls.Clear(); _safeSpot = null; _safeNow = false;
         if (_enc == null || _enc.TravelPaths.Count == 0) { return; }
         var draw = Settings.DrawDanger.Value && Opt(_enc.Id, "danger");
         if (!draw && !_rec.IsOpen) return;
@@ -828,12 +828,99 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
                     if (_rec.IsOpen && _travelLogged.Add(e.Id) && _travelLogged.Count < 400)
                         _rec.Write("travel", new { id = e.Id, path = ShortName(p), from = new { x = Math.Round(start.X / GridToWorld, 1), y = Math.Round(start.Y / GridToWorld, 1) }, to = new { x = Math.Round(target.X / GridToWorld, 1), y = Math.Round(target.Y / GridToWorld, 1) } });
                     if (draw && Opt(_enc.Id, "dpath:" + tp.Path))
-                        _travel.Add((e.PosNum, new Vector3N(target.X, target.Y, e.PosNum.Z), tp, now - _travelFirst[e.Id]));
+                    {
+                        if (string.Equals(tp.Style, "safelane", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var dv = new Vector2N(target.X - start.X, target.Y - start.Y);
+                            var alongX = Math.Abs(dv.X) > Math.Abs(dv.Y);
+                            _laneBalls.Add((e.GridPosNum, alongX, (alongX ? dv.X : dv.Y) < 0 ? -1f : 1f, tp));
+                        }
+                        else _travel.Add((e.PosNum, new Vector3N(target.X, target.Y, e.PosNum.Z), tp, now - _travelFirst[e.Id]));
+                    }
                     break;
                 }
             }
         }
         if (_travelFirst.Count > 2000) _travelFirst.Clear();
+        if (_laneBalls.Count > 0) ComputeSafeLane();
+    }
+
+    // ---- safe lane: show where to STAND instead of where the fireballs fly (Exarch "Fires of a Thousand Suns") ----
+    private readonly List<(Vector2N Pos, bool AlongX, float Dir, TravelDef Def)> _laneBalls = new();
+    private Vector2N? _safeSpot;
+    private bool _safeNow;
+
+    /// <summary>
+    /// The wave fills every lane with a ball, then Maven zaps some of them: a lane without a living ball is free. Balls that already flew past the
+    /// player are harmless. The safe spot is the nearest free lane (rows for balls flying along X, columns for balls flying along Y).
+    /// </summary>
+    private void ComputeSafeLane()
+    {
+        var def = _laneBalls[0].Def;
+        if (def.Step <= 1f || def.ArenaMax <= def.ArenaMin) return;
+        var slots = (int)Math.Round((def.ArenaMax - def.ArenaMin) / def.Step) + 1;
+        var pp = _playerGrid;
+        var margin = def.BallRadius;
+        var rowDanger = new bool[slots]; var colDanger = new bool[slots];
+        bool rowCon = false, colCon = false;
+        foreach (var b in _laneBalls)
+        {
+            if (((b.AlongX ? pp.X - b.Pos.X : pp.Y - b.Pos.Y) * b.Dir) < -margin) continue;      // already flew past the player
+            var lane = b.AlongX ? b.Pos.Y : b.Pos.X;
+            var s = Math.Clamp((int)Math.Round((lane - def.ArenaMin) / def.Step), 0, slots - 1);
+            if (b.AlongX) { rowCon = true; rowDanger[s] = true; } else { colCon = true; colDanger[s] = true; }
+        }
+        if (!rowCon && !colCon) return;
+
+        float Value(int s) => def.ArenaMin + def.Step * s;
+        bool Free(float coord, bool[] danger)
+        {
+            for (int s = 0; s < slots; s++) if (danger[s] && Math.Abs(Value(s) - coord) <= margin + 1f) return false;
+            return true;
+        }
+        float? Nearest(float coord, bool[] danger)
+        {
+            int best = -1;
+            for (int s = 0; s < slots; s++)
+                if (!danger[s] && (best < 0 || Math.Abs(Value(s) - coord) < Math.Abs(Value(best) - coord))) best = s;
+            return best < 0 ? null : Value(best);
+        }
+        var rowSafe = !rowCon || Free(pp.Y, rowDanger);
+        var colSafe = !colCon || Free(pp.X, colDanger);
+        if (rowSafe && colSafe) { _safeNow = true; return; }
+        float ty = pp.Y, tx = pp.X;
+        if (!rowSafe) { var v = Nearest(pp.Y, rowDanger); if (v == null) return; ty = v.Value; }
+        if (!colSafe) { var v = Nearest(pp.X, colDanger); if (v == null) return; tx = v.Value; }
+        _safeSpot = new Vector2N(tx, ty);
+    }
+
+    private void DrawSafeLane(ImDrawListPtr dl, Camera camera)
+    {
+        if (_laneBalls.Count == 0) return;
+        const uint green = 0xFF50FF50;
+        if (_safeSpot.HasValue)
+        {
+            var spot = new Vector3N(_safeSpot.Value.X * GridToWorld, _safeSpot.Value.Y * GridToWorld, _playerPos.Z);
+            if (Settings.DrawInWorld.Value)
+            {
+                var a = camera.WorldToScreen(_playerPos); var b = camera.WorldToScreen(spot);
+                if (a != Vector2N.Zero && b != Vector2N.Zero)
+                {
+                    dl.AddLine(a, b, green, 4f);
+                    WorldCircle(dl, camera, spot, 5.5f * GridToWorld, green, 3.5f);
+                    WorldCircle(dl, camera, spot, 3.0f * GridToWorld, green, 2f);
+                    var dist = Vector2N.Distance(_safeSpot.Value, _playerGrid);
+                    var txt = $"SAFE LANE - STAND HERE ({dist:F0})";
+                    dl.AddText(b + new Vector2N(10, -10), 0xFFFFFFFF, txt);
+                }
+            }
+            if (Settings.DrawOnMap.Value && _largeMap != null && _playerRender != null) dl.AddCircle(WorldToMap(spot), 5f, green, 12, 2.5f);
+        }
+        else if (_safeNow && Settings.DrawInWorld.Value)
+        {
+            var a = camera.WorldToScreen(_playerPos);
+            if (a != Vector2N.Zero) dl.AddText(a + new Vector2N(-22, -70), green, "SAFE");
+        }
     }
 
     private void WorldCircle(ImDrawListPtr dl, Camera camera, Vector3N centre, float radiusWorld, uint col, float thick)
@@ -1426,6 +1513,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
         DrawGuideLines(dl, camera);
         DrawDangers(dl, camera);
         DrawTravel(dl, camera);
+        DrawSafeLane(dl, camera);
         DrawHud(dl, rect);
 
         ImGui.End();
