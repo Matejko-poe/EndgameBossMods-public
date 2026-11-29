@@ -1033,10 +1033,10 @@
           "arenaMin": 129.0,
           "arenaMax": 375.0,
           "step": 13.0,
-          "ballRadius": 4.1
+          "ballRadius": 5.2
         }
       ],
-      "travelNote": "Fires of a Thousand Suns: each wave spawns 20 fireballs (one per lane, 13 grid units apart, arena 129..375) flying along X or Y; Maven then zaps some of them (measured 2026-11-29: about half of the balls of a wave vanish after 2.8-3.5s = 14-26% of the 8.4s flight) and the lanes without a ball are the safe ones. The plugin shows the nearest free lane to stand in ('safelane' style); use style 'lane' to draw the dangerous lanes instead."
+      "travelNote": "Fires of a Thousand Suns: each wave spawns 20 fireballs (one per lane, 13 grid units apart, arena 129..375) flying along X or Y; Maven then zaps some of them (measured 2026-11-29: about half of the balls of a wave vanish after 2.8-3.5s = 14-26% of the 8.4s flight) and the lanes without a ball are the safe ones. The plugin shows the nearest free lane to stand in ('safelane' style); use style 'lane' to draw the dangerous lanes instead. Measured 2026-11-29: lanes are 13 apart and a ball hurts within ~4.5-5 of its lane centre, so the gaps BETWEEN lanes (midpoints) are safe ('find the gaps'); the plugin marks those spots."
     },
     {
       "id": "eater",

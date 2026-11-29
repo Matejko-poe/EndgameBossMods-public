@@ -803,7 +803,7 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
 
     private void ScanTravel(double now)
     {
-        _travel.Clear(); _laneBalls.Clear(); _safeSpot = null; _safeNow = false;
+        _travel.Clear(); _laneBalls.Clear(); _safeSpot = null; _safeNow = false; _bandAny = false; _cells.Clear();
         if (_enc == null || _enc.TravelPaths.Count == 0) { return; }
         var draw = Settings.DrawDanger.Value && Opt(_enc.Id, "danger");
         if (!draw && !_rec.IsOpen) return;
@@ -842,85 +842,126 @@ public partial class EndgameBossMods : BaseSettingsPlugin<EndgameBossModsSetting
             }
         }
         if (_travelFirst.Count > 2000) _travelFirst.Clear();
-        if (_laneBalls.Count > 0) ComputeSafeLane();
+        if (_laneBalls.Count > 0) ComputeSafeLane(now);
     }
 
-    // ---- safe lane: show where to STAND instead of where the fireballs fly (Exarch "Fires of a Thousand Suns") ----
+    // ---- safe cells: show where to STAND (Exarch "Fires of a Thousand Suns") ----
+    // Balls fly along X (rows) and along Y (columns), so they form a grid; the places to stand are the grid CELLS where neither the row ball
+    // nor the column ball will still pass (cell = intersection of a free row and a free column). Cells must stay safe for a short moment
+    // before they are drawn, so the display does not flicker.
     private readonly List<(Vector2N Pos, bool AlongX, float Dir, TravelDef Def)> _laneBalls = new();
     private Vector2N? _safeSpot;
     private bool _safeNow;
+    private bool _bandAny;
+    private readonly List<(float X, float Y)> _cells = new();
+    private double[] _cellSince = Array.Empty<double>();
+    private float _cellHalf;
+    private const double CellStableSec = 0.5;
+    private Vector2N? _lockSpot;
 
-    /// <summary>
-    /// The wave fills every lane with a ball, then Maven zaps some of them: a lane without a living ball is free. Balls that already flew past the
-    /// player are harmless. The safe spot is the nearest free lane (rows for balls flying along X, columns for balls flying along Y).
-    /// </summary>
-    private void ComputeSafeLane()
+    private void ComputeSafeLane(double now)
     {
+        _cells.Clear();
         var def = _laneBalls[0].Def;
         if (def.Step <= 1f || def.ArenaMax <= def.ArenaMin) return;
-        var slots = (int)Math.Round((def.ArenaMax - def.ArenaMin) / def.Step) + 1;
-        var pp = _playerGrid;
+        var n = (int)Math.Round((def.ArenaMax - def.ArenaMin) / def.Step) + 1;      // lanes
+        var m = 2 * (n - 1) + 1;                                                    // candidate positions: lane centres and the gaps between them
+        if (_cellSince.Length != m * m) _cellSince = new double[m * m];
         var margin = def.BallRadius;
-        var rowDanger = new bool[slots]; var colDanger = new bool[slots];
-        bool rowCon = false, colCon = false;
+        var rows = new List<(float Lane, float Pos, float Dir)>(); var cols = new List<(float Lane, float Pos, float Dir)>();
         foreach (var b in _laneBalls)
         {
-            if (((b.AlongX ? pp.X - b.Pos.X : pp.Y - b.Pos.Y) * b.Dir) < -margin) continue;      // already flew past the player
-            var lane = b.AlongX ? b.Pos.Y : b.Pos.X;
-            var s = Math.Clamp((int)Math.Round((lane - def.ArenaMin) / def.Step), 0, slots - 1);
-            if (b.AlongX) { rowCon = true; rowDanger[s] = true; } else { colCon = true; colDanger[s] = true; }
+            var lane = def.ArenaMin + def.Step * Math.Clamp((int)Math.Round(((b.AlongX ? b.Pos.Y : b.Pos.X) - def.ArenaMin) / def.Step), 0, n - 1);
+            (b.AlongX ? rows : cols).Add((lane, b.AlongX ? b.Pos.X : b.Pos.Y, b.Dir));
         }
-        if (!rowCon && !colCon) return;
-
-        float Value(int s) => def.ArenaMin + def.Step * s;
-        bool Free(float coord, bool[] danger)
+        _bandAny = true;
+        _cellHalf = def.Step * 0.17f;
+        var pp = _playerGrid;
+        float? bestD = null;
+        for (int i = 0; i < m; i++)          // x
         {
-            for (int s = 0; s < slots; s++) if (danger[s] && Math.Abs(Value(s) - coord) <= margin + 1f) return false;
-            return true;
+            var cx = def.ArenaMin + def.Step * 0.5f * i;
+            for (int j = 0; j < m; j++)      // y
+            {
+                var cy = def.ArenaMin + def.Step * 0.5f * j;
+                if ((i & 1) == 0 || (j & 1) == 0) continue;      // only the gaps between lanes: a lane centre can hold a ball that is not loaded yet
+                var safe = true;
+                foreach (var r in rows) if (Math.Abs(r.Lane - cy) < margin && (cx - r.Pos) * r.Dir >= -margin) { safe = false; break; }   // row ball still has to pass this spot
+                if (safe) foreach (var c in cols) if (Math.Abs(c.Lane - cx) < margin && (cy - c.Pos) * c.Dir >= -margin) { safe = false; break; }
+                var idx = i * m + j;
+                if (!safe) { _cellSince[idx] = 0; continue; }
+                if (_cellSince[idx] == 0) _cellSince[idx] = now;
+                if (now - _cellSince[idx] < CellStableSec) continue;
+                _cells.Add((cx, cy));
+                var d = Vector2N.Distance(new Vector2N(cx, cy), pp);
+                if (bestD == null || d < bestD) { bestD = d; _safeSpot = new Vector2N(cx, cy); }
+            }
         }
-        float? Nearest(float coord, bool[] danger)
-        {
-            int best = -1;
-            for (int s = 0; s < slots; s++)
-                if (!danger[s] && (best < 0 || Math.Abs(Value(s) - coord) < Math.Abs(Value(best) - coord))) best = s;
-            return best < 0 ? null : Value(best);
-        }
-        var rowSafe = !rowCon || Free(pp.Y, rowDanger);
-        var colSafe = !colCon || Free(pp.X, colDanger);
-        if (rowSafe && colSafe) { _safeNow = true; return; }
-        float ty = pp.Y, tx = pp.X;
-        if (!rowSafe) { var v = Nearest(pp.Y, rowDanger); if (v == null) return; ty = v.Value; }
-        if (!colSafe) { var v = Nearest(pp.X, colDanger); if (v == null) return; tx = v.Value; }
-        _safeSpot = new Vector2N(tx, ty);
+        // keep the chosen target while it stays safe (no jumping between neighbours); a new one is taken only when it is lost
+        if (_lockSpot.HasValue && _cells.Any(c => Math.Abs(c.X - _lockSpot.Value.X) < 0.1f && Math.Abs(c.Y - _lockSpot.Value.Y) < 0.1f)
+            && Vector2N.Distance(_lockSpot.Value, pp) <= 60f) _safeSpot = _lockSpot;
+        else _lockSpot = _safeSpot;
+        _safeNow = _cells.Any(c => Math.Abs(c.X - pp.X) <= _cellHalf * 1.6f && Math.Abs(c.Y - pp.Y) <= _cellHalf * 1.6f);
+        if (_safeNow) _safeSpot = null;
     }
 
+    private void FillWorldCircle(ImDrawListPtr dl, Camera camera, Vector3N centre, float radiusWorld, uint col)
+    {
+        var c = camera.WorldToScreen(centre);
+        if (c == Vector2N.Zero) return;
+        var prev = Vector2N.Zero;
+        for (int i = 0; i <= 28; i++)
+        {
+            var a = 2f * MathF.PI * i / 28f;
+            var scr = camera.WorldToScreen(centre + new Vector3N(MathF.Cos(a) * radiusWorld, MathF.Sin(a) * radiusWorld, 0));
+            if (i > 0 && prev != Vector2N.Zero && scr != Vector2N.Zero) dl.AddTriangleFilled(c, prev, scr, col);
+            prev = scr;
+        }
+    }
+
+    /// <summary>One clear target only: a big green disc at the nearest safe spot, a thick line to it and a banner. Nothing else is painted.</summary>
     private void DrawSafeLane(ImDrawListPtr dl, Camera camera)
     {
-        if (_laneBalls.Count == 0) return;
+        if (_laneBalls.Count == 0 || !_bandAny) return;
         const uint green = 0xFF50FF50;
-        if (_safeSpot.HasValue)
+        var io = ImGui.GetIO();
+        var cxs = io.DisplaySize.X * 0.5f;
+        void Banner(string txt, uint col)
         {
-            var spot = new Vector3N(_safeSpot.Value.X * GridToWorld, _safeSpot.Value.Y * GridToWorld, _playerPos.Z);
-            if (Settings.DrawInWorld.Value)
+            var sz = ImGui.CalcTextSize(txt);
+            var pos = new Vector2N(cxs - sz.X * 0.5f, io.DisplaySize.Y * 0.22f);
+            dl.AddRectFilled(pos - new Vector2N(14, 8), pos + new Vector2N(sz.X + 14, sz.Y + 8), 0xB0000000, 6f);
+            dl.AddText(pos, col, txt);
+            dl.AddText(pos + new Vector2N(1, 0), col, txt);       // fake bold
+        }
+        if (Settings.DrawInWorld.Value)
+        {
+            var z = _playerPos.Z;
+            // wider manoeuvre zone: soft green discs on every safe spot around the player (they overlap into one area)
+            foreach (var c in _cells.Where(c => Vector2N.Distance(new Vector2N(c.X, c.Y), _playerGrid) <= 50f)
+                                    .OrderBy(c => Vector2N.Distance(new Vector2N(c.X, c.Y), _playerGrid)).Take(40))
+                FillWorldCircle(dl, camera, new Vector3N(c.X * GridToWorld, c.Y * GridToWorld, z), 7.5f * GridToWorld, 0x2850FF50);
+            if (_safeSpot.HasValue)
             {
+                var spot = new Vector3N(_safeSpot.Value.X * GridToWorld, _safeSpot.Value.Y * GridToWorld, z);
                 var a = camera.WorldToScreen(_playerPos); var b = camera.WorldToScreen(spot);
+                FillWorldCircle(dl, camera, spot, 6.5f * GridToWorld, 0x9050FF50);
+                WorldCircle(dl, camera, spot, 6.5f * GridToWorld, 0xFFFFFFFF, 4f);
+                WorldCircle(dl, camera, spot, 3.0f * GridToWorld, green, 3f);
                 if (a != Vector2N.Zero && b != Vector2N.Zero)
                 {
-                    dl.AddLine(a, b, green, 4f);
-                    WorldCircle(dl, camera, spot, 5.5f * GridToWorld, green, 3.5f);
-                    WorldCircle(dl, camera, spot, 3.0f * GridToWorld, green, 2f);
-                    var dist = Vector2N.Distance(_safeSpot.Value, _playerGrid);
-                    var txt = $"SAFE LANE - STAND HERE ({dist:F0})";
-                    dl.AddText(b + new Vector2N(10, -10), 0xFFFFFFFF, txt);
+                    dl.AddLine(a, b, 0xFFFFFFFF, 6f); dl.AddLine(a, b, green, 3.5f);
+                    dl.AddText(b + new Vector2N(14, -10), 0xFFFFFFFF, $"STAND HERE ({Vector2N.Distance(_safeSpot.Value, _playerGrid):F0})");
                 }
+                Banner("MOVE TO GREEN", green);
             }
-            if (Settings.DrawOnMap.Value && _largeMap != null && _playerRender != null) dl.AddCircle(WorldToMap(spot), 5f, green, 12, 2.5f);
+            else if (_safeNow)
+                Banner("SAFE", green);
+            else
+                Banner("NO SAFE SPOT", 0xFF4040FF);
         }
-        else if (_safeNow && Settings.DrawInWorld.Value)
-        {
-            var a = camera.WorldToScreen(_playerPos);
-            if (a != Vector2N.Zero) dl.AddText(a + new Vector2N(-22, -70), green, "SAFE");
-        }
+        if (Settings.DrawOnMap.Value && _largeMap != null && _playerRender != null && _safeSpot.HasValue)
+            dl.AddCircle(WorldToMap(new Vector3N(_safeSpot.Value.X * GridToWorld, _safeSpot.Value.Y * GridToWorld, _playerPos.Z)), 6f, green, 12, 3f);
     }
 
     private void WorldCircle(ImDrawListPtr dl, Camera camera, Vector3N centre, float radiusWorld, uint col, float thick)
